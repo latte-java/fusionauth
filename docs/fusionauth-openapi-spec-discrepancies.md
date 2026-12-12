@@ -1,49 +1,75 @@
 # FusionAuth OpenAPI specification discrepancies
 
-This document lists places where the FusionAuth OpenAPI specification (`openapi.yaml`, API version **1.67.0**) does not match the behavior of the live FusionAuth API. It is written so it can be filed as an upstream bug report against FusionAuth. Each finding notes whether we have already worked around it in our generated client.
+Places where FusionAuth's published OpenAPI specification (`openapi.yaml`) does not match what the server accepts or returns. The client in this repository is generated from a corrected copy of the spec, `src/main/openapi.yaml`.
 
-## Status as of upstream 1.72.0
+The first part covers upstream **1.72.0**, checked against a running 1.72.0 server. The second part is the original audit of 1.67.0, kept for history; much of it has since been fixed upstream.
 
-The findings below were written against upstream 1.67.0. Our copy of the spec has since been merged with upstream 1.72.0, verified against a running 1.72.0 instance. Upstream now ships these corrections itself:
+## How each item was checked
+
+Every item below carries one of three labels. Only the first two are statements about the server.
+
+- **Test**: a functional test in `src/test/java/org/lattejava/fusionauth/functional/tests/` (or `FusionAuthClientTest`) sends the corrected form through the client and asserts on the answer. `latte functional` runs them against a FusionAuth 1.72.0 container.
+- **Observed**: seen in a raw request or response against the server, with no test dedicated to it.
+- **Inferred**: not observed. Corrected by analogy with a neighbouring item that was. Treat these as likely, not established.
+
+## Wrong in upstream 1.72.0, corrected here
+
+| Item | Spec says | Server does | Checked |
+|---|---|---|---|
+| `IdentityProviderField` discriminator | maps OpenID Connect to `OpenIdConnect` | sends and expects `OpenIDConnect`; the other value is refused on create and cannot be parsed on read | Test: `IdentityProviderTest.openIDConnect_createEnabled` |
+| Identity provider `enabled` | absent from every provider schema and every per-application configuration schema except the base one | returns `enabled` on the provider and on each application configuration; a provider cannot be turned on without it | Test for OpenID Connect providers. Observed on External JWT providers and on External JWT, Google and OpenID Connect application configurations. Inferred for the other 13 provider types |
+| `GrantType` | lists `device_code` | `enabledGrants` accepts and returns only `urn:ietf:params:oauth:grant-type:device_code` | Test: `FusionAuthClientTest.deviceGrantCompletesThroughFormEncodedEndpoints`. The wire values of `client_credentials`, `token_exchange` and `unknown` are not verified |
+| Messengers | `MessengerRequest` and `MessengerResponse` reference `BaseMessengerConfiguration`, which has none of the type-specific fields | requires `url`, `connectTimeout` and `readTimeout` on a generic messenger and returns them | Test for Generic: `MessageTest`. Inferred for Kafka and Twilio |
+| Connectors | `ConnectorRequest` and `ConnectorResponse` reference `BaseConnectorConfiguration` | requires `authenticationURL` and timeouts on a generic connector and returns them | Test for Generic and FusionAuth: `ConnectorTest`. Inferred for LDAP |
+| Message templates | request, response and preview reference the base `MessageTemplate`, which has no `defaultTemplate` or `localizedTemplates` | accepts and returns both, and renders them in a preview | Test for SMS and Voice: `MessageTest` |
+| `JWT.exp`, `iat`, `nbf` | reference `ZonedDateTime`, which is epoch milliseconds elsewhere in the API | sends seconds since the epoch | Test: `JWTTest.validateJWT_accessToken` |
+| `JWT.otherClaims` | a property named `otherClaims` holding the remaining claims | puts every claim at the top level of the token; nothing is ever under `otherClaims` | Test, same. `applicationId`, `tid`, `sid`, `authenticationType` and `auth_time` are asserted. `roles` was only seen empty and `scope` only observed. `email`, `email_verified` and `preferred_username` are inferred |
+| `JWT.aud` | `type: object` | sends a string | Test, same. An array was not observed from the server |
+| `LocalizedStrings` | object with no properties | a map of locale to string | Test for email subjects (`EmailTest.emailTemplate_localized`) and message templates (`MessageTest`). Inferred for `Theme.localizedMessages` |
+| `HTTPHeaders` | object with no properties | a map of header name to value | Test: `WebhookTest.webhook_headers`, and the generic messenger in `MessageTest` |
+| `UserinfoResponse` | object with no properties | returns the OpenID Connect claims the token's scopes allow | Test for `sub`, `tid` and `email`: `OAuthTest.userInfo_accessToken`. `email_verified`, `given_name` and `family_name` observed. The remaining standard claims are inferred |
+| OAuth endpoint security | `POST /oauth2/token`, `/oauth2/introspect` and `/oauth2/device/approve` inherit the global API key scheme | rejects an API key in `Authorization` on them (`invalid_client_authentication_scheme`); `/oauth2/device_authorize` ignores it | Test: `FusionAuthClientTest` device grant tests |
+| `POST /oauth2/device/user-code` | declares no `200` body | answers with `DeviceUserCodeResponse` | Test, same |
+| `TwoFactorTrust` | no `expired` | returns `expired` on each trust | Observed |
+| `GET /api/tenant/password-validation-rules` | no `X-FusionAuth-TenantId` header | asks for that header once there is more than one tenant | Observed. The test (`TenantTest.passwordValidationRules_read`) sends the header with a single tenant |
+| Id parameters | uppercase `format: UUID` on the tenant header; no `format` on many entity ids, including every id on `/api/cimd/*` and `updateTwoFactorWithId.userId` | answers a non-UUID with a `400` conversion error, where an opaque id would give `404` | Observed |
+| `deleteUserBulk.userId` | a single `string` | a repeated UUID parameter | Observed |
+| Search pagination on the `GET` search variants | `numberOfResults` and `startRow` typed `string` | takes integers | Test: the search tests pass integers |
+| `GET /api/system/reindex` | documents `200` | answers `202` while a reindex runs and `404` when none does | Test: `SystemTest.reindex_startAndStatus` |
+
+The bearer endpoints are a case where the spec is right and this client was wrong: `GET /api/jwt/validate`, `GET /oauth2/userinfo`, `GET /api/jwt/issue`, `GET /api/two-factor/secret` and `POST /api/user/change-password` declare `BearerAuth`, and the generator ignored it. The last two also accept the API key.
+
+## Wrong in upstream 1.72.0, not yet corrected here
+
+| Item | Spec says | Server does | Checked |
+|---|---|---|---|
+| `StatusResponse` | object with no properties | `GET /api/status` returns `healthChecks`, `metrics` and more | Observed |
+| `SMSMessage` | no `type` | returns `type` in a message template preview | Observed |
+| `DELETE /api/identity-provider/link` | an `IdentityProviderLinkResponse` body | answers `200` with no body | Observed |
+| `CoseAlgorithmIdentifier` | an enum of names (`ES256`) | wants the COSE number (`-7`); the name is refused as invalid JSON | Observed on import. Not observed on read; WebAuthn needs a license |
+| `AuditLog.newValue`, `oldValue` | objects | stores and returns any JSON value, including a string | Observed |
+| Consent create, update, patch, delete | declare the tenant header | refuses a request that carries it (`[TenantScopeException]`) | Observed |
+| `verifyIdentity`, `importWebAuthnCredential` | no tenant header | asks for it (`[TenantIdRequired]`) | Observed. The same gap on `startVerifyIdentity` and the change-password, forgot-password, user import and user search operations is inferred |
+| `ThemeSearchCriteria.type` | a search criterion | has no effect; every theme is returned | Observed |
+| `Webhook.eventsEnabled` | untyped values | the values are booleans | Observed |
+| `APIKeyPermissions.endpoints` | untyped values | lists of HTTP methods, per the documentation | Inferred |
+
+## Not checked at all
+
+The server used for this had no license, so nothing about entities, CIMD, WebAuthn ceremonies, custom OAuth scopes or two-factor message sends was exercised beyond confirming that each route exists. The tests for them are written from the documentation and skip.
+
+## Fixed upstream between 1.67.0 and 1.72.0
+
+These were found in the audit below and upstream now ships the correction:
 
 - `Errors.fieldErrors`, `Group.roles` and the `Member*` request and response maps are objects keyed by id.
-- The `GET` variants for connectors, forms, form fields, messengers, themes, the reindex status, and the consent, entity grant, entity type, identity provider, IP ACL, key and webhook searches now exist. Upstream gives them different operation ids from ours (for example `searchKeysByParametersWithId` for our `searchKeys`); the client now uses upstream's and keeps ours as deprecated aliases. Upstream types their `numberOfResults` and `startRow` as `string` and documents the reindex status as `200`; the live server takes integers and answers `202` or `404`.
+- The `GET` variants exist for connectors, forms, form fields, messengers, themes, the reindex status, and the consent, entity grant, entity type, identity provider, IP ACL, key and webhook searches. Upstream's operation ids differ from the ones this client had chosen (`searchKeysByParametersWithId` for `searchKeys`); the client uses upstream's and keeps the old names as deprecated aliases.
 - `/oauth2/token`, `/oauth2/introspect`, `/oauth2/device/approve` and `/oauth2/device_authorize` declare form-encoded request bodies.
-- `deleteUserBulk.userIds` is now `userId`, which is the name the server accepts. Upstream still types it as a single `string`; it is a repeated UUID parameter.
+- `deleteUserBulk.userIds` is now `userId`, the name the server accepts.
 
-Found by the functional suite on 1.72.0 and corrected in our copy:
+# Original audit of 1.67.0
 
-- The `IdentityProviderField` discriminator mapping names OpenID Connect `OpenIdConnect`. The server's value is `OpenIDConnect`; with the wrong one a create is refused and any response containing such a provider cannot be read.
-- No identity provider schema, and none of their per-application configuration schemas, declares `enabled`. The server returns it on both and a provider cannot be turned on without it.
-- `LocalizedStrings` and `HTTPHeaders` are objects with no properties. Both are maps of string to string (locale to text, header name to value).
-- `TwoFactorTrust` lacks `expired`.
-- `GET /api/tenant/password-validation-rules` declares no `X-FusionAuth-TenantId` header, which the server requires once there is more than one tenant.
-
-- `MessengerRequest` and `MessengerResponse` use `BaseMessengerConfiguration`, `ConnectorRequest` and `ConnectorResponse` use `BaseConnectorConfiguration`, and the message template request and response use the base `MessageTemplate`, none of which carries the type-specific fields. In our copy each is a `oneOf` over its concrete types discriminated on `type`.
-- `GET /api/jwt/validate`, `GET /oauth2/userinfo`, `GET /api/jwt/issue`, `GET /api/two-factor/secret` and `POST /api/user/change-password` declare `BearerAuth`, which is right; the generator now honors it. The last two also accept the API key.
-- `UserinfoResponse` is an object with no properties. Ours lists the standard OpenID Connect claims the server returns.
-
-- `JWT.exp`, `iat` and `nbf` refer to `ZonedDateTime`, which FusionAuth sends as epoch milliseconds everywhere else. In a JWT they are seconds since the epoch (RFC 7519 NumericDate). Ours are integers marked `x-epoch-seconds`.
-- `JWT` models a literal `otherClaims` property. The server puts every other claim at the top level of the token. Ours marks `otherClaims` `x-catch-all` and adds the claims FusionAuth itself issues: `applicationId`, `auth_time`, `authenticationType`, `email`, `email_verified`, `preferred_username`, `roles`, `scope`, `sid`, `tid`.
-- `JWT.aud` is an object. It is a string or an array of strings, and ours says so with a `oneOf`.
-
-Found by the functional suite and still open in our copy:
-
-- `StatusResponse` is an object with no properties.
-- `SMSMessage` lacks the `type` the server returns in a message template preview.
-- `DELETE /api/identity-provider/link` declares an `IdentityProviderLinkResponse` body. The server answers 200 with no body.
-- `CoseAlgorithmIdentifier` is an enum of names (`ES256`). The server takes and returns the COSE number (`-7`).
-- `AuditLog.newValue` and `oldValue` are objects. The server stores and returns any JSON value.
-- The consent create, update, patch and delete operations declare the tenant header, which the server refuses on them (`[TenantScopeException]`). Several tenant-scoped operations lack it: `verifyIdentity`, `startVerifyIdentity`, `importWebAuthnCredential`, and probably the change-password, forgot-password, user import and user search operations.
-- `ThemeSearchCriteria.type` has no effect on the server.
-- `APIKeyPermissions.endpoints` and `Webhook.eventsEnabled` have untyped values (lists of HTTP methods and booleans).
-
-Still wrong upstream:
-
-- The uppercase `format: UUID` on the tenant header, and entity id parameters with no `format`, including every id on the new `/api/cimd/*` operations and `updateTwoFactorWithId.userId`.
-- `POST /oauth2/token`, `/oauth2/introspect` and `/oauth2/device/approve` inherit the global API key security scheme, but the server rejects an API key in the `Authorization` header there (`invalid_client_authentication_scheme`). They need `security: []`. `/oauth2/device_authorize` ignores the header.
-- `POST /oauth2/device/user-code` declares no `200` body. The server answers with `DeviceUserCodeResponse`.
-- `GrantType` lists `device_code`. On an application's `enabledGrants` the server only accepts and returns `urn:ietf:params:oauth:grant-type:device_code`. Corrected in our copy. It also rejects `client_credentials`, `token_exchange` and `unknown` there; their wire values are not verified.
+Everything from here down was written against upstream 1.67.0 and a running 1.67.1 server, and is kept as it was. Where it says an item is open upstream, check the sections above first.
 
 ## Summary
 
@@ -128,7 +154,7 @@ During the audit these looked suspicious but were verified to be correct as writ
 
 - Specification: FusionAuth OpenAPI `openapi.yaml`, `info.version: 1.67.0`.
 - Live verification: performed against a running **1.67.1** instance.
-- Items 1–23, 25, 26, and 27 have been corrected in our local copy of the spec (`features/fix-openapi`). All of them remain open **upstream** — that is what this report is for.
+- Items 1–23, 25, 26, and 27 were corrected in this repository's copy of the spec. At the time of the audit all of them were open upstream.
 - Item 24 was withdrawn — `logoutURL` is a documented top-level field of the OAuth configuration response, so the spec is correct; it is simply omitted from responses when null.
 - Note (extends #27): the content-less `default` error response was **not** unique to the two application GETs — 41 operations total had it. All 41 were given the `Errors` content schema, so every operation's `default` response now references `#/components/schemas/Errors`.
 - Item 26 (`GET /api/system/reindex`) is a real endpoint: it returns `202` while a reindex is in progress and `404` when none is running (the `404` is the "no reindex running" status, not a missing route). A `GET` operation (`retrieveReindexStatus`) with those response codes was added.
