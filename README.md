@@ -103,10 +103,13 @@ An opt-in suite calls every client method against a real FusionAuth. It needs Do
 ```
 latte functional                                # start a throwaway FusionAuth, run the suite, remove it
 FUSIONAUTH_FUNCTIONAL_KEEP=1 latte functional   # same, but leave the server running on port 9015
+FUSIONAUTH_VERSION=latest latte functional      # run against the newest FusionAuth release instead of the spec version
 src/test/fusionauth/run-one.sh GroupTest        # run one class against the server left running
 ```
 
 The run ends with a count of client methods the tests call; the full list is written to `build/functional-coverage.txt`. Tests for features that need a paid license are skipped unless `FUSIONAUTH_FUNCTIONAL_LICENSE_KEY` is set.
+
+Both compose files run the FusionAuth version the spec describes and pull the image on every start. Set `FUSIONAUTH_VERSION` to test another release, such as `latest`; failures then show what a sync to that release would need to fix.
 
 ## License
 

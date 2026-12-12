@@ -26,7 +26,7 @@ The library's only dependency is the compile-time `org.lattejava:json` annotatio
 
 ### Functional suite (opt-in)
 
-`latte functional` starts a throwaway FusionAuth from `src/test/fusionauth/` (port 9015, seeded by `kickstart/kickstart.json`), runs the TestNG group `functional`, prints method coverage from `coverage.rb`, and removes the stack. `FUSIONAUTH_FUNCTIONAL_KEEP=1` leaves it up; `src/test/fusionauth/run-one.sh <Class>` then runs one class without rebuilding. `latte test` excludes the group. The aim is one real call per client method: is the route right and is the answer reasonable.
+`latte functional` starts a throwaway FusionAuth from `src/test/fusionauth/` (port 9015, seeded by `kickstart/kickstart.json`), runs the TestNG group `functional`, prints method coverage from `coverage.rb`, and removes the stack. `FUSIONAUTH_VERSION=latest` (or any tag) runs it against another release instead of the spec version. `FUSIONAUTH_FUNCTIONAL_KEEP=1` leaves it up; `src/test/fusionauth/run-one.sh <Class>` then runs one class without rebuilding. `latte test` excludes the group. The aim is one real call per client method: is the route right and is the answer reasonable.
 
 The tests live in `src/test/java/org/lattejava/fusionauth/functional/tests/`. Rules for writing one:
 

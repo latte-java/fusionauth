@@ -61,7 +61,7 @@ Edit `src/main/openapi.yaml` by hand for these. Match the surrounding formatting
 
 ## 6. Run the target version locally
 
-Pin the image in `src/main/fusionauth/docker-compose.yml` to the target version, then start only FusionAuth and what it depends on. The compose file defines many optional services that bind common ports.
+Change the default in `${FUSIONAUTH_VERSION:-<version>}` in `src/main/fusionauth/docker-compose.yml` to the target version, then start only FusionAuth and what it depends on. The compose file defines many optional services that bind common ports.
 
 ```
 cd src/main/fusionauth && docker compose up -d fusionauth
@@ -83,7 +83,7 @@ latte test
 
 The build regenerates everything from the spec. The test run must report zero skips. Skips mean the server was not reachable and nothing was verified.
 
-Then pin the new version in `src/test/fusionauth/docker-compose.yml` and run the functional suite, which calls every client method against that version:
+Then change the same default in `src/test/fusionauth/docker-compose.yml` and run the functional suite, which calls every client method against that version:
 
 ```bash
 latte functional

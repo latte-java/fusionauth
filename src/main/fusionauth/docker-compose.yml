@@ -23,7 +23,9 @@ services:
 
   # This is the main FusionAuth application.
   fusionauth:
-    image: fusionauth/fusionauth-app:1.72.0
+    # Matches the API version of src/main/openapi.yaml. Set FUSIONAUTH_VERSION=latest to check a newer release.
+    image: fusionauth/fusionauth-app:${FUSIONAUTH_VERSION:-1.72.0}
+    pull_policy: always
     depends_on:
       db:
         condition: service_healthy
