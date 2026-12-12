@@ -31,5 +31,8 @@ public enum LambdaType {
   SelfServiceRegistrationValidation,
   UserInfoPopulate,
   LoginValidation,
-  MFARequirement
+  MFARequirement,
+  TokenExchangePolicy,
+  TokenExchangePopulate,
+  CimdClientRegistration
 }

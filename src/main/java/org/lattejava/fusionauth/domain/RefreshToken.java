@@ -12,6 +12,7 @@ import org.lattejava.fusionauth.domain.internal.RefreshTokenJSON;
 @JSON
 public record RefreshToken(
     UUID applicationId,
+    UUID cimdClientRegistrationId,
     Map<String, Object> data,
     UUID id,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant insertInstant,
@@ -40,6 +41,7 @@ public record RefreshToken(
 
   public static final class Builder {
     private UUID applicationId;
+    private UUID cimdClientRegistrationId;
     private Map<String, Object> data;
     private UUID id;
     private Instant insertInstant;
@@ -49,6 +51,7 @@ public record RefreshToken(
     private String token;
     private UUID userId;
     public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
+    public Builder cimdClientRegistrationId(UUID cimdClientRegistrationId) { this.cimdClientRegistrationId = cimdClientRegistrationId; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder id(UUID id) { this.id = id; return this; }
     public Builder insertInstant(Instant insertInstant) { this.insertInstant = insertInstant; return this; }
@@ -57,6 +60,6 @@ public record RefreshToken(
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
     public Builder token(String token) { this.token = token; return this; }
     public Builder userId(UUID userId) { this.userId = userId; return this; }
-    public RefreshToken build() { return new RefreshToken(applicationId, data, id, insertInstant, metaData, startInstant, tenantId, token, userId); }
+    public RefreshToken build() { return new RefreshToken(applicationId, cimdClientRegistrationId, data, id, insertInstant, metaData, startInstant, tenantId, token, userId); }
   }
 }

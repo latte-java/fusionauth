@@ -16,7 +16,7 @@ public record Theme(
     UUID id,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant insertInstant,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
-    LocalizedStrings localizedMessages,
+    Map<String, String> localizedMessages,
     String name,
     String stylesheet,
     Templates templates,
@@ -46,7 +46,7 @@ public record Theme(
     private UUID id;
     private Instant insertInstant;
     private Instant lastUpdateInstant;
-    private LocalizedStrings localizedMessages;
+    private Map<String, String> localizedMessages;
     private String name;
     private String stylesheet;
     private Templates templates;
@@ -57,7 +57,7 @@ public record Theme(
     public Builder id(UUID id) { this.id = id; return this; }
     public Builder insertInstant(Instant insertInstant) { this.insertInstant = insertInstant; return this; }
     public Builder lastUpdateInstant(Instant lastUpdateInstant) { this.lastUpdateInstant = lastUpdateInstant; return this; }
-    public Builder localizedMessages(LocalizedStrings localizedMessages) { this.localizedMessages = localizedMessages; return this; }
+    public Builder localizedMessages(Map<String, String> localizedMessages) { this.localizedMessages = localizedMessages; return this; }
     public Builder name(String name) { this.name = name; return this; }
     public Builder stylesheet(String stylesheet) { this.stylesheet = stylesheet; return this; }
     public Builder templates(Templates templates) { this.templates = templates; return this; }

@@ -10,6 +10,7 @@ import module org.lattejava.json;
 import org.lattejava.fusionauth.domain.internal.KafkaMessengerConfigurationJSON;
 
 @JSON
+@JSONSubtype("Kafka")
 public record KafkaMessengerConfiguration(
     String defaultTopic,
     Map<String, String> producer,
@@ -20,8 +21,7 @@ public record KafkaMessengerConfiguration(
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
     Set<String> messageTypes,
     String name,
-    String transport,
-    MessengerType type) {
+    String transport) implements BaseMessengerConfiguration {
   public static Builder builder() { return new Builder(); }
 
   public String toJSON() {
@@ -51,7 +51,6 @@ public record KafkaMessengerConfiguration(
     private Set<String> messageTypes;
     private String name;
     private String transport;
-    private MessengerType type;
     public Builder defaultTopic(String defaultTopic) { this.defaultTopic = defaultTopic; return this; }
     public Builder producer(Map<String, String> producer) { this.producer = producer; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
@@ -62,7 +61,6 @@ public record KafkaMessengerConfiguration(
     public Builder messageTypes(Set<String> messageTypes) { this.messageTypes = messageTypes; return this; }
     public Builder name(String name) { this.name = name; return this; }
     public Builder transport(String transport) { this.transport = transport; return this; }
-    public Builder type(MessengerType type) { this.type = type; return this; }
-    public KafkaMessengerConfiguration build() { return new KafkaMessengerConfiguration(defaultTopic, producer, data, debug, id, insertInstant, lastUpdateInstant, messageTypes, name, transport, type); }
+    public KafkaMessengerConfiguration build() { return new KafkaMessengerConfiguration(defaultTopic, producer, data, debug, id, insertInstant, lastUpdateInstant, messageTypes, name, transport); }
   }
 }

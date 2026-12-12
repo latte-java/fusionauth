@@ -12,6 +12,7 @@ import org.lattejava.fusionauth.domain.internal.HYPRIdentityProviderJSON;
 @JSON
 @JSONSubtype("HYPR")
 public record HYPRIdentityProvider(
+    Boolean enabled,
     String relyingPartyApplicationId,
     String relyingPartyURL,
     Map<String, Object> data,
@@ -46,6 +47,7 @@ public record HYPRIdentityProvider(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private String relyingPartyApplicationId;
     private String relyingPartyURL;
     private Map<String, Object> data;
@@ -61,6 +63,7 @@ public record HYPRIdentityProvider(
     private String source;
     private Map<String, IdentityProviderTenantConfiguration> tenantConfiguration;
     private UUID tenantId;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder relyingPartyApplicationId(String relyingPartyApplicationId) { this.relyingPartyApplicationId = relyingPartyApplicationId; return this; }
     public Builder relyingPartyURL(String relyingPartyURL) { this.relyingPartyURL = relyingPartyURL; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
@@ -76,6 +79,6 @@ public record HYPRIdentityProvider(
     public Builder source(String source) { this.source = source; return this; }
     public Builder tenantConfiguration(Map<String, IdentityProviderTenantConfiguration> tenantConfiguration) { this.tenantConfiguration = tenantConfiguration; return this; }
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
-    public HYPRIdentityProvider build() { return new HYPRIdentityProvider(relyingPartyApplicationId, relyingPartyURL, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
+    public HYPRIdentityProvider build() { return new HYPRIdentityProvider(enabled, relyingPartyApplicationId, relyingPartyURL, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
   }
 }

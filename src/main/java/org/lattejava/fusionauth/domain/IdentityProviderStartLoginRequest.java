@@ -18,6 +18,7 @@ public record IdentityProviderStartLoginRequest(
     List<String> loginIdTypes,
     Map<String, Object> state,
     UUID applicationId,
+    Double botDetectionScore,
     String ipAddress,
     MetaData metaData,
     Boolean newDevice,
@@ -48,6 +49,7 @@ public record IdentityProviderStartLoginRequest(
     private List<String> loginIdTypes;
     private Map<String, Object> state;
     private UUID applicationId;
+    private Double botDetectionScore;
     private String ipAddress;
     private MetaData metaData;
     private Boolean newDevice;
@@ -59,10 +61,11 @@ public record IdentityProviderStartLoginRequest(
     public Builder loginIdTypes(List<String> loginIdTypes) { this.loginIdTypes = loginIdTypes; return this; }
     public Builder state(Map<String, Object> state) { this.state = state; return this; }
     public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
+    public Builder botDetectionScore(Double botDetectionScore) { this.botDetectionScore = botDetectionScore; return this; }
     public Builder ipAddress(String ipAddress) { this.ipAddress = ipAddress; return this; }
     public Builder metaData(MetaData metaData) { this.metaData = metaData; return this; }
     public Builder newDevice(Boolean newDevice) { this.newDevice = newDevice; return this; }
     public Builder noJWT(Boolean noJWT) { this.noJWT = noJWT; return this; }
-    public IdentityProviderStartLoginRequest build() { return new IdentityProviderStartLoginRequest(connectionTestId, data, identityProviderId, loginId, loginIdTypes, state, applicationId, ipAddress, metaData, newDevice, noJWT); }
+    public IdentityProviderStartLoginRequest build() { return new IdentityProviderStartLoginRequest(connectionTestId, data, identityProviderId, loginId, loginIdTypes, state, applicationId, botDetectionScore, ipAddress, metaData, newDevice, noJWT); }
   }
 }

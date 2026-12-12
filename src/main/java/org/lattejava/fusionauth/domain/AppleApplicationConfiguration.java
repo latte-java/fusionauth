@@ -11,6 +11,7 @@ import org.lattejava.fusionauth.domain.internal.AppleApplicationConfigurationJSO
 
 @JSON
 public record AppleApplicationConfiguration(
+    Boolean enabled,
     String bundleId,
     String buttonText,
     UUID keyId,
@@ -38,6 +39,7 @@ public record AppleApplicationConfiguration(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private String bundleId;
     private String buttonText;
     private UUID keyId;
@@ -46,6 +48,7 @@ public record AppleApplicationConfiguration(
     private String teamId;
     private Map<String, Object> data;
     private Boolean createRegistration;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder bundleId(String bundleId) { this.bundleId = bundleId; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
     public Builder keyId(UUID keyId) { this.keyId = keyId; return this; }
@@ -54,6 +57,6 @@ public record AppleApplicationConfiguration(
     public Builder teamId(String teamId) { this.teamId = teamId; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder createRegistration(Boolean createRegistration) { this.createRegistration = createRegistration; return this; }
-    public AppleApplicationConfiguration build() { return new AppleApplicationConfiguration(bundleId, buttonText, keyId, scope, servicesId, teamId, data, createRegistration); }
+    public AppleApplicationConfiguration build() { return new AppleApplicationConfiguration(enabled, bundleId, buttonText, keyId, scope, servicesId, teamId, data, createRegistration); }
   }
 }

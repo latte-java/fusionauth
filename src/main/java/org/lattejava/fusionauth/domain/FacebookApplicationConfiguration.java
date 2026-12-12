@@ -11,6 +11,7 @@ import org.lattejava.fusionauth.domain.internal.FacebookApplicationConfiguration
 
 @JSON
 public record FacebookApplicationConfiguration(
+    Boolean enabled,
     String appId,
     String buttonText,
     String client_secret,
@@ -38,6 +39,7 @@ public record FacebookApplicationConfiguration(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private String appId;
     private String buttonText;
     private String client_secret;
@@ -46,6 +48,7 @@ public record FacebookApplicationConfiguration(
     private String permissions;
     private Map<String, Object> data;
     private Boolean createRegistration;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder appId(String appId) { this.appId = appId; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
     public Builder client_secret(String client_secret) { this.client_secret = client_secret; return this; }
@@ -54,6 +57,6 @@ public record FacebookApplicationConfiguration(
     public Builder permissions(String permissions) { this.permissions = permissions; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder createRegistration(Boolean createRegistration) { this.createRegistration = createRegistration; return this; }
-    public FacebookApplicationConfiguration build() { return new FacebookApplicationConfiguration(appId, buttonText, client_secret, fields, loginMethod, permissions, data, createRegistration); }
+    public FacebookApplicationConfiguration build() { return new FacebookApplicationConfiguration(enabled, appId, buttonText, client_secret, fields, loginMethod, permissions, data, createRegistration); }
   }
 }

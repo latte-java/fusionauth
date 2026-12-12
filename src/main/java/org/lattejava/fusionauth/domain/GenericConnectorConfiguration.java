@@ -10,10 +10,11 @@ import module org.lattejava.json;
 import org.lattejava.fusionauth.domain.internal.GenericConnectorConfigurationJSON;
 
 @JSON
+@JSONSubtype("Generic")
 public record GenericConnectorConfiguration(
     String authenticationURL,
     Integer connectTimeout,
-    HTTPHeaders headers,
+    Map<String, String> headers,
     String httpAuthenticationPassword,
     String httpAuthenticationUsername,
     Integer readTimeout,
@@ -23,8 +24,7 @@ public record GenericConnectorConfiguration(
     UUID id,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant insertInstant,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
-    String name,
-    ConnectorType type) {
+    String name) implements BaseConnectorConfiguration {
   public static Builder builder() { return new Builder(); }
 
   public String toJSON() {
@@ -46,7 +46,7 @@ public record GenericConnectorConfiguration(
   public static final class Builder {
     private String authenticationURL;
     private Integer connectTimeout;
-    private HTTPHeaders headers;
+    private Map<String, String> headers;
     private String httpAuthenticationPassword;
     private String httpAuthenticationUsername;
     private Integer readTimeout;
@@ -57,10 +57,9 @@ public record GenericConnectorConfiguration(
     private Instant insertInstant;
     private Instant lastUpdateInstant;
     private String name;
-    private ConnectorType type;
     public Builder authenticationURL(String authenticationURL) { this.authenticationURL = authenticationURL; return this; }
     public Builder connectTimeout(Integer connectTimeout) { this.connectTimeout = connectTimeout; return this; }
-    public Builder headers(HTTPHeaders headers) { this.headers = headers; return this; }
+    public Builder headers(Map<String, String> headers) { this.headers = headers; return this; }
     public Builder httpAuthenticationPassword(String httpAuthenticationPassword) { this.httpAuthenticationPassword = httpAuthenticationPassword; return this; }
     public Builder httpAuthenticationUsername(String httpAuthenticationUsername) { this.httpAuthenticationUsername = httpAuthenticationUsername; return this; }
     public Builder readTimeout(Integer readTimeout) { this.readTimeout = readTimeout; return this; }
@@ -71,7 +70,6 @@ public record GenericConnectorConfiguration(
     public Builder insertInstant(Instant insertInstant) { this.insertInstant = insertInstant; return this; }
     public Builder lastUpdateInstant(Instant lastUpdateInstant) { this.lastUpdateInstant = lastUpdateInstant; return this; }
     public Builder name(String name) { this.name = name; return this; }
-    public Builder type(ConnectorType type) { this.type = type; return this; }
-    public GenericConnectorConfiguration build() { return new GenericConnectorConfiguration(authenticationURL, connectTimeout, headers, httpAuthenticationPassword, httpAuthenticationUsername, readTimeout, sslCertificateKeyId, data, debug, id, insertInstant, lastUpdateInstant, name, type); }
+    public GenericConnectorConfiguration build() { return new GenericConnectorConfiguration(authenticationURL, connectTimeout, headers, httpAuthenticationPassword, httpAuthenticationUsername, readTimeout, sslCertificateKeyId, data, debug, id, insertInstant, lastUpdateInstant, name); }
   }
 }

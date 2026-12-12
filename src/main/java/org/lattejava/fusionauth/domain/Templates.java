@@ -14,6 +14,7 @@ public record Templates(
     String accountEdit,
     String accountIndex,
     String accountTwoFactorDisable,
+    String accountTwoFactorEdit,
     String accountTwoFactorEnable,
     String accountTwoFactorIndex,
     String accountWebAuthnAdd,
@@ -85,6 +86,7 @@ public record Templates(
     private String accountEdit;
     private String accountIndex;
     private String accountTwoFactorDisable;
+    private String accountTwoFactorEdit;
     private String accountTwoFactorEnable;
     private String accountTwoFactorIndex;
     private String accountWebAuthnAdd;
@@ -137,6 +139,7 @@ public record Templates(
     public Builder accountEdit(String accountEdit) { this.accountEdit = accountEdit; return this; }
     public Builder accountIndex(String accountIndex) { this.accountIndex = accountIndex; return this; }
     public Builder accountTwoFactorDisable(String accountTwoFactorDisable) { this.accountTwoFactorDisable = accountTwoFactorDisable; return this; }
+    public Builder accountTwoFactorEdit(String accountTwoFactorEdit) { this.accountTwoFactorEdit = accountTwoFactorEdit; return this; }
     public Builder accountTwoFactorEnable(String accountTwoFactorEnable) { this.accountTwoFactorEnable = accountTwoFactorEnable; return this; }
     public Builder accountTwoFactorIndex(String accountTwoFactorIndex) { this.accountTwoFactorIndex = accountTwoFactorIndex; return this; }
     public Builder accountWebAuthnAdd(String accountWebAuthnAdd) { this.accountWebAuthnAdd = accountWebAuthnAdd; return this; }
@@ -186,6 +189,6 @@ public record Templates(
     public Builder unauthorized(String unauthorized) { this.unauthorized = unauthorized; return this; }
     public Builder emailSend(String emailSend) { this.emailSend = emailSend; return this; }
     public Builder registrationSend(String registrationSend) { this.registrationSend = registrationSend; return this; }
-    public Templates build() { return new Templates(accountEdit, accountIndex, accountTwoFactorDisable, accountTwoFactorEnable, accountTwoFactorIndex, accountWebAuthnAdd, accountWebAuthnDelete, accountWebAuthnIndex, confirmationRequired, emailComplete, emailSent, emailVerificationRequired, emailVerify, helpers, index, oauth2Authorize, oauth2AuthorizedNotRegistered, oauth2ChildRegistrationNotAllowed, oauth2ChildRegistrationNotAllowedComplete, oauth2CompleteRegistration, oauth2Consent, oauth2Device, oauth2DeviceComplete, oauth2Error, oauth2Logout, oauth2Passwordless, oauth2Register, oauth2StartIdPLink, oauth2TwoFactor, oauth2TwoFactorEnable, oauth2TwoFactorEnableComplete, oauth2TwoFactorMethods, oauth2Wait, oauth2WebAuthn, oauth2WebAuthnReauth, oauth2WebAuthnReauthEnable, passwordChange, passwordComplete, passwordForgot, passwordSent, phoneComplete, phoneSent, phoneVerificationRequired, phoneVerify, registrationComplete, registrationSent, registrationVerificationRequired, registrationVerify, samlv2Logout, unauthorized, emailSend, registrationSend); }
+    public Templates build() { return new Templates(accountEdit, accountIndex, accountTwoFactorDisable, accountTwoFactorEdit, accountTwoFactorEnable, accountTwoFactorIndex, accountWebAuthnAdd, accountWebAuthnDelete, accountWebAuthnIndex, confirmationRequired, emailComplete, emailSent, emailVerificationRequired, emailVerify, helpers, index, oauth2Authorize, oauth2AuthorizedNotRegistered, oauth2ChildRegistrationNotAllowed, oauth2ChildRegistrationNotAllowedComplete, oauth2CompleteRegistration, oauth2Consent, oauth2Device, oauth2DeviceComplete, oauth2Error, oauth2Logout, oauth2Passwordless, oauth2Register, oauth2StartIdPLink, oauth2TwoFactor, oauth2TwoFactorEnable, oauth2TwoFactorEnableComplete, oauth2TwoFactorMethods, oauth2Wait, oauth2WebAuthn, oauth2WebAuthnReauth, oauth2WebAuthnReauthEnable, passwordChange, passwordComplete, passwordForgot, passwordSent, phoneComplete, phoneSent, phoneVerificationRequired, phoneVerify, registrationComplete, registrationSent, registrationVerificationRequired, registrationVerify, samlv2Logout, unauthorized, emailSend, registrationSend); }
   }
 }

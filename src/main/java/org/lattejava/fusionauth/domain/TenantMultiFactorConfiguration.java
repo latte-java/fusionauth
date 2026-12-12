@@ -12,6 +12,7 @@ import org.lattejava.fusionauth.domain.internal.TenantMultiFactorConfigurationJS
 @JSON
 public record TenantMultiFactorConfiguration(
     MultiFactorAuthenticatorMethod authenticator,
+    Boolean debug,
     MultiFactorEmailMethod email,
     MultiFactorLoginPolicy loginPolicy,
     MultiFactorSMSMethod sms,
@@ -36,15 +37,17 @@ public record TenantMultiFactorConfiguration(
 
   public static final class Builder {
     private MultiFactorAuthenticatorMethod authenticator;
+    private Boolean debug;
     private MultiFactorEmailMethod email;
     private MultiFactorLoginPolicy loginPolicy;
     private MultiFactorSMSMethod sms;
     private MultiFactorVoiceMethod voice;
     public Builder authenticator(MultiFactorAuthenticatorMethod authenticator) { this.authenticator = authenticator; return this; }
+    public Builder debug(Boolean debug) { this.debug = debug; return this; }
     public Builder email(MultiFactorEmailMethod email) { this.email = email; return this; }
     public Builder loginPolicy(MultiFactorLoginPolicy loginPolicy) { this.loginPolicy = loginPolicy; return this; }
     public Builder sms(MultiFactorSMSMethod sms) { this.sms = sms; return this; }
     public Builder voice(MultiFactorVoiceMethod voice) { this.voice = voice; return this; }
-    public TenantMultiFactorConfiguration build() { return new TenantMultiFactorConfiguration(authenticator, email, loginPolicy, sms, voice); }
+    public TenantMultiFactorConfiguration build() { return new TenantMultiFactorConfiguration(authenticator, debug, email, loginPolicy, sms, voice); }
   }
 }

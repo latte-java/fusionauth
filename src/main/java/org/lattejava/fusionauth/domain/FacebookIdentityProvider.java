@@ -12,6 +12,7 @@ import org.lattejava.fusionauth.domain.internal.FacebookIdentityProviderJSON;
 @JSON
 @JSONSubtype("Facebook")
 public record FacebookIdentityProvider(
+    Boolean enabled,
     String appId,
     String buttonText,
     String client_secret,
@@ -50,6 +51,7 @@ public record FacebookIdentityProvider(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private String appId;
     private String buttonText;
     private String client_secret;
@@ -69,6 +71,7 @@ public record FacebookIdentityProvider(
     private String source;
     private Map<String, IdentityProviderTenantConfiguration> tenantConfiguration;
     private UUID tenantId;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder appId(String appId) { this.appId = appId; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
     public Builder client_secret(String client_secret) { this.client_secret = client_secret; return this; }
@@ -88,6 +91,6 @@ public record FacebookIdentityProvider(
     public Builder source(String source) { this.source = source; return this; }
     public Builder tenantConfiguration(Map<String, IdentityProviderTenantConfiguration> tenantConfiguration) { this.tenantConfiguration = tenantConfiguration; return this; }
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
-    public FacebookIdentityProvider build() { return new FacebookIdentityProvider(appId, buttonText, client_secret, fields, loginMethod, permissions, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
+    public FacebookIdentityProvider build() { return new FacebookIdentityProvider(enabled, appId, buttonText, client_secret, fields, loginMethod, permissions, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
   }
 }

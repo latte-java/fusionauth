@@ -11,14 +11,23 @@ import org.lattejava.fusionauth.domain.internal.JWTJSON;
 
 @JSON
 public record JWT(
-    Map<String, Object> aud,
-    @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant exp,
-    @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant iat,
+    UUID applicationId,
+    @JSONField(instant = InstantFormat.EPOCH_SECONDS) Instant auth_time,
+    String authenticationType,
+    String email,
+    Boolean email_verified,
+    @JSONField(instant = InstantFormat.EPOCH_SECONDS) Instant exp,
+    @JSONField(instant = InstantFormat.EPOCH_SECONDS) Instant iat,
     String iss,
-    @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant nbf,
-    Map<String, Object> otherClaims,
+    String jti,
+    @JSONField(instant = InstantFormat.EPOCH_SECONDS) Instant nbf,
+    @JSONCatchAll Map<String, Object> otherClaims,
+    String preferred_username,
+    List<String> roles,
+    String scope,
+    UUID sid,
     String sub,
-    String jti) {
+    UUID tid) {
   public static Builder builder() { return new Builder(); }
 
   public String toJSON() {
@@ -38,22 +47,40 @@ public record JWT(
   }
 
   public static final class Builder {
-    private Map<String, Object> aud;
+    private UUID applicationId;
+    private Instant auth_time;
+    private String authenticationType;
+    private String email;
+    private Boolean email_verified;
     private Instant exp;
     private Instant iat;
     private String iss;
+    private String jti;
     private Instant nbf;
     private Map<String, Object> otherClaims;
+    private String preferred_username;
+    private List<String> roles;
+    private String scope;
+    private UUID sid;
     private String sub;
-    private String jti;
-    public Builder aud(Map<String, Object> aud) { this.aud = aud; return this; }
+    private UUID tid;
+    public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
+    public Builder auth_time(Instant auth_time) { this.auth_time = auth_time; return this; }
+    public Builder authenticationType(String authenticationType) { this.authenticationType = authenticationType; return this; }
+    public Builder email(String email) { this.email = email; return this; }
+    public Builder email_verified(Boolean email_verified) { this.email_verified = email_verified; return this; }
     public Builder exp(Instant exp) { this.exp = exp; return this; }
     public Builder iat(Instant iat) { this.iat = iat; return this; }
     public Builder iss(String iss) { this.iss = iss; return this; }
+    public Builder jti(String jti) { this.jti = jti; return this; }
     public Builder nbf(Instant nbf) { this.nbf = nbf; return this; }
     public Builder otherClaims(Map<String, Object> otherClaims) { this.otherClaims = otherClaims; return this; }
+    public Builder preferred_username(String preferred_username) { this.preferred_username = preferred_username; return this; }
+    public Builder roles(List<String> roles) { this.roles = roles; return this; }
+    public Builder scope(String scope) { this.scope = scope; return this; }
+    public Builder sid(UUID sid) { this.sid = sid; return this; }
     public Builder sub(String sub) { this.sub = sub; return this; }
-    public Builder jti(String jti) { this.jti = jti; return this; }
-    public JWT build() { return new JWT(aud, exp, iat, iss, nbf, otherClaims, sub, jti); }
+    public Builder tid(UUID tid) { this.tid = tid; return this; }
+    public JWT build() { return new JWT(applicationId, auth_time, authenticationType, email, email_verified, exp, iat, iss, jti, nbf, otherClaims, preferred_username, roles, scope, sid, sub, tid); }
   }
 }

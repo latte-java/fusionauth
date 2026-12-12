@@ -11,6 +11,7 @@ import org.lattejava.fusionauth.domain.internal.SteamApplicationConfigurationJSO
 
 @JSON
 public record SteamApplicationConfiguration(
+    Boolean enabled,
     SteamAPIMode apiMode,
     String buttonText,
     String client_id,
@@ -37,6 +38,7 @@ public record SteamApplicationConfiguration(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private SteamAPIMode apiMode;
     private String buttonText;
     private String client_id;
@@ -44,6 +46,7 @@ public record SteamApplicationConfiguration(
     private String webAPIKey;
     private Map<String, Object> data;
     private Boolean createRegistration;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder apiMode(SteamAPIMode apiMode) { this.apiMode = apiMode; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
     public Builder client_id(String client_id) { this.client_id = client_id; return this; }
@@ -51,6 +54,6 @@ public record SteamApplicationConfiguration(
     public Builder webAPIKey(String webAPIKey) { this.webAPIKey = webAPIKey; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder createRegistration(Boolean createRegistration) { this.createRegistration = createRegistration; return this; }
-    public SteamApplicationConfiguration build() { return new SteamApplicationConfiguration(apiMode, buttonText, client_id, scope, webAPIKey, data, createRegistration); }
+    public SteamApplicationConfiguration build() { return new SteamApplicationConfiguration(enabled, apiMode, buttonText, client_id, scope, webAPIKey, data, createRegistration); }
   }
 }

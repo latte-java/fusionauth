@@ -1,7 +1,7 @@
 
 openapi: "3.0.3"
 info:
-  version: 1.67.0
+  version: 1.72.0
   title: FusionAuth API
   description: "This is a FusionAuth server. Find out more at [https://fusionauth.io](https://fusionauth.io). You need to [set up an API key](https://fusionauth.io/docs/v1/tech/apis/authentication#managing-api-keys) in the FusionAuth instance you are using to test out the API calls."
   license:
@@ -84,6 +84,8 @@ components:
         expires_in:
           type: integer
         id_token:
+          type: string
+        issued_token_type:
           type: string
         refresh_token:
           type: string
@@ -184,6 +186,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         bundleId:
           type: string
         buttonText:
@@ -207,6 +211,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         bundleId:
           type: string
         buttonText:
@@ -268,6 +274,9 @@ components:
           type: boolean
         authenticationTokenConfiguration:
           "$ref": "#/components/schemas/AuthenticationTokenConfiguration"
+        baseURL:
+          type: string
+          format: URI
         cleanSpeakConfiguration:
           "$ref": "#/components/schemas/CleanSpeakConfiguration"
         data:
@@ -781,7 +790,16 @@ components:
       description: ''
       type: string
       enum:
+      - BotDetected
+      - BlocklistedIp
+      - DormantAccount
+      - DormantPassword
       - ImpossibleTravel
+      - RecentIdentityChange
+      - RecentPasswordChange
+      - SuspiciousUserAgent
+      - UnrecognizedDevice
+      - UntrustedDevice
     AuthenticationTokenConfiguration:
       type: object
       properties:
@@ -828,27 +846,17 @@ components:
         userVerification:
           "$ref": "#/components/schemas/UserVerificationRequirement"
     BaseConnectorConfiguration:
-      description: Do not require a setter for 'type', it is defined by the concrete
-        class and is not mutable
-      type: object
-      properties:
-        data:
-          type: object
-          additionalProperties:
-            type: object
-        debug:
-          type: boolean
-        id:
-          type: string
-          format: uuid
-        insertInstant:
-          "$ref": "#/components/schemas/ZonedDateTime"
-        lastUpdateInstant:
-          "$ref": "#/components/schemas/ZonedDateTime"
-        name:
-          type: string
-        type:
-          "$ref": "#/components/schemas/ConnectorType"
+      description: A connector of any type. The type property selects the concrete configuration.
+      oneOf:
+      - "$ref": "#/components/schemas/FusionAuthConnectorConfiguration"
+      - "$ref": "#/components/schemas/GenericConnectorConfiguration"
+      - "$ref": "#/components/schemas/LDAPConnectorConfiguration"
+      discriminator:
+        propertyName: type
+        mapping:
+          FusionAuth: "#/components/schemas/FusionAuthConnectorConfiguration"
+          Generic: "#/components/schemas/GenericConnectorConfiguration"
+          LDAP: "#/components/schemas/LDAPConnectorConfiguration"
     BaseElasticSearchCriteria:
       description: ''
       type: object
@@ -876,6 +884,24 @@ components:
           type: string
         startRow:
           type: integer
+    BaseEntityEvent:
+      description: Base class for all {@link Entity}-related events.
+      type: object
+      properties:
+        entity:
+          "$ref": "#/components/schemas/Entity"
+        createInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        id:
+          type: string
+          format: uuid
+        info:
+          "$ref": "#/components/schemas/EventInfo"
+        tenantId:
+          type: string
+          format: uuid
+        type:
+          "$ref": "#/components/schemas/EventType"
     BaseEvent:
       description: Base class for all FusionAuth events.
       type: object
@@ -945,6 +971,9 @@ components:
         applicationId:
           type: string
           format: uuid
+        botDetectionScore:
+          type: number
+          format: double
         ipAddress:
           type: string
         metaData:
@@ -956,33 +985,17 @@ components:
         eventInfo:
           "$ref": "#/components/schemas/EventInfo"
     BaseMessengerConfiguration:
-      description: Do not require a setter for 'type', it is defined by the concrete
-        class and is not mutable
-      type: object
-      properties:
-        data:
-          type: object
-          additionalProperties:
-            type: object
-        debug:
-          type: boolean
-        id:
-          type: string
-          format: uuid
-        insertInstant:
-          "$ref": "#/components/schemas/ZonedDateTime"
-        lastUpdateInstant:
-          "$ref": "#/components/schemas/ZonedDateTime"
-        messageTypes:
-          type: array
-          uniqueItems: true
-          items: {}
-        name:
-          type: string
-        transport:
-          type: string
-        type:
-          "$ref": "#/components/schemas/MessengerType"
+      description: A messenger of any type. The type property selects the concrete configuration.
+      oneOf:
+      - "$ref": "#/components/schemas/GenericMessengerConfiguration"
+      - "$ref": "#/components/schemas/KafkaMessengerConfiguration"
+      - "$ref": "#/components/schemas/TwilioMessengerConfiguration"
+      discriminator:
+        propertyName: type
+        mapping:
+          Generic: "#/components/schemas/GenericMessengerConfiguration"
+          Kafka: "#/components/schemas/KafkaMessengerConfiguration"
+          Twilio: "#/components/schemas/TwilioMessengerConfiguration"
     BaseSearchCriteria:
       description: ''
       type: object
@@ -1163,6 +1176,326 @@ components:
           type: object
           additionalProperties:
             type: object
+    CimdClientRegistration:
+      description: A CIMD (Client ID Metadata Document) client registration. Represents
+        one concrete, fetched {@code client_id} URL registered against  a {@link CimdDomain}.
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties:
+            type: object
+        cacheExpirationInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        cimdDomainId:
+          type: string
+          format: uuid
+        clientIdUrl:
+          type: string
+        clientName:
+          type: string
+        clientUri:
+          type: string
+        graceExpirationInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        id:
+          type: string
+          format: uuid
+        insertInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        jwtPopulateLambdaId:
+          type: string
+          format: uuid
+        lastUpdateInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        overridesByResource:
+          type: object
+          additionalProperties:
+            "$ref": "#/components/schemas/CimdClientRegistrationResourceOverride"
+        redirectUris:
+          type: array
+          items:
+            type: string
+        tenantId:
+          type: string
+          format: uuid
+        state:
+          "$ref": "#/components/schemas/CimdClientRegistrationState"
+    CimdClientRegistrationDecision:
+      description: The decision returned by a CIMD Client Registration lambda.
+      type: string
+      enum:
+      - ALLOW
+      - DENY
+      - REVOKE
+    CimdClientRegistrationResourceOverride:
+      description: Application configuration overrides for one OAuth resource requested
+        by a CIMD client registration.
+      type: object
+      properties:
+        providedScopePolicy:
+          "$ref": "#/components/schemas/ProvidedScopePolicy"
+        scopes:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ApplicationOAuthScope"
+    CimdClientRegistrationResponse:
+      description: CIMD client registration API response object.
+      type: object
+      properties:
+        registration:
+          "$ref": "#/components/schemas/CimdClientRegistration"
+    CimdClientRegistrationSearchCriteria:
+      description: Search criteria for CIMD client registrations.
+      type: object
+      properties:
+        cimdDomainId:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+        tenantId:
+          type: string
+          format: uuid
+        numberOfResults:
+          type: integer
+        orderBy:
+          type: string
+        startRow:
+          type: integer
+    CimdClientRegistrationSearchRequest:
+      description: Search request for CIMD client registrations.
+      type: object
+      properties:
+        search:
+          "$ref": "#/components/schemas/CimdClientRegistrationSearchCriteria"
+    CimdClientRegistrationSearchResponse:
+      description: CIMD client registration search response.
+      type: object
+      properties:
+        registrations:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CimdClientRegistration"
+        total:
+          type: integer
+          format: int64
+    CimdClientRegistrationState:
+      description: The computed lifecycle state of a {@link CimdClientRegistration}.
+        Never persisted; derived at read time from  {@code cacheExpirationInstant}
+        and {@code graceExpirationInstant}.
+      type: string
+      enum:
+      - Active
+      - Grace
+      - Expired
+    CimdDomain:
+      description: A CIMD (Client ID Metadata Document) domain. Represents one trusted
+        {@code client_id} domain (or the wildcard {@code } for open mode)  within
+        a tenant.
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties:
+            type: object
+        allowLocalhostRedirectUris:
+          type: boolean
+        authorizedResourceUris:
+          type: array
+          items:
+            type: string
+            format: URI
+        consentMode:
+          "$ref": "#/components/schemas/OAuthScopeConsentMode"
+        debug:
+          type: boolean
+        domain:
+          type: string
+        gracePeriodInSeconds:
+          type: integer
+        id:
+          type: string
+          format: uuid
+        insertInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        jwtPopulateLambdaId:
+          type: string
+          format: uuid
+        lastUpdateInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        maxCacheTtlInSeconds:
+          type: integer
+        name:
+          type: string
+        providedScopePolicy:
+          "$ref": "#/components/schemas/ProvidedScopePolicy"
+        registrationLambdaId:
+          type: string
+          format: uuid
+        scopes:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CimdDomainOAuthScope"
+        tenantId:
+          type: string
+          format: uuid
+    CimdDomainOAuthScope:
+      description: A custom OAuth scope for a CIMD domain.
+      type: object
+      properties:
+        data:
+          type: object
+          additionalProperties:
+            type: object
+        defaultConsentDetail:
+          type: string
+        defaultConsentMessage:
+          type: string
+        description:
+          type: string
+        domainId:
+          type: string
+          format: uuid
+        id:
+          type: string
+          format: uuid
+        insertInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        lastUpdateInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        name:
+          type: string
+        required:
+          type: boolean
+    CimdDomainOAuthScopeRequest:
+      description: The CIMD domain OAuth scope API request object.
+      type: object
+      properties:
+        scope:
+          "$ref": "#/components/schemas/CimdDomainOAuthScope"
+    CimdDomainOAuthScopeResponse:
+      description: The CIMD domain OAuth scope API response object.
+      type: object
+      properties:
+        scope:
+          "$ref": "#/components/schemas/CimdDomainOAuthScope"
+    CimdDomainRequest:
+      description: CIMD domain API request object.
+      type: object
+      properties:
+        domain:
+          "$ref": "#/components/schemas/CimdDomain"
+    CimdDomainResponse:
+      description: CIMD domain API response object.
+      type: object
+      properties:
+        domain:
+          "$ref": "#/components/schemas/CimdDomain"
+        domains:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CimdDomain"
+    CimdDomainSearchCriteria:
+      description: Search criteria for CIMD domains.
+      type: object
+      properties:
+        domain:
+          type: string
+        name:
+          type: string
+        tenantId:
+          type: string
+          format: uuid
+        numberOfResults:
+          type: integer
+        orderBy:
+          type: string
+        startRow:
+          type: integer
+    CimdDomainSearchRequest:
+      description: Search request for CIMD domains.
+      type: object
+      properties:
+        search:
+          "$ref": "#/components/schemas/CimdDomainSearchCriteria"
+    CimdDomainSearchResponse:
+      description: CIMD domain search response.
+      type: object
+      properties:
+        domains:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CimdDomain"
+        total:
+          type: integer
+          format: int64
+    CimdRegistrationFailedEvent:
+      description: Models the CIMD Registration Failed Event.  <p>  This event is
+        fired when a CIMD client registration fails. This event cannot be made transactional.
+      type: object
+      properties:
+        cimdDomainId:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+        reason:
+          "$ref": "#/components/schemas/CimdRegistrationFailedReason"
+        resource:
+          type: string
+        createInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        id:
+          type: string
+          format: uuid
+        info:
+          "$ref": "#/components/schemas/EventInfo"
+        tenantId:
+          type: string
+          format: uuid
+        type:
+          "$ref": "#/components/schemas/EventType"
+    CimdRegistrationFailedReason:
+      description: Information about why a CIMD client registration failed.
+      type: object
+      properties:
+        code:
+          type: string
+    CimdRegistrationFailedReasonCode:
+      description: Reasons why a CIMD client registration failed.
+      type: object
+      properties: {}
+    CimdRegistrationSuccessEvent:
+      description: Models the CIMD Registration Success Event.  <p>  This event is
+        fired when a CIMD client registration succeeds. This event cannot be made
+        transactional.
+      type: object
+      properties:
+        cimdClientRegistrationId:
+          type: string
+          format: uuid
+        cimdDomainId:
+          type: string
+          format: uuid
+        clientId:
+          type: string
+        clientName:
+          type: string
+        resource:
+          type: string
+        createInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        id:
+          type: string
+          format: uuid
+        info:
+          "$ref": "#/components/schemas/EventInfo"
+        tenantId:
+          type: string
+          format: uuid
+        type:
+          "$ref": "#/components/schemas/EventType"
     CleanSpeakConfiguration:
       description: CleanSpeak configuration at the system and application level.
       type: object
@@ -1220,6 +1553,94 @@ components:
         tenantId:
           type: string
           format: uuid
+    ClientMetadata:
+      description: Represents the inbound lambda parameter 'clientMetadata' for CIMD
+        Client Registration lambdas.
+      type: object
+      properties:
+        clientId:
+          type: string
+        clientIdHost:
+          type: string
+        clientIdPath:
+          type: string
+        clientName:
+          type: string
+        clientUri:
+          type: string
+        clientUriHost:
+          type: string
+        clientUriPath:
+          type: string
+        redirectUris:
+          type: array
+          items:
+            type: string
+    ClientRegistrationContext:
+      description: Represents the inbound lambda parameter 'context' for CIMD Client
+        Registration lambdas.
+      type: object
+      properties:
+        authenticationThreats:
+          type: array
+          uniqueItems: true
+          items: {}
+        eventInfo:
+          "$ref": "#/components/schemas/EventInfo"
+        resource:
+          type: string
+    ClientRegistrationLambdaResult:
+      description: Represents the outbound parameter 'result' for CIMD Client Registration
+        lambdas. The parameter is pre-populated with defaults from the CIMD Domain  configuration
+      type: object
+      properties:
+        decision:
+          "$ref": "#/components/schemas/CimdClientRegistrationDecision"
+        jwtPopulateLambdaId:
+          type: string
+          format: uuid
+        providedScopePolicy:
+          "$ref": "#/components/schemas/ProvidedScopePolicy"
+        scopes:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CimdDomainOAuthScope"
+        ttlInSeconds:
+          type: integer
+    ClientRisk:
+      description: Represents the inbound lambda parameter 'clientRisk' inside the
+        'context' parameter for MFA Required lambdas.
+      type: object
+      properties:
+        status:
+          type: string
+    ClientRiskConfiguration:
+      description: Flags to enable or disable specific risk signals that contribute
+        to the composite client risk calculation.
+      type: object
+      properties:
+        blocklistedIp:
+          type: boolean
+        botDetected:
+          type: boolean
+        dormantAccount:
+          type: boolean
+        dormantPassword:
+          type: boolean
+        impossibleTravel:
+          type: boolean
+        recentIdentityChange:
+          type: boolean
+        recentPasswordChange:
+          type: boolean
+        suspiciousUserAgent:
+          type: boolean
+        unrecognizedDevice:
+          type: boolean
+        untrustedDevice:
+          type: boolean
+        enabled:
+          type: boolean
     ConnectorLambdaConfiguration:
       type: object
       properties:
@@ -1374,6 +1795,8 @@ components:
           items: {}
         authenticationType:
           type: string
+        clientRisk:
+          "$ref": "#/components/schemas/ClientRisk"
         eventInfo:
           "$ref": "#/components/schemas/EventInfo"
         mfaTrust:
@@ -1450,6 +1873,13 @@ components:
           type: integer
         enabled:
           type: boolean
+    Denial:
+      type: object
+      properties:
+        error_code:
+          type: string
+        error_description:
+          type: string
     DeviceApprovalRequest:
       description: The request object to approve a device grant.
       type: object
@@ -1630,6 +2060,9 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/EmailHeader"
+        adminTwoFactorMethodRemoveEmailTemplateId:
+          type: string
+          format: uuid
         debug:
           type: boolean
         defaultFromEmail:
@@ -1832,6 +2265,8 @@ components:
         an entity that can be granted permissions to another entity.
       type: object
       properties:
+        actAsTokenExchangeClient:
+          type: boolean
         data:
           type: object
           additionalProperties:
@@ -1857,6 +2292,34 @@ components:
           format: uuid
         type:
           "$ref": "#/components/schemas/EntityType"
+    EntityCreateCompleteEvent:
+      description: Models the Entity Create Complete Event.  <p>  This is different
+        than the entity.create event in that it will be sent after the entity has
+        been created. This event cannot be made  transactional.
+      type: object
+      properties:
+        entity:
+          "$ref": "#/components/schemas/Entity"
+    EntityCreateEvent:
+      description: Models the Entity Create Event.
+      type: object
+      properties:
+        entity:
+          "$ref": "#/components/schemas/Entity"
+    EntityDeleteCompleteEvent:
+      description: Models the Entity Delete Complete Event.  <p>  This is different
+        than the entity.delete event in that it will be sent after the entity has
+        been deleted. This event cannot be made  transactional.
+      type: object
+      properties:
+        entity:
+          "$ref": "#/components/schemas/Entity"
+    EntityDeleteEvent:
+      description: Models the Entity Delete Event.
+      type: object
+      properties:
+        entity:
+          "$ref": "#/components/schemas/Entity"
     EntityGrant:
       description: A grant for an entity to a user or another entity.
       type: object
@@ -1943,6 +2406,11 @@ components:
         accessTokenKeyId:
           type: string
           format: uuid
+        accessTokenVerificationKeyIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         timeToLiveInSeconds:
           type: integer
         enabled:
@@ -2095,10 +2563,30 @@ components:
         total:
           type: integer
           format: int64
+    EntityUpdateCompleteEvent:
+      description: Models the Entity Update Complete Event.  <p>  This is different
+        than the entity.update event in that it will be sent after the entity has
+        been updated. This event cannot be made  transactional.
+      type: object
+      properties:
+        original:
+          "$ref": "#/components/schemas/Entity"
+        entity:
+          "$ref": "#/components/schemas/Entity"
+    EntityUpdateEvent:
+      description: Models the Entity Update Event.
+      type: object
+      properties:
+        original:
+          "$ref": "#/components/schemas/Entity"
+        entity:
+          "$ref": "#/components/schemas/Entity"
     EpicGamesApplicationConfiguration:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -2117,6 +2605,8 @@ components:
       description: Epic gaming login provider.
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -2359,6 +2849,7 @@ components:
       - UserLoginNewDevice
       - UserLoginSuccess
       - UserLoginSuspicious
+      - UserTwoFactorChallenge
       - UserPasswordBreach
       - UserPasswordResetSend
       - UserPasswordResetStart
@@ -2379,6 +2870,18 @@ components:
       - Test
       - UserIdentityVerified
       - UserIdentityUpdate
+      - UserTwoFactorFailedAttempt
+      - UserTwoFactorSuccess
+      - EntityCreate
+      - EntityCreateComplete
+      - EntityDelete
+      - EntityDeleteComplete
+      - EntityUpdate
+      - EntityUpdateComplete
+      - TokenExchange
+      - TokenExchangeComplete
+      - CimdRegistrationSuccess
+      - CimdRegistrationFailed
     ExistingUserStrategy:
       description: Represent the various statesexpectations of a user in the context
         of starting verification
@@ -2486,6 +2989,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         data:
           type: object
           additionalProperties:
@@ -2496,6 +3001,8 @@ components:
       description: External JWT-only identity provider.
       type: object
       properties:
+        enabled:
+          type: boolean
         claimMap:
           type: object
           additionalProperties:
@@ -2507,6 +3014,11 @@ components:
         defaultKeyId:
           type: string
           format: uuid
+        verificationKeyIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         headerKeyParameter:
           type: string
         oauth2:
@@ -2563,6 +3075,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         appId:
           type: string
         buttonText:
@@ -2585,6 +3099,8 @@ components:
       description: Facebook social login provider.
       type: object
       properties:
+        enabled:
+          type: boolean
         appId:
           type: string
         buttonText:
@@ -3064,6 +3580,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -3086,6 +3604,8 @@ components:
       description: Google social login provider.
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -3155,9 +3675,23 @@ components:
       - implicit
       - password
       - client_credentials
+      - token_exchange
       - refresh_token
       - unknown
-      - device_code
+      - urn:ietf:params:oauth:grant-type:device_code
+    Granted:
+      type: object
+      properties:
+        aud:
+          type: array
+          items:
+            type: string
+        expires_in:
+          type: integer
+        scope:
+          type: array
+          items:
+            type: string
     Group:
       description: ''
       type: object
@@ -3395,7 +3929,8 @@ components:
     HTTPHeaders:
       description: Type for webhook headers.
       type: object
-      properties: {}
+      additionalProperties:
+        type: string
     HTTPMethod:
       description: ''
       type: string
@@ -3411,6 +3946,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         relyingPartyApplicationId:
           type: string
         relyingPartyURL:
@@ -3426,6 +3963,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         relyingPartyApplicationId:
           type: string
         relyingPartyURL:
@@ -3662,7 +4201,7 @@ components:
           HYPR: "#/components/schemas/HYPRIdentityProvider"
           LinkedIn: "#/components/schemas/LinkedInIdentityProvider"
           Nintendo: "#/components/schemas/NintendoIdentityProvider"
-          OpenIdConnect: "#/components/schemas/OpenIdConnectIdentityProvider"
+          OpenIDConnect: "#/components/schemas/OpenIdConnectIdentityProvider"
           SAMLv2IdPInitiated: "#/components/schemas/SAMLv2IdPInitiatedIdentityProvider"
           SAMLv2: "#/components/schemas/SAMLv2IdentityProvider"
           SonyPSN: "#/components/schemas/SonyPSNIdentityProvider"
@@ -3769,6 +4308,9 @@ components:
         applicationId:
           type: string
           format: uuid
+        botDetectionScore:
+          type: number
+          format: double
         ipAddress:
           type: string
         metaData:
@@ -3909,6 +4451,9 @@ components:
         applicationId:
           type: string
           format: uuid
+        botDetectionScore:
+          type: number
+          format: double
         ipAddress:
           type: string
         metaData:
@@ -4026,6 +4571,20 @@ components:
           type: string
         token:
           type: string
+    IssuedTokenInfo:
+      description: Nested structure for issued token information in the webhook payload.
+      type: object
+      properties:
+        delegationSemantics:
+          "$ref": "#/components/schemas/TokenExchangeDelegationSemantics"
+        grantedAudience:
+          type: array
+          items:
+            type: string
+        grantedScope:
+          type: string
+        jti:
+          type: string
     JSONWebKey:
       description: A JSON Web Key as defined by <a href="https:tools.ietf.orghtmlrfc7517#section-4">RFC
         7517 JSON Web Key (JWK)  Section 4<a> and <a href="https:tools.ietf.orghtmlrfc7518">RFC
@@ -4093,24 +4652,69 @@ components:
         not be re-used.'
       type: object
       properties:
-        aud:
-          type: object
-        exp:
-          "$ref": "#/components/schemas/ZonedDateTime"
-        iat:
-          "$ref": "#/components/schemas/ZonedDateTime"
-        iss:
+        applicationId:
           type: string
-        nbf:
-          "$ref": "#/components/schemas/ZonedDateTime"
-        otherClaims:
-          type: object
-          additionalProperties:
-            type: object
-        sub:
+          format: uuid
+        aud:
+          description: The audience, a single value or a list of them. The client has no typed member for a value of
+            two shapes, so it is read from otherClaims under the key aud.
+          oneOf:
+          - type: string
+          - type: array
+            items:
+              type: string
+        auth_time:
+          description: When the user authenticated, in seconds since the epoch.
+          type: integer
+          format: int64
+          x-epoch-seconds: true
+        authenticationType:
+          type: string
+        email:
+          type: string
+        email_verified:
+          type: boolean
+        exp:
+          description: When the token expires, in seconds since the epoch.
+          type: integer
+          format: int64
+          x-epoch-seconds: true
+        iat:
+          description: When the token was issued, in seconds since the epoch.
+          type: integer
+          format: int64
+          x-epoch-seconds: true
+        iss:
           type: string
         jti:
           type: string
+        nbf:
+          description: The time before which the token is not valid, in seconds since the epoch.
+          type: integer
+          format: int64
+          x-epoch-seconds: true
+        otherClaims:
+          description: Every claim that has no property of its own. These are written and read at the top level of the token, not under this name.
+          type: object
+          additionalProperties:
+            type: object
+          x-catch-all: true
+        preferred_username:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        scope:
+          type: string
+        sid:
+          type: string
+          format: uuid
+        sub:
+          type: string
+        tid:
+          type: string
+          format: uuid
     JWTConfiguration:
       description: JWT Configuration. A JWT Configuration for an Application may not
         be active if it is using the global configuration, the configuration  may
@@ -4120,9 +4724,19 @@ components:
         accessTokenKeyId:
           type: string
           format: uuid
+        accessTokenVerificationKeyIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         idTokenKeyId:
           type: string
           format: uuid
+        idTokenVerificationKeyIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         refreshTokenExpirationPolicy:
           "$ref": "#/components/schemas/RefreshTokenExpirationPolicy"
         refreshTokenOneTimeUseConfiguration:
@@ -4168,10 +4782,17 @@ components:
         applicationId:
           type: string
           format: uuid
+        cimdDomainId:
+          type: string
+          format: uuid
         original:
           type: string
         refreshToken:
           type: string
+        resources:
+          type: array
+          items:
+            type: string
         token:
           type: string
         userId:
@@ -4216,8 +4837,15 @@ components:
           type: object
           additionalProperties:
             type: integer
+        cimdDomainId:
+          type: string
+          format: uuid
         refreshToken:
           "$ref": "#/components/schemas/RefreshToken"
+        resources:
+          type: array
+          items:
+            type: string
         userId:
           type: string
           format: uuid
@@ -4413,6 +5041,7 @@ components:
       - SignOnly
       - SignAndVerify
       - VerifyOnly
+      - None
     KickstartSuccessEvent:
       description: Event to indicate kickstart has been successfully completed.
       type: object
@@ -4613,10 +5242,15 @@ components:
       - UserInfoPopulate
       - LoginValidation
       - MFARequirement
+      - TokenExchangePolicy
+      - TokenExchangePopulate
+      - CimdClientRegistration
     LinkedInApplicationConfiguration:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -4635,6 +5269,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -4699,7 +5335,8 @@ components:
     LocalizedStrings:
       description: Models a set of localized Strings that can be stored as JSON.
       type: object
-      properties: {}
+      additionalProperties:
+        type: string
     Location:
       description: Location information. Useful for IP addresses and other displayable
         data objects.
@@ -4764,6 +5401,9 @@ components:
         applicationId:
           type: string
           format: uuid
+        botDetectionScore:
+          type: number
+          format: double
         ipAddress:
           type: string
         metaData:
@@ -4883,6 +5523,9 @@ components:
         applicationId:
           type: string
           format: uuid
+        botDetectionScore:
+          type: number
+          format: double
         ipAddress:
           type: string
         metaData:
@@ -4967,12 +5610,30 @@ components:
       properties:
         identityProvider:
           "$ref": "#/components/schemas/IdentityProviderDetails"
+    MFATenantMetric:
+      description: Reactor metric with counts of MFA challenges, successes, and failures
+        for a tenant.
+      type: object
+      properties:
+        challengeCount:
+          type: integer
+          format: int64
+        failedAttemptCount:
+          type: integer
+          format: int64
+        successCount:
+          type: integer
+          format: int64
     ManagedFields:
-      description: 'This class contains the managed fields that are also put into
-        the database during FusionAuth setup.  <p>  Internal Note: These fields are
-        also declared in SQL in order to bootstrap the system. These need to stay
-        in sync.  Any changes to these fields needs to also be reflected in mysql.sql
-        and postgresql.sql'
+      description: 'Contains the "managed"{@link FormField} keys. For these keys,
+        FusionAuth controls the  field''s control and data type.  <p>  The data type
+        is always enforced, on both create and update.  The control is only defaulted  when
+        omitted on create, and is otherwise left as submitted - it is not validated
+        against  the managed definition. Once created, a mismatched control can only
+        be fixed by deleting  and recreating the field, since updates always keep
+        the field''s existing control.  <p>  Internal Note: These fields are also
+        declared in SQL in order to bootstrap the system. These need to stay in sync.  Any
+        changes to these fields needs to also be reflected in mysql.sql and postgresql.sql'
       type: object
       properties: {}
     MaximumPasswordAge:
@@ -5024,24 +5685,15 @@ components:
       type: object
       properties: {}
     MessageTemplate:
-      description: Stores an message template used to distribute messages;
-      type: object
-      properties:
-        data:
-          type: object
-          additionalProperties:
-            type: object
-        id:
-          type: string
-          format: uuid
-        insertInstant:
-          "$ref": "#/components/schemas/ZonedDateTime"
-        lastUpdateInstant:
-          "$ref": "#/components/schemas/ZonedDateTime"
-        name:
-          type: string
-        type:
-          "$ref": "#/components/schemas/MessageType"
+      description: A message template of any type. The type property selects the concrete template.
+      oneOf:
+      - "$ref": "#/components/schemas/SMSMessageTemplate"
+      - "$ref": "#/components/schemas/VoiceMessageTemplate"
+      discriminator:
+        propertyName: type
+        mapping:
+          SMS: "#/components/schemas/SMSMessageTemplate"
+          Voice: "#/components/schemas/VoiceMessageTemplate"
     MessageTemplateRequest:
       description: A Message Template Request to the API
       type: object
@@ -5165,6 +5817,8 @@ components:
       description: ''
       type: string
       enum:
+      - ChallengeOnHighRisk
+      - ChallengeOnMediumRisk
       - Disabled
       - Enabled
       - Required
@@ -5206,6 +5860,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -5230,6 +5886,8 @@ components:
       description: Nintendo gaming login provider.
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -5450,6 +6108,7 @@ components:
       - invalid_pkce_code_challenge_method
       - invalid_prompt
       - invalid_redirect_uri
+      - invalid_resource_cardinality
       - invalid_response_mode
       - invalid_response_type
       - invalid_id_token_hint
@@ -5461,6 +6120,7 @@ components:
       - invalid_entity_permission_scope
       - invalid_user_id
       - invalid_tenant_id
+      - resource_parameter_not_supported
       - grant_type_disabled
       - missing_client_id
       - missing_client_secret
@@ -5503,6 +6163,14 @@ components:
       - registration_required
       - registration_verification_required
       - consent_required
+      - audience_required
+      - invalid_audience
+      - invalid_intent
+      - invalid_jwt
+      - invalid_scope
+      - invalid_state
+      - invalid_resource
+      - lambda_denied
     OAuthErrorType:
       type: string
       enum:
@@ -5572,9 +6240,17 @@ components:
       properties:
         authorization_endpoint:
           type: string
+        authorization_response_iss_parameter_supported:
+          type: boolean
         backchannel_logout_supported:
           type: boolean
         claims_supported:
+          type: array
+          items:
+            type: string
+        client_id_metadata_document_supported:
+          type: boolean
+        code_challenge_methods_supported:
           type: array
           items:
             type: string
@@ -5628,14 +6304,12 @@ components:
           type: array
           items:
             type: string
-        code_challenge_methods_supported:
-          type: array
-          items:
-            type: string
     OpenIdConnectApplicationConfiguration:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonImageURL:
           type: string
           format: URI
@@ -5653,6 +6327,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         domains:
           type: array
           uniqueItems: true
@@ -5727,6 +6403,12 @@ components:
           type: integer
         modifyEncryptionSchemeOnLogin:
           type: boolean
+    PasswordType:
+      description: Indicates whether a password is plaintext or hashed
+      type: string
+      enum:
+      - PLAINTEXT
+      - HASHED
     PasswordValidationRules:
       description: ''
       type: object
@@ -5782,6 +6464,9 @@ components:
         applicationId:
           type: string
           format: uuid
+        botDetectionScore:
+          type: number
+          format: double
         ipAddress:
           type: string
         metaData:
@@ -5892,6 +6577,54 @@ components:
           "$ref": "#/components/schemas/ApplicationMultiFactorTrustPolicy"
         tenantLoginPolicy:
           "$ref": "#/components/schemas/MultiFactorLoginPolicy"
+    PolicyInfo:
+      description: Nested structure for policy evaluation information in the webhook
+        payload.
+      type: object
+      properties:
+        decision:
+          "$ref": "#/components/schemas/TokenExchangePolicyDecision"
+        decisionDurationMs:
+          type: integer
+        engine:
+          "$ref": "#/components/schemas/TokenExchangePolicyEngine"
+    PolicyLambdaContext:
+      description: Immutable context provided to a Token Exchange Policy Lambda.
+      type: object
+      properties:
+        tenantId:
+          type: string
+          format: uuid
+    PolicyLambdaExchange:
+      description: Immutable request data provided to a Token Exchange Policy Lambda.
+      type: object
+      properties:
+        clientId:
+          type: string
+        requestedAudiencesAndResources:
+          type: array
+          items:
+            type: string
+        requestedScopes:
+          type: array
+          items:
+            type: string
+        subjectTokenClaims:
+          type: object
+          additionalProperties:
+            type: object
+        subjectTokenValidationStatus:
+          "$ref": "#/components/schemas/SubjectTokenValidationStatus"
+    PolicyLambdaResult:
+      description: Mutable decision written by a Token Exchange Policy Lambda.
+      type: object
+      properties:
+        decision:
+          "$ref": "#/components/schemas/TokenExchangePolicyDecision"
+        denial:
+          "$ref": "#/components/schemas/Denial"
+        granted:
+          "$ref": "#/components/schemas/Granted"
     PreviewMessageTemplateRequest:
       description: ''
       type: object
@@ -6102,6 +6835,10 @@ components:
           type: object
           additionalProperties:
             "$ref": "#/components/schemas/BreachedPasswordTenantMetric"
+        mfaMetrics:
+          type: object
+          additionalProperties:
+            "$ref": "#/components/schemas/MFATenantMetric"
     ReactorMetricsResponse:
       description: ''
       type: object
@@ -6146,17 +6883,27 @@ components:
           "$ref": "#/components/schemas/ReactorFeatureStatus"
         breachedPasswordDetection:
           "$ref": "#/components/schemas/ReactorFeatureStatus"
+        cimd:
+          "$ref": "#/components/schemas/ReactorFeatureStatus"
+        clientRiskConfiguration:
+          "$ref": "#/components/schemas/ReactorFeatureStatus"
         connectors:
           "$ref": "#/components/schemas/ReactorFeatureStatus"
         dPoP:
           "$ref": "#/components/schemas/ReactorFeatureStatus"
         entityManagement:
           "$ref": "#/components/schemas/ReactorFeatureStatus"
-        legacyAdapter:
-          "$ref": "#/components/schemas/ReactorFeatureStatus"
         expiration:
           "$ref": "#/components/schemas/LocalDate"
+        imfaWebhooks:
+          "$ref": "#/components/schemas/ReactorFeatureStatus"
+        intelligentMFA:
+          "$ref": "#/components/schemas/ReactorFeatureStatus"
         ipGeoLocation:
+          "$ref": "#/components/schemas/ReactorFeatureStatus"
+        ipReputation:
+          "$ref": "#/components/schemas/ReactorFeatureStatus"
+        legacyAdapter:
           "$ref": "#/components/schemas/ReactorFeatureStatus"
         licenseAttributes:
           type: object
@@ -6172,7 +6919,11 @@ components:
           "$ref": "#/components/schemas/ReactorFeatureStatus"
         threatDetection:
           "$ref": "#/components/schemas/ReactorFeatureStatus"
+        tokenExchange:
+          "$ref": "#/components/schemas/ReactorFeatureStatus"
         universalApplication:
+          "$ref": "#/components/schemas/ReactorFeatureStatus"
+        userAgentReputation:
           "$ref": "#/components/schemas/ReactorFeatureStatus"
         webAuthn:
           "$ref": "#/components/schemas/ReactorFeatureStatus"
@@ -6209,6 +6960,9 @@ components:
       type: object
       properties:
         applicationId:
+          type: string
+          format: uuid
+        cimdClientRegistrationId:
           type: string
           format: uuid
         data:
@@ -6519,6 +7273,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonImageURL:
           type: string
           format: URI
@@ -6597,6 +7353,11 @@ components:
           format: URI
         requireSignedRequests:
           type: boolean
+        verificationKeyIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         xmlSignatureC14nMethod:
           "$ref": "#/components/schemas/CanonicalizationMethod"
         xmlSignatureLocation:
@@ -6627,6 +7388,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         data:
           type: object
           additionalProperties:
@@ -6637,6 +7400,8 @@ components:
       description: SAML v2 IdP Initiated identity provider configuration.
       type: object
       properties:
+        enabled:
+          type: boolean
         issuer:
           type: string
         assertionDecryptionConfiguration:
@@ -6646,6 +7411,11 @@ components:
         keyId:
           type: string
           format: uuid
+        verificationKeyIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         uniqueIdClaim:
           type: string
         useNameIdForEmail:
@@ -6664,6 +7434,8 @@ components:
       description: SAML v2 identity provider configuration.
       type: object
       properties:
+        enabled:
+          type: boolean
         domains:
           type: array
           uniqueItems: true
@@ -6702,6 +7474,11 @@ components:
         keyId:
           type: string
           format: uuid
+        verificationKeyIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         uniqueIdClaim:
           type: string
         useNameIdForEmail:
@@ -6732,6 +7509,11 @@ components:
           type: boolean
         singleLogout:
           "$ref": "#/components/schemas/SAMLv2SingleLogout"
+        verificationKeyIds:
+          type: array
+          items:
+            type: string
+            format: uuid
         xmlSignatureC14nMethod:
           "$ref": "#/components/schemas/CanonicalizationMethod"
     SAMLv2SingleLogout:
@@ -7029,6 +7811,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -7047,6 +7831,8 @@ components:
       description: SonyPSN gaming login provider.
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -7132,6 +7918,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         apiMode:
           "$ref": "#/components/schemas/SteamAPIMode"
         buttonText:
@@ -7152,6 +7940,8 @@ components:
       description: Steam gaming login provider.
       type: object
       properties:
+        enabled:
+          type: boolean
         apiMode:
           "$ref": "#/components/schemas/SteamAPIMode"
         buttonText:
@@ -7200,6 +7990,29 @@ components:
           format: uuid
         type:
           "$ref": "#/components/schemas/IdentityProviderType"
+    SubjectTokenInfo:
+      description: Nested structure for subject token information in the webhook payload.
+      type: object
+      properties:
+        iss:
+          type: string
+        jti:
+          type: string
+        sub:
+          type: string
+        type:
+          type: string
+        validationStatus:
+          "$ref": "#/components/schemas/SubjectTokenValidationStatus"
+    SubjectTokenValidationStatus:
+      description: How much confidence we have in the validation of the subject token
+        that was presented. These values are specified by the ARC and are  stored
+        by name, so they may not be renamed without a migration.
+      type: string
+      enum:
+      - AUTHORITATIVE
+      - BEST_EFFORT
+      - FAILED
     SupportsPostBindings:
       description: Helper interface that indicates an identity provider can be federated
         to using the HTTP POST method.
@@ -7227,6 +8040,8 @@ components:
           "$ref": "#/components/schemas/LoginRecordConfiguration"
         reportTimezone:
           "$ref": "#/components/schemas/ZoneId"
+        tokenExchangeAuditLogConfiguration:
+          "$ref": "#/components/schemas/TokenExchangeAuditLogConfiguration"
         trustedProxyConfiguration:
           "$ref": "#/components/schemas/SystemTrustedProxyConfiguration"
         uiConfiguration:
@@ -7289,6 +8104,8 @@ components:
         accountIndex:
           type: string
         accountTwoFactorDisable:
+          type: string
+        accountTwoFactorEdit:
           type: string
         accountTwoFactorEnable:
           type: string
@@ -7398,8 +8215,13 @@ components:
             type: object
         accessControlConfiguration:
           "$ref": "#/components/schemas/TenantAccessControlConfiguration"
+        baseURL:
+          type: string
+          format: URI
         captchaConfiguration:
           "$ref": "#/components/schemas/TenantCaptchaConfiguration"
+        clientRiskConfiguration:
+          "$ref": "#/components/schemas/ClientRiskConfiguration"
         configured:
           type: boolean
         connectorPolicies:
@@ -7467,6 +8289,8 @@ components:
         themeId:
           type: string
           format: uuid
+        tokenExchangeConfiguration:
+          "$ref": "#/components/schemas/TenantTokenExchangeConfiguration"
         userDeletePolicy:
           "$ref": "#/components/schemas/TenantUserDeletePolicy"
         usernameConfiguration:
@@ -7622,6 +8446,8 @@ components:
       properties:
         authenticator:
           "$ref": "#/components/schemas/MultiFactorAuthenticatorMethod"
+        debug:
+          type: boolean
         email:
           "$ref": "#/components/schemas/MultiFactorEmailMethod"
         loginPolicy:
@@ -7641,6 +8467,9 @@ components:
         cases.
       type: object
       properties:
+        adminTwoFactorMethodRemoveTemplateId:
+          type: string
+          format: uuid
         forgotPasswordTemplateId:
           type: string
           format: uuid
@@ -7698,9 +8527,13 @@ components:
       description: ''
       type: object
       properties:
+        cimdClientRegistration:
+          "$ref": "#/components/schemas/RateLimitedRequestConfiguration"
         failedLogin:
           "$ref": "#/components/schemas/RateLimitedRequestConfiguration"
         forgotPassword:
+          "$ref": "#/components/schemas/RateLimitedRequestConfiguration"
+        passwordlessLogin:
           "$ref": "#/components/schemas/RateLimitedRequestConfiguration"
         sendEmailVerification:
           "$ref": "#/components/schemas/RateLimitedRequestConfiguration"
@@ -7801,6 +8634,28 @@ components:
         total:
           type: integer
           format: int64
+    TenantTokenExchangeConfiguration:
+      description: Tenant level configuration for RFC 8693 token exchange.
+      type: object
+      properties:
+        allowedIssuers:
+          type: array
+          items:
+            type: string
+        debug:
+          type: boolean
+        maxClaimDepth:
+          type: integer
+        policyEngine:
+          "$ref": "#/components/schemas/TokenExchangePolicyEngine"
+        policyEngineLambdaId:
+          type: string
+          format: uuid
+        populateLambdaId:
+          type: string
+          format: uuid
+        enabled:
+          type: boolean
     TenantUnverifiedConfiguration:
       description: ''
       type: object
@@ -7825,6 +8680,10 @@ components:
       description: Tenant-level configuration for WebAuthn
       type: object
       properties:
+        allowedOrigins:
+          type: array
+          items:
+            type: string
         bootstrapWorkflow:
           "$ref": "#/components/schemas/TenantWebAuthnWorkflowConfiguration"
         debug:
@@ -7963,6 +8822,214 @@ components:
           type: integer
         enabled:
           type: boolean
+    TokenExchangeAuditLog:
+      description: An audit record for a single token exchange attempt. Exactly one
+        of these is written for every attempt, whether it succeeded or failed,  so
+        this is the authoritative record of who exchanged what for what.
+      type: object
+      properties:
+        actChain:
+          type: string
+        delegationSemantics:
+          "$ref": "#/components/schemas/TokenExchangeDelegationSemantics"
+        eventId:
+          type: string
+          format: uuid
+        exchangerClientId:
+          type: string
+          format: uuid
+        grantedAudience:
+          type: string
+        grantedScope:
+          type: string
+        insertInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        intent:
+          type: string
+        issuedTokenJti:
+          type: string
+        outcome:
+          "$ref": "#/components/schemas/TokenExchangeOutcome"
+        policyDecision:
+          "$ref": "#/components/schemas/TokenExchangePolicyDecision"
+        policyDecisionDurationMs:
+          type: integer
+        policyEngine:
+          "$ref": "#/components/schemas/TokenExchangePolicyEngine"
+        requestedAudience:
+          type: string
+        subjectTokenIss:
+          type: string
+        subjectTokenJti:
+          type: string
+        subjectTokenSub:
+          type: string
+        subjectTokenType:
+          type: string
+        subjectTokenValidationStatus:
+          "$ref": "#/components/schemas/SubjectTokenValidationStatus"
+        tenantId:
+          type: string
+          format: uuid
+    TokenExchangeAuditLogChainResponse:
+      description: Token exchange audit log chain response.
+      type: object
+      properties:
+        tokenExchangeAuditLogs:
+          type: array
+          items:
+            "$ref": "#/components/schemas/TokenExchangeAuditLog"
+    TokenExchangeAuditLogConfiguration:
+      description: The system configuration for token exchange audit log data.  <p>  Deleting
+        these entries is mandatory, so this configuration intentionally has no enabled
+        flag. Token exchange volume can be high enough  that retaining entries indefinitely
+        would grow the database without bound. Longer retention is served by ingesting
+        the token exchange  webhooks into external storage.
+      type: object
+      properties:
+        numberOfDaysToRetain:
+          type: integer
+    TokenExchangeAuditLogSearchCriteria:
+      description: Search criteria for the token exchange audit log. Filterable on
+        exactly {@code tenantId}, {@code exchangerClientId}, {@code outcome},  and
+        an exchange instant range — no other fields, per the ARC decision to limit
+        the index count on this table.
+      type: object
+      properties:
+        end:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        exchangerClientId:
+          type: string
+          format: uuid
+        outcome:
+          "$ref": "#/components/schemas/TokenExchangeOutcome"
+        start:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        tenantId:
+          type: string
+          format: uuid
+        numberOfResults:
+          type: integer
+        orderBy:
+          type: string
+        startRow:
+          type: integer
+    TokenExchangeAuditLogSearchRequest:
+      description: Token exchange audit log search request.
+      type: object
+      properties:
+        search:
+          "$ref": "#/components/schemas/TokenExchangeAuditLogSearchCriteria"
+    TokenExchangeAuditLogSearchResponse:
+      description: Token exchange audit log search response.
+      type: object
+      properties:
+        tokenExchangeAuditLogs:
+          type: array
+          items:
+            "$ref": "#/components/schemas/TokenExchangeAuditLog"
+        total:
+          type: integer
+          format: int64
+    TokenExchangeCompleteEvent:
+      description: Models the Token Exchange Complete event. This is a non-transactional
+        variant of the token.exchange event.  Delivery failure does not block or fail
+        the token exchange request.
+      type: object
+      properties:
+        actChain:
+          type: object
+        exchangerClientId:
+          type: string
+          format: uuid
+        intent:
+          type: string
+        issuedToken:
+          "$ref": "#/components/schemas/IssuedTokenInfo"
+        outcome:
+          "$ref": "#/components/schemas/TokenExchangeOutcome"
+        policy:
+          "$ref": "#/components/schemas/PolicyInfo"
+        requestedAudience:
+          type: array
+          items:
+            type: string
+        subjectToken:
+          "$ref": "#/components/schemas/SubjectTokenInfo"
+    TokenExchangeDelegationSemantics:
+      description: The delegation semantics applied to the issued token. These are
+        RFC 8693 terms.  FusionAuth does not support token exchange impersonation.
+      type: string
+      enum:
+      - DELEGATION
+      - IMPERSONATION
+    TokenExchangeEvent:
+      description: Models the Token Exchange event. This event fires for every token
+        exchange attempt (success and failure).
+      type: object
+      properties:
+        actChain:
+          type: object
+        exchangerClientId:
+          type: string
+          format: uuid
+        intent:
+          type: string
+        issuedToken:
+          "$ref": "#/components/schemas/IssuedTokenInfo"
+        outcome:
+          "$ref": "#/components/schemas/TokenExchangeOutcome"
+        policy:
+          "$ref": "#/components/schemas/PolicyInfo"
+        requestedAudience:
+          type: array
+          items:
+            type: string
+        subjectToken:
+          "$ref": "#/components/schemas/SubjectTokenInfo"
+        createInstant:
+          "$ref": "#/components/schemas/ZonedDateTime"
+        id:
+          type: string
+          format: uuid
+        info:
+          "$ref": "#/components/schemas/EventInfo"
+        tenantId:
+          type: string
+          format: uuid
+        type:
+          "$ref": "#/components/schemas/EventType"
+    TokenExchangeOutcome:
+      description: The terminal outcome of a token exchange attempt. Every failure
+        stage gets a distinct value so a denial can be attributed to the stage  that
+        rejected it.
+      type: string
+      enum:
+      - CLIENT_AUTHENTICATION_FAILED
+      - CLIENT_DISALLOWED
+      - CLIENT_REQUEST_FAILURE
+      - DEPTH_EXCEEDED
+      - POLICY_DENIED
+      - POLICY_LAMBDA_ERROR
+      - POPULATE_LAMBDA_ERROR
+      - SUBJECT_TOKEN_INVALID
+      - SUCCESS
+      - TENANT_DISALLOWED
+      - WEBHOOK_FAILURE
+    TokenExchangePolicyDecision:
+      description: The decision returned by the policy engine.
+      type: string
+      enum:
+      - ALLOW
+      - DENY
+      - ERROR
+    TokenExchangePolicyEngine:
+      description: The policy engine used to authorize an RFC 8693 token exchange
+        request.
+      type: string
+      enum:
+      - ENTITY
+      - LAMBDA
     TokenType:
       description: <ul>  <li>Bearer Token type as defined by <a href="https:tools.ietf.orghtmlrfc6750">RFC
         6750<a>.<li>  <li>MAC Token type as referenced by <a href="https:tools.ietf.orghtmlrfc6749">RFC
@@ -8084,6 +9151,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -8102,6 +9171,8 @@ components:
       description: Twitch gaming login provider.
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -8152,6 +9223,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         consumerKey:
@@ -8168,6 +9241,8 @@ components:
       description: Twitter social login provider.
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         consumerKey:
@@ -8253,6 +9328,9 @@ components:
         applicationId:
           type: string
           format: uuid
+        botDetectionScore:
+          type: number
+          format: double
         ipAddress:
           type: string
         metaData:
@@ -8276,6 +9354,8 @@ components:
         method:
           type: string
         mobilePhone:
+          type: string
+        name:
           type: string
         secret:
           type: string
@@ -8303,6 +9383,8 @@ components:
         method:
           type: string
         mobilePhone:
+          type: string
+        name:
           type: string
         secret:
           type: string
@@ -8413,10 +9495,22 @@ components:
         applicationId:
           type: string
           format: uuid
+        expired:
+          type: boolean
         expiration:
           "$ref": "#/components/schemas/ZonedDateTime"
         startInstant:
           "$ref": "#/components/schemas/ZonedDateTime"
+    TwoFactorUpdateRequest:
+      description: Request to update an existing two-factor method for a user.
+      type: object
+      properties:
+        methodId:
+          type: string
+        name:
+          type: string
+        eventInfo:
+          "$ref": "#/components/schemas/EventInfo"
     UIConfiguration:
       type: object
       properties:
@@ -9121,6 +10215,9 @@ components:
           format: uuid
         authenticationType:
           type: string
+        cimdDomainId:
+          type: string
+          format: uuid
         ipAddress:
           type: string
         reason:
@@ -9187,6 +10284,9 @@ components:
           format: uuid
         authenticationType:
           type: string
+        cimdDomainId:
+          type: string
+          format: uuid
         connectorId:
           type: string
           format: uuid
@@ -9206,6 +10306,9 @@ components:
           format: uuid
         authenticationType:
           type: string
+        cimdDomainId:
+          type: string
+          format: uuid
         connectorId:
           type: string
           format: uuid
@@ -9231,6 +10334,9 @@ components:
           format: uuid
         authenticationType:
           type: string
+        cimdDomainId:
+          type: string
+          format: uuid
         connectorId:
           type: string
           format: uuid
@@ -9422,6 +10528,8 @@ components:
           type: string
         disableDomainBlock:
           type: boolean
+        passwordFieldType:
+          "$ref": "#/components/schemas/PasswordType"
         sendSetPasswordEmail:
           type: boolean
         sendSetPasswordIdentityType:
@@ -9492,6 +10600,18 @@ components:
       - AuthenticatedNotRegistered
       - AuthenticatedNotVerified
       - AuthenticatedRegistrationNotVerified
+    UserTwoFactorChallengeEvent:
+      description: Models the User Two Factor Challenge Event. Fired when a two-factor
+        challenge is started (before the user submits a code).
+      type: object
+      properties:
+        applicationId:
+          type: string
+          format: uuid
+        clientRisk:
+          type: string
+        user:
+          "$ref": "#/components/schemas/User"
     UserTwoFactorConfiguration:
       description: ''
       type: object
@@ -9504,6 +10624,22 @@ components:
           type: array
           items:
             type: string
+    UserTwoFactorFailedAttemptEvent:
+      description: Models the User Two Factor Failed Attempt Event. Fired when a user
+        fails a two-factor challenge.
+      type: object
+      properties:
+        applicationId:
+          type: string
+          format: uuid
+        clientRisk:
+          type: string
+        messageType:
+          type: string
+        method:
+          type: string
+        user:
+          "$ref": "#/components/schemas/User"
     UserTwoFactorMethodAddEvent:
       description: Model a user event when a two-factor method has been removed.
       type: object
@@ -9518,6 +10654,22 @@ components:
       properties:
         method:
           "$ref": "#/components/schemas/TwoFactorMethod"
+        user:
+          "$ref": "#/components/schemas/User"
+    UserTwoFactorSuccessEvent:
+      description: Models the User Two Factor Success Event. Fired when a user successfully
+        completes a two-factor challenge.
+      type: object
+      properties:
+        applicationId:
+          type: string
+          format: uuid
+        clientRisk:
+          type: string
+        messageType:
+          type: string
+        method:
+          type: string
         user:
           "$ref": "#/components/schemas/User"
     UserUpdateCompleteEvent:
@@ -9546,9 +10698,44 @@ components:
       - preferred
       - discouraged
     UserinfoResponse:
-      description: ''
+      description: The OpenID Connect claims about the user that the access token's scopes allow.
       type: object
-      properties: {}
+      properties:
+        applicationId:
+          type: string
+          format: uuid
+        birthdate:
+          type: string
+        email:
+          type: string
+        email_verified:
+          type: boolean
+        family_name:
+          type: string
+        given_name:
+          type: string
+        middle_name:
+          type: string
+        name:
+          type: string
+        phone_number:
+          type: string
+        phone_number_verified:
+          type: boolean
+        picture:
+          type: string
+        preferred_username:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        sub:
+          type: string
+          format: uuid
+        tid:
+          type: string
+          format: uuid
     UsernameModeration:
       type: object
       properties:
@@ -9854,6 +11041,9 @@ components:
         applicationId:
           type: string
           format: uuid
+        botDetectionScore:
+          type: number
+          format: double
         ipAddress:
           type: string
         metaData:
@@ -10244,6 +11434,8 @@ components:
       description: ''
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -10262,6 +11454,8 @@ components:
       description: Xbox gaming login provider.
       type: object
       properties:
+        enabled:
+          type: boolean
         buttonText:
           type: string
         client_id:
@@ -11312,11 +12506,492 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-  "/api/connector":
-    get:
-      description: Retrieves all of the connectors.
-      operationId: retrieveConnectors
+  "/api/cimd/domain":
+    post:
+      description: Creates a CIMD domain. You can optionally provide an Id for the
+        CIMD domain, if not provided one will be generated.
+      operationId: createCimdDomain
       parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CimdDomainRequest"
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    get:
+      description: Retrieves all the CIMD domains for the tenant in context.
+      operationId: retrieveCimdDomainsWithId
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+  "/api/cimd/domain/search":
+    post:
+      description: Searches the CIMD domains with the specified criteria and pagination.
+      operationId: searchCimdDomainsWithId
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CimdDomainSearchRequest"
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainSearchResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+  "/api/cimd/domain/{domainId}":
+    post:
+      description: Creates a CIMD domain. You can optionally provide an Id for the
+        CIMD domain, if not provided one will be generated.
+      operationId: createCimdDomainWithId
+      parameters:
+      - name: domainId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id to use for the CIMD domain. If not provided a secure random
+          UUID will be generated.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CimdDomainRequest"
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    delete:
+      description: Deletes the CIMD domain for the given Id.
+      operationId: deleteCimdDomainWithId
+      parameters:
+      - name: domainId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD domain to delete.
+      responses:
+        '200':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    patch:
+      description: Updates, via PATCH, the CIMD domain with the given Id.
+      operationId: patchCimdDomainWithId
+      parameters:
+      - name: domainId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD domain to update.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CimdDomainRequest"
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    get:
+      description: Retrieves the CIMD domain for the given Id.
+      operationId: retrieveCimdDomainWithId
+      parameters:
+      - name: domainId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD domain.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    put:
+      description: Updates the CIMD domain with the given Id.
+      operationId: updateCimdDomainWithId
+      parameters:
+      - name: domainId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD domain to update.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CimdDomainRequest"
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+  "/api/cimd/domain/{domainId}/scope":
+    post:
+      description: Creates a new custom OAuth scope for a CIMD Domain. You must specify
+        the Id of the CIMD domain you are creating the scope for. You can optionally
+        specify an Id for the OAuth scope on the URL, if not provided one will be
+        generated.
+      operationId: createCimdDomainOAuthScope
+      parameters:
+      - name: domainId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD domain to create the OAuth scope on.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CimdDomainOAuthScopeRequest"
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainOAuthScopeResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+  "/api/cimd/domain/{domainId}/scope/{scopeId}":
+    post:
+      description: Creates a new custom OAuth scope for a CIMD Domain. You must specify
+        the Id of the CIMD domain you are creating the scope for. You can optionally
+        specify an Id for the OAuth scope on the URL, if not provided one will be
+        generated.
+      operationId: createCimdDomainOAuthScopeWithId
+      parameters:
+      - name: domainId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD domain to create the OAuth scope on.
+      - name: scopeId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the OAuth scope. If not provided a secure random UUID
+          will be generated.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CimdDomainOAuthScopeRequest"
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainOAuthScopeResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    delete:
+      description: Hard deletes a custom OAuth scope for a CIMD Domain. OAuth workflows
+        that are still requesting the deleted OAuth scope may fail depending on the
+        CIMD domain's unknown scope policy.
+      operationId: deleteCimdDomainOAuthScopeWithId
+      parameters:
+      - name: domainId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD domain that the OAuth scope belongs to.
+      - name: scopeId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the OAuth scope to delete.
+      responses:
+        '200':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    patch:
+      description: Updates, via PATCH, the custom OAuth scope with the given Id for
+        the CIMD domain.
+      operationId: patchCimdDomainOAuthScopeWithId
+      parameters:
+      - name: domainId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD domain that the OAuth scope belongs to.
+      - name: scopeId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the OAuth scope to update.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CimdDomainOAuthScopeRequest"
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainOAuthScopeResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    get:
+      description: Retrieves a custom OAuth scope for a CIMD Domain.
+      operationId: retrieveCimdDomainOAuthScopeWithId
+      parameters:
+      - name: domainId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD domain that the OAuth scope belongs to.
+      - name: scopeId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the OAuth scope to retrieve.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainOAuthScopeResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    put:
+      description: Updates the OAuth scope with the given Id for the CIMD domain.
+      operationId: updateCimdDomainOAuthScopeWithId
+      parameters:
+      - name: domainId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD domain that the OAuth scope belongs to.
+      - name: scopeId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the OAuth scope to update.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CimdDomainOAuthScopeRequest"
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdDomainOAuthScopeResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+  "/api/cimd/registration/search":
+    post:
+      description: Searches the CIMD client registrations with the specified criteria
+        and pagination.
+      operationId: searchCimdClientRegistrationsWithId
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CimdClientRegistrationSearchRequest"
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdClientRegistrationSearchResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+  "/api/cimd/registration/{registrationId}":
+    delete:
+      description: Deletes the CIMD client registration for the given Id, along with
+        its refresh tokens.
+      operationId: deleteCimdClientRegistrationWithId
+      parameters:
+      - name: registrationId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD client registration to delete.
+      responses:
+        '200':
+          description: Success
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    get:
+      description: Retrieves the CIMD client registration for the given Id.
+      operationId: retrieveCimdClientRegistrationWithId
+      parameters:
+      - name: registrationId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the CIMD client registration.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CimdClientRegistrationResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+  "/api/connector":
+    post:
+      description: Creates a connector.  You can optionally specify an Id for the
+        connector, if not provided one will be generated.
+      operationId: createConnector
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ConnectorRequest"
       responses:
         '200':
           description: Success
@@ -11330,16 +13005,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-    post:
-      description: Creates a connector.  You can optionally specify an Id for the
-        connector, if not provided one will be generated.
-      operationId: createConnector
+    get:
+      description: Retrieves all the connectors.
+      operationId: retrieveConnectorsWithId
+      x-deprecated-aliases:
+      - retrieveConnectors
       parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/ConnectorRequest"
       responses:
         '200':
           description: Success
@@ -11519,31 +13190,37 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-  "/api/consent/search":
     get:
-      description: Searches the consents with the specified criteria and pagination.
-      operationId: searchConsents
+      description: Retrieves all the consent.
+      operationId: retrieveConsentsWithId
       parameters:
-      - name: name
-        in: query
+      - in: header
+        name: X-FusionAuth-TenantId
+        description: The unique Id of the tenant used to scope this API request. Only
+          required when there is more than one tenant and the API key is not tenant-scoped.
+        required: false
         schema:
           type: string
-        description: ''
-      - name: numberOfResults
-        in: query
-        schema:
-          type: integer
-        description: The number of results to return.
-      - name: orderBy
-        in: query
-        schema:
-          type: string
-        description: The database column to order the search results on plus the order direction.
-      - name: startRow
-        in: query
-        schema:
-          type: integer
-        description: The offset row to return results from.
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ConsentResponse"
+        default:
+          description: Error
+  "/api/consent/search":
+    post:
+      description: Searches consents with the specified criteria and pagination.
+      operationId: searchConsentsWithId
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ConsentSearchRequest"
       responses:
         '200':
           description: Success
@@ -11557,15 +13234,34 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-    post:
+    get:
       description: Searches consents with the specified criteria and pagination.
-      operationId: searchConsentsWithId
-      parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/ConsentSearchRequest"
+      operationId: searchConsentsByParametersWithId
+      x-deprecated-aliases:
+      - searchConsents
+      parameters:
+      - name: name
+        in: query
+        schema:
+          type: string
+        description: The name of the consent to search for. Supports wildcard search
+          using *.
+      - name: numberOfResults
+        in: query
+        schema:
+          type: integer
+        description: The number of results to return. Defaults to 25.
+      - name: orderBy
+        in: query
+        schema:
+          type: string
+        description: 'The field to order the results by. Supported values: id, insertInstant,
+          name.'
+      - name: startRow
+        in: query
+        schema:
+          type: integer
+        description: The offset into the total results. Defaults to 0.
       responses:
         '200':
           description: Success
@@ -12099,42 +13795,15 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Errors"
   "/api/entity/grant/search":
-    get:
-      description: Searches entity grants with the specified criteria and pagination.
-      operationId: searchEntityGrants
-      parameters:
-      - name: entityId
-        in: query
-        schema:
-          type: string
-          format: uuid
-        description: ''
-      - name: name
-        in: query
-        schema:
-          type: string
-        description: ''
-      - name: userId
-        in: query
-        schema:
-          type: string
-          format: uuid
-        description: ''
-      - name: numberOfResults
-        in: query
-        schema:
-          type: integer
-        description: The number of results to return.
-      - name: orderBy
-        in: query
-        schema:
-          type: string
-        description: The database column to order the search results on plus the order direction.
-      - name: startRow
-        in: query
-        schema:
-          type: integer
-        description: The offset row to return results from.
+    post:
+      description: Searches Entity Grants with the specified criteria and pagination.
+      operationId: searchEntityGrantsWithId
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/EntityGrantSearchRequest"
       responses:
         '200':
           description: Success
@@ -12148,15 +13817,45 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-    post:
-      description: Searches Entity Grants with the specified criteria and pagination.
-      operationId: searchEntityGrantsWithId
-      parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/EntityGrantSearchRequest"
+    get:
+      description: Searches entity grants with the specified criteria and pagination.
+      operationId: searchEntityGrantsByParametersWithId
+      x-deprecated-aliases:
+      - searchEntityGrants
+      parameters:
+      - name: entityId
+        in: query
+        schema:
+          type: string
+          format: uuid
+        description: The entity Id to search for grants on.
+      - name: name
+        in: query
+        schema:
+          type: string
+        description: The name of the entity grant to search for. Supports wildcard
+          search using *.
+      - name: userId
+        in: query
+        schema:
+          type: string
+          format: uuid
+        description: The user Id to search for grants on.
+      - name: numberOfResults
+        in: query
+        schema:
+          type: integer
+        description: The number of results to return. Defaults to 25.
+      - name: orderBy
+        in: query
+        schema:
+          type: string
+        description: The field to order the results by.
+      - name: startRow
+        in: query
+        schema:
+          type: integer
+        description: The offset into the total results. Defaults to 0.
       responses:
         '200':
           description: Success
@@ -12219,6 +13918,21 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
+    put:
+      description: Request a refresh of the Entity search index. This API is not generally
+        necessary and the search index will become consistent in a reasonable amount
+        of time. There may be scenarios where you may wish to manually request an
+        index refresh. One example may be  if you are using the Search API or Delete
+        Tenant API immediately following a Entity Create etc, you may wish to request
+        a refresh to  ensure the index immediately current before making a query request
+        to the search index.
+      operationId: refreshEntitySearchIndexWithId
+      parameters: []
+      responses:
+        '200':
+          description: Success
+        default:
+          description: Error
   "/api/entity/type":
     post:
       description: Creates a Entity Type. You can optionally specify an Id for the
@@ -12243,31 +13957,33 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-  "/api/entity/type/search":
     get:
+      description: Retrieves all the Entity Types.
+      operationId: retrieveEntityTypesWithId
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/EntityTypeResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+  "/api/entity/type/search":
+    post:
       description: Searches the entity types with the specified criteria and pagination.
-      operationId: searchEntityTypes
-      parameters:
-      - name: name
-        in: query
-        schema:
-          type: string
-        description: ''
-      - name: numberOfResults
-        in: query
-        schema:
-          type: integer
-        description: The number of results to return.
-      - name: orderBy
-        in: query
-        schema:
-          type: string
-        description: The database column to order the search results on plus the order direction.
-      - name: startRow
-        in: query
-        schema:
-          type: integer
-        description: The offset row to return results from.
+      operationId: searchEntityTypesWithId
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/EntityTypeSearchRequest"
       responses:
         '200':
           description: Success
@@ -12281,15 +13997,34 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-    post:
-      description: Searches the entity types with the specified criteria and pagination.
-      operationId: searchEntityTypesWithId
-      parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/EntityTypeSearchRequest"
+    get:
+      description: Searches entity types with the specified criteria and pagination.
+      operationId: searchEntityTypesByParametersWithId
+      x-deprecated-aliases:
+      - searchEntityTypes
+      parameters:
+      - name: name
+        in: query
+        schema:
+          type: string
+        description: The name of the entity type to search for. Use * to return all
+          entity types.
+      - name: numberOfResults
+        in: query
+        schema:
+          type: integer
+        description: The number of results to return. Defaults to 25.
+      - name: orderBy
+        in: query
+        schema:
+          type: string
+        description: 'The field to order the results by. Supported values: insertInstant,
+          lastUpdateInstant, name.'
+      - name: startRow
+        in: query
+        schema:
+          type: integer
+        description: The offset into the total results. Defaults to 0.
       responses:
         '200':
           description: Success
@@ -12934,23 +14669,6 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Errors"
   "/api/form":
-    get:
-      description: Retrieves all of the forms.
-      operationId: retrieveForms
-      parameters: []
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/FormResponse"
-        default:
-          description: Error
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/Errors"
     post:
       description: Creates a form.  You can optionally specify an Id for the form,
         if not provided one will be generated.
@@ -12974,11 +14692,36 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-  "/api/form/field":
     get:
-      description: Retrieves all of the form fields.
-      operationId: retrieveFormFields
+      description: Retrieves all the forms.
+      operationId: retrieveFormsWithId
+      x-deprecated-aliases:
+      - retrieveForms
       parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FormResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+  "/api/form/field":
+    post:
+      description: Creates a form field.  You can optionally specify an Id for the
+        form, if not provided one will be generated.
+      operationId: createFormField
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FormFieldRequest"
       responses:
         '200':
           description: Success
@@ -12992,16 +14735,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-    post:
-      description: Creates a form field.  You can optionally specify an Id for the
-        form, if not provided one will be generated.
-      operationId: createFormField
+    get:
+      description: Retrieves all the forms fields
+      operationId: retrieveFormFieldsWithId
+      x-deprecated-aliases:
+      - retrieveFormFields
       parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/FormFieldRequest"
       responses:
         '200':
           description: Success
@@ -13315,6 +15054,27 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
+    get:
+      description: Retrieves all the groups.
+      operationId: retrieveGroupsWithId
+      parameters:
+      - in: header
+        name: X-FusionAuth-TenantId
+        description: The unique Id of the tenant used to scope this API request. Only
+          required when there is more than one tenant and the API key is not tenant-scoped.
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/GroupResponse"
+        default:
+          description: Error
   "/api/group/member":
     post:
       description: Creates a member in a group.
@@ -13339,9 +15099,9 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Errors"
     delete:
-      description: Removes users as members of a group. Members can be removed by supplying
-        a MemberDeleteRequest body, or by supplying the groupId and userId query parameters
-        to remove a single user from a single group.
+      description: Removes users as members of a group. Members can be removed by
+        supplying a MemberDeleteRequest body, or by supplying the groupId and userId
+        query parameters to remove a single user from a single group.
       operationId: deleteGroupMembersWithId
       parameters:
       - name: groupId
@@ -13349,13 +15109,15 @@ paths:
         schema:
           type: string
           format: uuid
-        description: The Id of the group to remove the user from. Used together with userId.
+        description: The Id of the group to remove the user from. Used together with
+          userId.
       - name: userId
         in: query
         schema:
           type: string
           format: uuid
-        description: The Id of the user to remove from the group. Used together with groupId.
+        description: The Id of the user to remove from the group. Used together with
+          groupId.
       requestBody:
         content:
           application/json:
@@ -13394,7 +15156,8 @@ paths:
                 "$ref": "#/components/schemas/Errors"
   "/api/group/member/{memberId}":
     delete:
-      description: Removes a single user as a member of a group by the group member Id.
+      description: Removes a single user as a member of a group by the group member
+        Id.
       operationId: deleteGroupMemberWithId
       parameters:
       - name: memberId
@@ -13896,52 +15659,15 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Errors"
   "/api/identity-provider/search":
-    get:
+    post:
       description: Searches identity providers with the specified criteria and pagination.
-      operationId: searchIdentityProviders
-      parameters:
-      - name: applicationId
-        in: query
-        schema:
-          type: string
-          format: uuid
-        description: ''
-      - name: name
-        in: query
-        schema:
-          type: string
-        description: ''
-      - name: source
-        in: query
-        schema:
-          type: string
-        description: ''
-      - name: tenantId
-        in: query
-        schema:
-          type: string
-          format: uuid
-        description: ''
-      - name: type
-        in: query
-        schema:
-          "$ref": "#/components/schemas/IdentityProviderType"
-        description: ''
-      - name: numberOfResults
-        in: query
-        schema:
-          type: integer
-        description: The number of results to return.
-      - name: orderBy
-        in: query
-        schema:
-          type: string
-        description: The database column to order the search results on plus the order direction.
-      - name: startRow
-        in: query
-        schema:
-          type: integer
-        description: The offset row to return results from.
+      operationId: searchIdentityProvidersWithId
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/IdentityProviderSearchRequest"
       responses:
         '200':
           description: Success
@@ -13955,15 +15681,57 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-    post:
+    get:
       description: Searches identity providers with the specified criteria and pagination.
-      operationId: searchIdentityProvidersWithId
-      parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/IdentityProviderSearchRequest"
+      operationId: searchIdentityProvidersByParametersWithId
+      x-deprecated-aliases:
+      - searchIdentityProviders
+      parameters:
+      - name: applicationId
+        in: query
+        schema:
+          type: string
+          format: uuid
+        description: The application Id to search for identity providers.
+      - name: name
+        in: query
+        schema:
+          type: string
+        description: The name of the identity provider to search for. Supports wildcard
+          search using *.
+      - name: source
+        in: query
+        schema:
+          type: string
+        description: ''
+      - name: tenantId
+        in: query
+        schema:
+          type: string
+          format: uuid
+        description: The tenant Id to restrict the results to.
+      - name: type
+        in: query
+        schema:
+          "$ref": "#/components/schemas/IdentityProviderType"
+          type: string
+        description: The type of identity provider to search for.
+      - name: numberOfResults
+        in: query
+        schema:
+          type: integer
+        description: The number of results to return. Defaults to 25.
+      - name: orderBy
+        in: query
+        schema:
+          type: string
+        description: 'The field to order the results by. Supported values: enabled,
+          id, insertInstant, name, type.'
+      - name: startRow
+        in: query
+        schema:
+          type: integer
+        description: The offset into the total results. Defaults to 0.
       responses:
         '200':
           description: Success
@@ -14315,6 +16083,19 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
+    get:
+      description: Retrieves the available integrations.
+      operationId: retrieveIntegrationWithId
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/IntegrationResponse"
+        default:
+          description: Error
   "/api/ip-acl":
     post:
       description: Creates an IP Access Control List. You can optionally specify an
@@ -14340,30 +16121,16 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Errors"
   "/api/ip-acl/search":
-    get:
-      description: Searches the IP Access Control Lists with the specified criteria and pagination.
-      operationId: searchIPAccessControlLists
-      parameters:
-      - name: name
-        in: query
-        schema:
-          type: string
-        description: ''
-      - name: numberOfResults
-        in: query
-        schema:
-          type: integer
-        description: The number of results to return.
-      - name: orderBy
-        in: query
-        schema:
-          type: string
-        description: The database column to order the search results on plus the order direction.
-      - name: startRow
-        in: query
-        schema:
-          type: integer
-        description: The offset row to return results from.
+    post:
+      description: Searches the IP Access Control Lists with the specified criteria
+        and pagination.
+      operationId: searchIPAccessControlListsWithId
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/IPAccessControlListSearchRequest"
       responses:
         '200':
           description: Success
@@ -14377,16 +16144,35 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-    post:
-      description: Searches the IP Access Control Lists with the specified criteria
-        and pagination.
-      operationId: searchIPAccessControlListsWithId
-      parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/IPAccessControlListSearchRequest"
+    get:
+      description: Searches IP access control lists with the specified criteria and
+        pagination.
+      operationId: searchIPAccessControlListsByParametersWithId
+      x-deprecated-aliases:
+      - searchIPAccessControlLists
+      parameters:
+      - name: name
+        in: query
+        schema:
+          type: string
+        description: The name of the IP access control list to search for. Supports
+          wildcard search using *.
+      - name: numberOfResults
+        in: query
+        schema:
+          type: integer
+        description: The number of results to return. Defaults to 25.
+      - name: orderBy
+        in: query
+        schema:
+          type: string
+        description: 'The field to order the results by. Supported values: id, insertInstant,
+          lastUpdateInstant, name.'
+      - name: startRow
+        in: query
+        schema:
+          type: integer
+        description: The offset into the total results. Defaults to 0.
       responses:
         '200':
           description: Success
@@ -14958,40 +16744,15 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Errors"
   "/api/key/search":
-    get:
-      description: Searches the keys with the specified criteria and pagination.
-      operationId: searchKeys
-      parameters:
-      - name: algorithm
-        in: query
-        schema:
-          "$ref": "#/components/schemas/KeyAlgorithm"
-        description: ''
-      - name: name
-        in: query
-        schema:
-          type: string
-        description: ''
-      - name: type
-        in: query
-        schema:
-          "$ref": "#/components/schemas/KeyType"
-        description: ''
-      - name: numberOfResults
-        in: query
-        schema:
-          type: integer
-        description: The number of results to return.
-      - name: orderBy
-        in: query
-        schema:
-          type: string
-        description: The database column to order the search results on plus the order direction.
-      - name: startRow
-        in: query
-        schema:
-          type: integer
-        description: The offset row to return results from.
+    post:
+      description: Searches keys with the specified criteria and pagination.
+      operationId: searchKeysWithId
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/KeySearchRequest"
       responses:
         '200':
           description: Success
@@ -15005,15 +16766,47 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-    post:
+    get:
       description: Searches keys with the specified criteria and pagination.
-      operationId: searchKeysWithId
-      parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/KeySearchRequest"
+      operationId: searchKeysByParametersWithId
+      x-deprecated-aliases:
+      - searchKeys
+      parameters:
+      - name: algorithm
+        in: query
+        schema:
+          "$ref": "#/components/schemas/KeyAlgorithm"
+          type: string
+        description: The algorithm of the key to search for.
+      - name: name
+        in: query
+        schema:
+          type: string
+        description: The name of the key to search for. Supports wildcard search using
+          *.
+      - name: type
+        in: query
+        schema:
+          "$ref": "#/components/schemas/KeyType"
+          type: string
+        description: 'The type of key to search for. Supported values: EC, HMAC, OKP,
+          RSA.'
+      - name: numberOfResults
+        in: query
+        schema:
+          type: integer
+        description: The number of results to return. Defaults to 25.
+      - name: orderBy
+        in: query
+        schema:
+          type: string
+        description: 'The field to order the results by. Supported values: algorithm,
+          expiration, id, insertInstant, name, type.'
+      - name: startRow
+        in: query
+        schema:
+          type: integer
+        description: The offset into the total results. Defaults to 0.
       responses:
         '200':
           description: Success
@@ -15379,7 +17172,7 @@ paths:
         times and helps with reporting.
       operationId: loginPingWithId
       parameters:
-      - name: callerIPAddress
+      - name: ipAddress
         in: query
         schema:
           type: string
@@ -15660,10 +17453,16 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Errors"
   "/api/messenger":
-    get:
-      description: Retrieves all of the messengers.
-      operationId: retrieveMessengers
+    post:
+      description: Creates a messenger.  You can optionally specify an Id for the
+        messenger, if not provided one will be generated.
+      operationId: createMessenger
       parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MessengerRequest"
       responses:
         '200':
           description: Success
@@ -15677,16 +17476,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-    post:
-      description: Creates a messenger.  You can optionally specify an Id for the
-        messenger, if not provided one will be generated.
-      operationId: createMessenger
+    get:
+      description: Retrieves all the messengers.
+      operationId: retrieveMessengersWithId
+      x-deprecated-aliases:
+      - retrieveMessengers
       parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/MessengerRequest"
       responses:
         '200':
           description: Success
@@ -15923,6 +17718,37 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
+    delete:
+      description: Deactivates the FusionAuth Reactor.
+      operationId: deactivateReactorWithId
+      parameters: []
+      responses:
+        '200':
+          description: Success
+        default:
+          description: Error
+    put:
+      description: Regenerates any keys that are used by the FusionAuth Reactor.
+      operationId: regenerateReactorKeysWithId
+      parameters: []
+      responses:
+        '200':
+          description: Success
+        default:
+          description: Error
+    get:
+      description: Retrieves the FusionAuth Reactor status.
+      operationId: retrieveReactorStatusWithId
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReactorResponse"
+        default:
+          description: Error
   "/api/reactor/metrics":
     get:
       description: Retrieves the FusionAuth Reactor metrics.
@@ -16168,13 +17994,13 @@ paths:
                 "$ref": "#/components/schemas/Errors"
   "/api/status":
     get:
-      description: Retrieves the FusionAuth system status using an API key. Using
-        an API key will cause the response to include the product version, health
-        checks and various runtime metrics. OR Retrieves the FusionAuth system status.
-        This request is anonymous and does not require an API key. When an API key
-        is not provided the response will contain a single value in the JSON response
-        indicating the current health check.
-      operationId: retrieveStatus
+      description: Retrieves the FusionAuth system status. This request is anonymous
+        and does not require an API key. When an API key is not provided the response
+        will contain a single value in the JSON response indicating the current health
+        check.
+      operationId: retrieveSystemStatusWithId
+      x-deprecated-aliases:
+      - retrieveStatus
       parameters: []
       responses:
         '200':
@@ -16234,6 +18060,19 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
+    get:
+      description: Retrieves the system configuration.
+      operationId: retrieveSystemConfigurationWithId
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SystemConfigurationResponse"
+        default:
+          description: Error
   "/api/system/audit-log":
     post:
       description: Creates an audit log with the message and user name (usually an
@@ -16381,23 +18220,6 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Errors"
   "/api/system/reindex":
-    get:
-      description: Retrieves the status of the most recent reindex operation. Returns
-        a 202 status code while a reindex is in progress, and a 404 status code when
-        no reindex operation is currently running.
-      operationId: retrieveReindexStatus
-      parameters: []
-      responses:
-        '202':
-          description: A reindex operation is currently in progress.
-        '404':
-          description: No reindex operation is currently running.
-        default:
-          description: Error
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/Errors"
     post:
       description: Requests Elasticsearch to delete and rebuild the index for FusionAuth
         users or entities. Be very careful when running this request as it will  increase
@@ -16415,6 +18237,25 @@ paths:
       responses:
         '200':
           description: Success
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    get:
+      description: Retrieves the status of the most recent reindex operation. Returns
+        a 202 status code while a reindex is in progress, and a 404 status code when
+        no reindex operation is currently running.
+      operationId: retrieveReindexStatusWithId
+      x-deprecated-aliases:
+      - retrieveReindexStatus
+      parameters: []
+      responses:
+        '202':
+          description: A reindex operation is currently in progress.
+        '404':
+          description: No reindex operation is currently running.
         default:
           description: Error
           content:
@@ -16545,6 +18386,27 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
+    get:
+      description: Retrieves all the tenants.
+      operationId: retrieveTenantsWithId
+      parameters:
+      - in: header
+        name: X-FusionAuth-TenantId
+        description: The unique Id of the tenant used to scope this API request. Only
+          required when there is more than one tenant and the API key is not tenant-scoped.
+        required: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TenantResponse"
+        default:
+          description: Error
   "/api/tenant-manager":
     patch:
       description: Updates, via PATCH, the Tenant Manager configuration.
@@ -16590,6 +18452,19 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
+    get:
+      description: Retrieves the Tenant Manager configuration.
+      operationId: retrieveTenantManagerConfigurationWithId
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TenantManagerConfigurationResponse"
+        default:
+          description: Error
   "/api/tenant-manager/identity-provider/{type}":
     post:
       description: Creates a tenant manager identity provider type configuration for
@@ -16705,7 +18580,15 @@ paths:
         scoped API key or an HTTP header X-FusionAuth-TenantId to specify the Tenant
         Id.  This API does not require an API key.
       operationId: retrievePasswordValidationRulesWithId
-      parameters: []
+      parameters:
+      - in: header
+        name: X-FusionAuth-TenantId
+        description: The unique Id of the tenant whose rules are returned. Only required when there is
+          more than one tenant and the API key is not tenant-scoped.
+        required: false
+        schema:
+          type: string
+          format: uuid
       responses:
         '200':
           description: Success
@@ -16962,10 +18845,16 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Errors"
   "/api/theme":
-    get:
-      description: Retrieves all of the themes.
-      operationId: retrieveThemes
+    post:
+      description: Creates a Theme. You can optionally specify an Id for the theme,
+        if not provided one will be generated.
+      operationId: createTheme
       parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ThemeRequest"
       responses:
         '200':
           description: Success
@@ -16979,16 +18868,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-    post:
-      description: Creates a Theme. You can optionally specify an Id for the theme,
-        if not provided one will be generated.
-      operationId: createTheme
+    get:
+      description: Retrieves all the themes.
+      operationId: retrieveThemesWithId
+      x-deprecated-aliases:
+      - retrieveThemes
       parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/ThemeRequest"
       responses:
         '200':
           description: Success
@@ -18035,7 +19920,7 @@ paths:
         deactivating any users. OR Deactivates the users with the given Ids.
       operationId: deleteUserBulk
       parameters:
-      - name: userIds
+      - name: userId
         in: query
         schema:
           type: array
@@ -18822,7 +20707,8 @@ paths:
         schema:
           type: string
           format: uuid
-        description: When present, only login records for the given Application Id are returned.
+        description: When present, only login records for the given Application Id
+          are returned.
       - name: userId
         in: query
         schema:
@@ -19141,7 +21027,8 @@ paths:
         in: query
         schema:
           type: string
-        description: The search query string used to search users (Elasticsearch query string syntax).
+        description: The search query string used to search users (Elasticsearch query
+          string syntax).
       - name: query
         in: query
         schema:
@@ -19197,6 +21084,21 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
+    put:
+      description: Request a refresh of the User search index. This API is not generally
+        necessary and the search index will become consistent in a reasonable amount
+        of time. There may be scenarios where you may wish to manually request an
+        index refresh. One example may be  if you are using the Search API or Delete
+        Tenant API immediately following a User Create etc, you may wish to request
+        a refresh to  ensure the index immediately current before making a query request
+        to the search index.
+      operationId: refreshUserSearchIndexWithId
+      parameters: []
+      responses:
+        '200':
+          description: Success
+        default:
+          description: Error
   "/api/user/two-factor/recovery-code/{userId}":
     post:
       description: Generate two-factor recovery codes for a user. Generating two-factor
@@ -19308,6 +21210,31 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/TwoFactorResponse"
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Errors"
+    put:
+      description: Updates the two-factor method for the given user using a JSON body.
+      operationId: updateTwoFactorWithId
+      parameters:
+      - name: userId
+        in: path
+        schema:
+          type: string
+          format: uuid
+        required: true
+        description: The Id of the user to update.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/TwoFactorUpdateRequest"
+      responses:
+        '200':
+          description: Success
         default:
           description: Error
           content:
@@ -19905,41 +21832,15 @@ paths:
               schema:
                 "$ref": "#/components/schemas/Errors"
   "/api/webhook/search":
-    get:
-      description: Searches the webhooks with the specified criteria and pagination.
-      operationId: searchWebhooks
-      parameters:
-      - name: description
-        in: query
-        schema:
-          type: string
-        description: ''
-      - name: tenantId
-        in: query
-        schema:
-          type: string
-          format: uuid
-        description: ''
-      - name: url
-        in: query
-        schema:
-          type: string
-        description: ''
-      - name: numberOfResults
-        in: query
-        schema:
-          type: integer
-        description: The number of results to return.
-      - name: orderBy
-        in: query
-        schema:
-          type: string
-        description: The database column to order the search results on plus the order direction.
-      - name: startRow
-        in: query
-        schema:
-          type: integer
-        description: The offset row to return results from.
+    post:
+      description: Searches webhooks with the specified criteria and pagination.
+      operationId: searchWebhooksWithId
+      parameters: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/WebhookSearchRequest"
       responses:
         '200':
           description: Success
@@ -19953,15 +21854,46 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
-    post:
+    get:
       description: Searches webhooks with the specified criteria and pagination.
-      operationId: searchWebhooksWithId
-      parameters: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              "$ref": "#/components/schemas/WebhookSearchRequest"
+      operationId: searchWebhooksByParametersWithId
+      x-deprecated-aliases:
+      - searchWebhooks
+      parameters:
+      - name: description
+        in: query
+        schema:
+          type: string
+        description: The description of the webhook to search for. Supports wildcard
+          search using *.
+      - name: tenantId
+        in: query
+        schema:
+          type: string
+          format: uuid
+        description: The tenant Id to restrict the results to.
+      - name: url
+        in: query
+        schema:
+          type: string
+        description: The URL of the webhook to search for. Supports wildcard search
+          using *.
+      - name: numberOfResults
+        in: query
+        schema:
+          type: integer
+        description: The number of results to return. Defaults to 25.
+      - name: orderBy
+        in: query
+        schema:
+          type: string
+        description: 'The field to order the results by. Supported values: description,
+          id, insertInstant, url.'
+      - name: startRow
+        in: query
+        schema:
+          type: integer
+        description: The offset into the total results. Defaults to 0.
       responses:
         '200':
           description: Success
@@ -20114,21 +22046,8 @@ paths:
     post:
       description: Approve a device grant. OR Approve a device grant.
       operationId: createDeviceApprove
+      security: []
       parameters: []
-      requestBody:
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              properties:
-                client_id:
-                  type: string
-                client_secret:
-                  type: string
-                token:
-                  type: string
-                user_code:
-                  type: string
       responses:
         '200':
           description: Success
@@ -20142,25 +22061,28 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Errors"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                client_id:
+                  type: string
+                  description: The unique client identifier. The client Id is the
+                    Id of the FusionAuth Application in which you are attempting to
+                    authenticate.
+                client_secret:
+                  type: string
+                  description: The client secret. This value will be required if client
+                    authentication is enabled.
+                token:
+                  type: string
+                user_code:
+                  type: string
+                  description: The end-user verification code.
   "/oauth2/device/user-code":
-    get:
-      description: Retrieve a user_code that is part of an in-progress Device Authorization
-        Grant.  This API is useful if you want to build your own login workflow to
-        complete a device grant.  This request will require an API key. OR Retrieve
-        a user_code that is part of an in-progress Device Authorization Grant.  This
-        API is useful if you want to build your own login workflow to complete a device
-        grant.
-      operationId: retrieveDeviceUserCode
-      parameters: []
-      responses:
-        '200':
-          description: Success
-        default:
-          description: Error
-          content:
-            application/json:
-              schema:
-                "$ref": "#/components/schemas/Errors"
     post:
       description: Retrieve a user_code that is part of an in-progress Device Authorization
         Grant.  This API is useful if you want to build your own login workflow to
@@ -20185,6 +22107,10 @@ paths:
       responses:
         '200':
           description: Success
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DeviceUserCodeResponse"
         default:
           description: Error
           content:
@@ -20226,21 +22152,8 @@ paths:
       description: Start the Device Authorization flow using a request body OR Start
         the Device Authorization flow using form-encoded parameters
       operationId: createDevice_authorize
+      security: []
       parameters: []
-      requestBody:
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              properties:
-                client_id:
-                  type: string
-                client_secret:
-                  type: string
-                scope:
-                  type: string
-              required:
-              - client_id
       responses:
         '200':
           description: Success
@@ -20254,6 +22167,28 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/OAuthError"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                client_id:
+                  type: string
+                  description: The unique client identifier. The client Id is the
+                    Id of the FusionAuth Application in which you are attempting to
+                    authenticate.
+                client_secret:
+                  type: string
+                  description: The client secret. This value may optionally be provided
+                    in the request body instead of the Authorization header.
+                scope:
+                  type: string
+                  description: A space-delimited string of the requested scopes. Defaults
+                    to all scopes configured in the Application's OAuth configuration.
+              required:
+              - client_id
   "/oauth2/introspect":
     post:
       description: Inspect an access token issued as the result of the Client Credentials
@@ -20264,23 +22199,8 @@ paths:
         of the User based grant such as the Authorization Code Grant, Implicit Grant,
         the User Credentials Grant or the Refresh Grant.
       operationId: createIntrospect
+      security: []
       parameters: []
-      requestBody:
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              properties:
-                token:
-                  type: string
-                client_id:
-                  type: string
-                client_secret:
-                  type: string
-                token_type_hint:
-                  type: string
-              required:
-              - token
       responses:
         '200':
           description: Success
@@ -20294,6 +22214,25 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/OAuthError"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                  description: The access token returned by this OAuth provider as
+                    the result of a successful client credentials grant.
+                client_id:
+                  type: string
+                client_secret:
+                  type: string
+                token_type_hint:
+                  type: string
+              required:
+              - token
   "/oauth2/token":
     post:
       description: Exchange User Credentials for a Token. If you will be using the
@@ -20321,39 +22260,8 @@ paths:
         OR Make a Client Credentials grant request to obtain an access token. OR Make
         a Client Credentials grant request to obtain an access token.
       operationId: createToken
+      security: []
       parameters: []
-      requestBody:
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              type: object
-              properties:
-                grant_type:
-                  type: string
-                client_id:
-                  type: string
-                client_secret:
-                  type: string
-                code:
-                  type: string
-                code_verifier:
-                  type: string
-                redirect_uri:
-                  type: string
-                username:
-                  type: string
-                password:
-                  type: string
-                scope:
-                  type: string
-                user_code:
-                  type: string
-                device_code:
-                  type: string
-                refresh_token:
-                  type: string
-              required:
-              - grant_type
       responses:
         '200':
           description: Success
@@ -20367,6 +22275,57 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/OAuthError"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: The login identifier of the user. The login identifier
+                    can be either the email or the username.
+                password:
+                  type: string
+                  description: The user’s password.
+                client_id:
+                  type: string
+                  description: The unique client identifier. The client Id is the
+                    Id of the FusionAuth Application in which you are attempting to
+                    authenticate. This parameter is optional when the Authorization
+                    header is provided. This parameter is optional when Basic Authorization
+                    is used to authenticate this request.
+                client_secret:
+                  type: string
+                  description: The client secret. This value may optionally be provided
+                    in the request body instead of the Authorization header.
+                code:
+                  type: string
+                code_verifier:
+                  type: string
+                redirect_uri:
+                  type: string
+                grant_type:
+                  type: string
+                  description: The grant type to be used. This value must be set to
+                    password
+                scope:
+                  type: string
+                  description: This parameter is optional and if omitted, the same
+                    scope requested during the authorization request will be used.
+                    If provided the scopes must match those requested during the initial
+                    authorization request.
+                user_code:
+                  type: string
+                  description: The end-user verification code. This code is required
+                    if using this endpoint to approve the Device Authorization.
+                device_code:
+                  type: string
+                refresh_token:
+                  type: string
+              required:
+              - grant_type
   "/oauth2/userinfo":
     get:
       description: Call the UserInfo endpoint to retrieve User Claims from the access

@@ -14,6 +14,7 @@ public record Application(
     ApplicationAccessControlConfiguration accessControlConfiguration,
     Boolean active,
     AuthenticationTokenConfiguration authenticationTokenConfiguration,
+    String baseURL,
     CleanSpeakConfiguration cleanSpeakConfiguration,
     Map<String, Object> data,
     ApplicationEmailConfiguration emailConfiguration,
@@ -66,6 +67,7 @@ public record Application(
     private ApplicationAccessControlConfiguration accessControlConfiguration;
     private Boolean active;
     private AuthenticationTokenConfiguration authenticationTokenConfiguration;
+    private String baseURL;
     private CleanSpeakConfiguration cleanSpeakConfiguration;
     private Map<String, Object> data;
     private ApplicationEmailConfiguration emailConfiguration;
@@ -99,6 +101,7 @@ public record Application(
     public Builder accessControlConfiguration(ApplicationAccessControlConfiguration accessControlConfiguration) { this.accessControlConfiguration = accessControlConfiguration; return this; }
     public Builder active(Boolean active) { this.active = active; return this; }
     public Builder authenticationTokenConfiguration(AuthenticationTokenConfiguration authenticationTokenConfiguration) { this.authenticationTokenConfiguration = authenticationTokenConfiguration; return this; }
+    public Builder baseURL(String baseURL) { this.baseURL = baseURL; return this; }
     public Builder cleanSpeakConfiguration(CleanSpeakConfiguration cleanSpeakConfiguration) { this.cleanSpeakConfiguration = cleanSpeakConfiguration; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder emailConfiguration(ApplicationEmailConfiguration emailConfiguration) { this.emailConfiguration = emailConfiguration; return this; }
@@ -129,6 +132,6 @@ public record Application(
     public Builder verificationStrategy(VerificationStrategy verificationStrategy) { this.verificationStrategy = verificationStrategy; return this; }
     public Builder verifyRegistration(Boolean verifyRegistration) { this.verifyRegistration = verifyRegistration; return this; }
     public Builder webAuthnConfiguration(ApplicationWebAuthnConfiguration webAuthnConfiguration) { this.webAuthnConfiguration = webAuthnConfiguration; return this; }
-    public Application build() { return new Application(accessControlConfiguration, active, authenticationTokenConfiguration, cleanSpeakConfiguration, data, emailConfiguration, externalIdentifierConfiguration, formConfiguration, id, insertInstant, jwtConfiguration, lambdaConfiguration, lastUpdateInstant, loginConfiguration, multiFactorConfiguration, name, oauthConfiguration, passwordlessConfiguration, phoneConfiguration, registrationConfiguration, registrationDeletePolicy, roles, samlv2Configuration, scopes, state, tenantId, themeId, universalConfiguration, unverified, verificationEmailTemplateId, verificationStrategy, verifyRegistration, webAuthnConfiguration); }
+    public Application build() { return new Application(accessControlConfiguration, active, authenticationTokenConfiguration, baseURL, cleanSpeakConfiguration, data, emailConfiguration, externalIdentifierConfiguration, formConfiguration, id, insertInstant, jwtConfiguration, lambdaConfiguration, lastUpdateInstant, loginConfiguration, multiFactorConfiguration, name, oauthConfiguration, passwordlessConfiguration, phoneConfiguration, registrationConfiguration, registrationDeletePolicy, roles, samlv2Configuration, scopes, state, tenantId, themeId, universalConfiguration, unverified, verificationEmailTemplateId, verificationStrategy, verifyRegistration, webAuthnConfiguration); }
   }
 }

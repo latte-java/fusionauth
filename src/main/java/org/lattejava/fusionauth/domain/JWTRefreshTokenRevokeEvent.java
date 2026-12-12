@@ -14,7 +14,9 @@ public record JWTRefreshTokenRevokeEvent(
     User user,
     UUID applicationId,
     Map<String, Object> applicationTimeToLiveInSeconds,
+    UUID cimdDomainId,
     RefreshToken refreshToken,
+    List<String> resources,
     UUID userId,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant createInstant,
     UUID id,
@@ -43,7 +45,9 @@ public record JWTRefreshTokenRevokeEvent(
     private User user;
     private UUID applicationId;
     private Map<String, Object> applicationTimeToLiveInSeconds;
+    private UUID cimdDomainId;
     private RefreshToken refreshToken;
+    private List<String> resources;
     private UUID userId;
     private Instant createInstant;
     private UUID id;
@@ -53,13 +57,15 @@ public record JWTRefreshTokenRevokeEvent(
     public Builder user(User user) { this.user = user; return this; }
     public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
     public Builder applicationTimeToLiveInSeconds(Map<String, Object> applicationTimeToLiveInSeconds) { this.applicationTimeToLiveInSeconds = applicationTimeToLiveInSeconds; return this; }
+    public Builder cimdDomainId(UUID cimdDomainId) { this.cimdDomainId = cimdDomainId; return this; }
     public Builder refreshToken(RefreshToken refreshToken) { this.refreshToken = refreshToken; return this; }
+    public Builder resources(List<String> resources) { this.resources = resources; return this; }
     public Builder userId(UUID userId) { this.userId = userId; return this; }
     public Builder createInstant(Instant createInstant) { this.createInstant = createInstant; return this; }
     public Builder id(UUID id) { this.id = id; return this; }
     public Builder info(EventInfo info) { this.info = info; return this; }
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
     public Builder type(EventType type) { this.type = type; return this; }
-    public JWTRefreshTokenRevokeEvent build() { return new JWTRefreshTokenRevokeEvent(user, applicationId, applicationTimeToLiveInSeconds, refreshToken, userId, createInstant, id, info, tenantId, type); }
+    public JWTRefreshTokenRevokeEvent build() { return new JWTRefreshTokenRevokeEvent(user, applicationId, applicationTimeToLiveInSeconds, cimdDomainId, refreshToken, resources, userId, createInstant, id, info, tenantId, type); }
   }
 }

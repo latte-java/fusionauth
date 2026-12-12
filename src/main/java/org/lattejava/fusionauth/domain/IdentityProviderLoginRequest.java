@@ -17,6 +17,7 @@ public record IdentityProviderLoginRequest(
     Boolean noLink,
     String encodedJWT,
     UUID applicationId,
+    Double botDetectionScore,
     String ipAddress,
     MetaData metaData,
     Boolean newDevice,
@@ -46,6 +47,7 @@ public record IdentityProviderLoginRequest(
     private Boolean noLink;
     private String encodedJWT;
     private UUID applicationId;
+    private Double botDetectionScore;
     private String ipAddress;
     private MetaData metaData;
     private Boolean newDevice;
@@ -56,10 +58,11 @@ public record IdentityProviderLoginRequest(
     public Builder noLink(Boolean noLink) { this.noLink = noLink; return this; }
     public Builder encodedJWT(String encodedJWT) { this.encodedJWT = encodedJWT; return this; }
     public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
+    public Builder botDetectionScore(Double botDetectionScore) { this.botDetectionScore = botDetectionScore; return this; }
     public Builder ipAddress(String ipAddress) { this.ipAddress = ipAddress; return this; }
     public Builder metaData(MetaData metaData) { this.metaData = metaData; return this; }
     public Builder newDevice(Boolean newDevice) { this.newDevice = newDevice; return this; }
     public Builder noJWT(Boolean noJWT) { this.noJWT = noJWT; return this; }
-    public IdentityProviderLoginRequest build() { return new IdentityProviderLoginRequest(connectionTestId, data, identityProviderId, noLink, encodedJWT, applicationId, ipAddress, metaData, newDevice, noJWT); }
+    public IdentityProviderLoginRequest build() { return new IdentityProviderLoginRequest(connectionTestId, data, identityProviderId, noLink, encodedJWT, applicationId, botDetectionScore, ipAddress, metaData, newDevice, noJWT); }
   }
 }

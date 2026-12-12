@@ -11,6 +11,7 @@ import org.lattejava.fusionauth.domain.internal.TenantPhoneConfigurationJSON;
 
 @JSON
 public record TenantPhoneConfiguration(
+    UUID adminTwoFactorMethodRemoveTemplateId,
     UUID forgotPasswordTemplateId,
     UUID identityUpdateTemplateId,
     Boolean implicitPhoneVerificationAllowed,
@@ -49,6 +50,7 @@ public record TenantPhoneConfiguration(
   }
 
   public static final class Builder {
+    private UUID adminTwoFactorMethodRemoveTemplateId;
     private UUID forgotPasswordTemplateId;
     private UUID identityUpdateTemplateId;
     private Boolean implicitPhoneVerificationAllowed;
@@ -68,6 +70,7 @@ public record TenantPhoneConfiguration(
     private VerificationStrategy verificationStrategy;
     private UUID verificationTemplateId;
     private Boolean verifyPhoneNumber;
+    public Builder adminTwoFactorMethodRemoveTemplateId(UUID adminTwoFactorMethodRemoveTemplateId) { this.adminTwoFactorMethodRemoveTemplateId = adminTwoFactorMethodRemoveTemplateId; return this; }
     public Builder forgotPasswordTemplateId(UUID forgotPasswordTemplateId) { this.forgotPasswordTemplateId = forgotPasswordTemplateId; return this; }
     public Builder identityUpdateTemplateId(UUID identityUpdateTemplateId) { this.identityUpdateTemplateId = identityUpdateTemplateId; return this; }
     public Builder implicitPhoneVerificationAllowed(Boolean implicitPhoneVerificationAllowed) { this.implicitPhoneVerificationAllowed = implicitPhoneVerificationAllowed; return this; }
@@ -87,6 +90,6 @@ public record TenantPhoneConfiguration(
     public Builder verificationStrategy(VerificationStrategy verificationStrategy) { this.verificationStrategy = verificationStrategy; return this; }
     public Builder verificationTemplateId(UUID verificationTemplateId) { this.verificationTemplateId = verificationTemplateId; return this; }
     public Builder verifyPhoneNumber(Boolean verifyPhoneNumber) { this.verifyPhoneNumber = verifyPhoneNumber; return this; }
-    public TenantPhoneConfiguration build() { return new TenantPhoneConfiguration(forgotPasswordTemplateId, identityUpdateTemplateId, implicitPhoneVerificationAllowed, loginIdInUseOnCreateTemplateId, loginIdInUseOnUpdateTemplateId, loginNewDeviceTemplateId, loginSuspiciousTemplateId, messengerId, passwordResetSuccessTemplateId, passwordUpdateTemplateId, passwordlessTemplateId, setPasswordTemplateId, twoFactorMethodAddTemplateId, twoFactorMethodRemoveTemplateId, unverified, verificationCompleteTemplateId, verificationStrategy, verificationTemplateId, verifyPhoneNumber); }
+    public TenantPhoneConfiguration build() { return new TenantPhoneConfiguration(adminTwoFactorMethodRemoveTemplateId, forgotPasswordTemplateId, identityUpdateTemplateId, implicitPhoneVerificationAllowed, loginIdInUseOnCreateTemplateId, loginIdInUseOnUpdateTemplateId, loginNewDeviceTemplateId, loginSuspiciousTemplateId, messengerId, passwordResetSuccessTemplateId, passwordUpdateTemplateId, passwordlessTemplateId, setPasswordTemplateId, twoFactorMethodAddTemplateId, twoFactorMethodRemoveTemplateId, unverified, verificationCompleteTemplateId, verificationStrategy, verificationTemplateId, verifyPhoneNumber); }
   }
 }

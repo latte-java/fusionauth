@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A FusionAuth API client library for Java 25, **generated clean-room from `src/main/openapi.yaml`** (the official FusionAuth OpenAPI spec, API version 1.67.0). Almost nothing under `src/main/java` is hand-written — it is generated from the spec. Treat `src/main/openapi.yaml` as the source of truth and do not reference any external/prior FusionAuth client. See `README.md` for the consumer-facing overview.
+A FusionAuth API client library for Java 25, **generated clean-room from `src/main/openapi.yaml`** (the official FusionAuth OpenAPI spec, API version 1.72.0). Almost nothing under `src/main/java` is hand-written — it is generated from the spec. Treat `src/main/openapi.yaml` as the source of truth and do not reference any external/prior FusionAuth client. See `README.md` for the consumer-facing overview.
 
 ## Build & test
 
@@ -24,12 +24,26 @@ The library's only dependency is the compile-time `org.lattejava:json` annotatio
 
 `FusionAuthClientTest` runs against a real FusionAuth at `http://localhost:9014`. A Docker Compose + kickstart setup lives in `src/main/fusionauth/`. The tests **self-skip** (TestNG `SkipException`) if the server is unreachable, so a green `latte test` with skips means the server wasn't running — start it to actually exercise the client. (Note: the TestNG plugin only discovers test classes whose names end in `Test`.)
 
+### Functional suite (opt-in)
+
+`latte functional` starts a throwaway FusionAuth from `src/test/fusionauth/` (port 9015, seeded by `kickstart/kickstart.json`), runs the TestNG group `functional`, prints method coverage from `coverage.rb`, and removes the stack. `FUSIONAUTH_FUNCTIONAL_KEEP=1` leaves it up; `src/test/fusionauth/run-one.sh <Class>` then runs one class without rebuilding. `latte test` excludes the group. The aim is one real call per client method: is the route right and is the answer reasonable.
+
+The tests live in `src/test/java/org/lattejava/fusionauth/functional/tests/`. Rules for writing one:
+
+- Extend `BaseFunctionalTest`. Call the client directly with its own builders, the way an application would. The harness only sets up and asserts: `fixtures.user()`, `fixtures.application()` and friends for data the test is not about, `expect(record)` (`hasValue`, `hasElement`, `hasNoElement`, `isEmpty`, `isNotEmpty`, `doesNotHaveValue`, `equalTo`) for what came back, and `expectError(() -> ...)` (`hasStatus`, `hasFieldError`, `hasGeneralError`) for a refusal.
+- Call methods as `client.<method>(...)`. Coverage is counted from that text.
+- Do not clean up; the server is discarded and every name and Id is unique (`unique("prefix")`). Two exceptions: restore any global setting in a `finally`, and delete any tenant you create and wait until it is gone, because while a second tenant exists the server refuses every call that carries no tenant Id.
+- For about fifteen seconds after an application or tenant is deleted, the login and OAuth APIs work from stale data. `fixtures.application()` waits that out. Logins should name an application.
+- A method that authenticates with a JWT takes it as its first argument (`encodedJWT`); `null` sends the API key.
+- Wrap the first call to a licensed feature in `licensed(() -> ...)` so the test skips without a license.
+- When a method cannot be called correctly, fix the spec (and note it in `docs/fusionauth-openapi-spec-discrepancies.md`) instead of working around it in the test.
+
 ## Architecture
 
 Two layers, both generated from the spec:
 
-1. **Domain models** — `org.lattejava.fusionauth.domain` (flat package, ~600 records + 89 enums + the polymorphic `IdentityProviderField` sealed hierarchy). Each model is a `record` with a nested fluent `Builder` and instance/static `toJSON()` / `toJSONBytes()` / `fromJSON(...)` / `fromJSONBytes(...)` convenience methods.
-2. **HTTP client** — `org.lattejava.fusionauth.FusionAuthClient` (root package), a single class with one synchronous method per OpenAPI operation (322), built on the JDK `java.net.http.HttpClient`. Methods are named by the spec's `operationId`; params are ordered path → query (`String`) → request body (a domain record) → the optional `xFusionAuthTenantId` header, which is a `UUID` and always the **last** parameter. Each method that takes `xFusionAuthTenantId` also has a convenience overload that omits it (passing `null`). A method returns its `200` response record for body operations (or `null` when the API returns `404`), or the HTTP **status code** as an `int` for empty-body operations (so callers can distinguish e.g. reindex-status `202` vs `404`); it throws `FusionAuthException` (carrying `status`, parsed `Errors`, and `rawBody`) on any other non-2xx or transport failure.
+1. **Domain models** — `org.lattejava.fusionauth.domain` (flat package, ~650 records + 96 enums + four sealed unions: `IdentityProviderField`, `BaseMessengerConfiguration`, `BaseConnectorConfiguration`, `MessageTemplate`). Each model is a `record` with a nested fluent `Builder` and instance/static `toJSON()` / `toJSONBytes()` / `fromJSON(...)` / `fromJSONBytes(...)` convenience methods.
+2. **HTTP client** — `org.lattejava.fusionauth.FusionAuthClient` (root package), a single class with one synchronous method per OpenAPI operation (366), built on the JDK `java.net.http.HttpClient`. Methods are named by the spec's `operationId`; params are ordered path → query (`String`) → request body (a domain record) → the optional `xFusionAuthTenantId` header, which is a `UUID` and always the **last** parameter. Each method that takes `xFusionAuthTenantId` also has a convenience overload that omits it (passing `null`). A method returns its `200` response record for body operations (or `null` when the API returns `404`), or the HTTP **status code** as an `int` for empty-body operations (so callers can distinguish e.g. reindex-status `202` vs `404`); it throws `FusionAuthException` (carrying `status`, parsed `Errors`, and `rawBody`) on any other non-2xx or transport failure.
 
 ### Latte JSON processor — why there's no runtime JSON dependency
 
@@ -41,7 +55,7 @@ Generation tooling lives under `build/gen/` (gitignored) and is described in `do
 
 - **Enums**: produced deterministically from the spec's `enum:` lists.
 - **Records**: produced by parsing each schema and applying a fixed type-mapping rulebook (documented in the domain-models design doc). Key mappings: `$ref ZonedDateTime` → `Instant` + `@JSONField(instant = InstantFormat.EPOCH_MILLIS)` (FusionAuth sends epoch-millis); `LocalDate` → `LocalDate`; `Locale`/`ZoneId` → `String`; `uuid` → `UUID`; `int64` → `Long`; free-form `additionalProperties` objects → `Map<String, Object>`; component types are always boxed.
-- **Client methods**: `build/gen/extract-ops.awk` turns the spec's `paths:` into a TSV manifest; `build/gen/gen-methods.awk` turns the manifest into the 322 client methods, injected between the `// ===== GENERATED METHODS START/END =====` markers in `FusionAuthClient.java` (the constructors and private `execute`/`executeVoid`/`send`/`query`/`encode`/`error` helpers around those markers are hand-written and are the contract the generator targets).
+- **Client methods**: `build/gen/extract-ops.awk` turns the spec's `paths:` into a TSV manifest; `build/gen/gen-methods.awk` turns the manifest into the client methods, injected between the `// ===== GENERATED METHODS START/END =====` markers in `FusionAuthClient.java` (the constructors and private `execute`/`executeVoid`/`send`/`query`/`encode`/`error` helpers around those markers are hand-written and are the contract the generator targets).
 
 ### Spec-vs-reality divergences
 
@@ -49,10 +63,19 @@ FusionAuth's published OpenAPI spec has known inaccuracies. `src/main/openapi.ya
 
 - `Errors.fieldErrors` is modeled as a `Map<String, List<Error>>` keyed by field path (`type: object` + `additionalProperties` array of `Error`), not the bare `type: array` the upstream spec ships.
 - Entity id parameters (path and query) that carry FusionAuth UUIDs now declare `format: uuid` (the upstream spec left them as formatless `type: string`). Genuinely opaque ids are deliberately left as plain strings: change-password ids, two-factor ids/trust ids, WebAuthn credential/protocol ids, external `identityProviderUserId`, OAuth `client_id`/`user_code`. `keyId` (both crypto keys and API keys) and webhook-event-log ids **are** UUIDs.
-- List-style query params are arrays: `searchUsersByIdsWithId`/`searchEntitiesByIdsWithId` `ids` and `deleteUserBulk` `userIds` are `type: array` (form/explode → repeated `ids=a&ids=b`), matching `loginIdTypes`/`excludes`.
+- List-style query params are arrays: `searchUsersByIdsWithId`/`searchEntitiesByIdsWithId` `ids` and `deleteUserBulk` `userId` are `type: array` (form/explode → repeated `ids=a&ids=b`), matching `loginIdTypes`/`excludes`.
 - Audit-log and event-log ids are `type: integer, format: int64` (they are numeric, not UUIDs).
 
+- The OAuth form endpoints (`createToken`, `createIntrospect`, `createDeviceApprove`, `createDevice_authorize`) declare `security: []`, so the client sends them without the API key. They reject a non-Basic `Authorization` header. `createDeviceUserCode` keeps the key, which is one of its two documented ways to authenticate.
+- Operations whose id upstream changed carry the old id in `x-deprecated-aliases` and get a `@Deprecated` delegating method.
+
+- `GrantType`'s device grant value is `urn:ietf:params:oauth:grant-type:device_code`, not the `device_code` upstream lists. The JSON processor maps enums by constant name only, so an enum schema with a value that is not a Java identifier is generated as a class of `String` constants (`GrantType.device_code`) and the members that refer to it are `String`s (`Set<String> enabledGrants`).
+
 When a model still doesn't match live responses, verify against the running server and prefer reality over the spec.
+
+### Moving to a newer FusionAuth release
+
+Use the `sync-fusionauth-spec` skill (`.claude/skills/sync-fusionauth-spec/SKILL.md`). It merges the newer upstream spec into ours with `src/main/generator/merge-spec.rb`, a three-way merge on the parsed YAML that keeps the corrections above. Never overwrite `src/main/openapi.yaml` with the upstream file or merge it line by line.
 
 ## Conventions
 

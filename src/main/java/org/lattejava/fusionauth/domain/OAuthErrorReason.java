@@ -28,6 +28,7 @@ public enum OAuthErrorReason {
   invalid_pkce_code_challenge_method,
   invalid_prompt,
   invalid_redirect_uri,
+  invalid_resource_cardinality,
   invalid_response_mode,
   invalid_response_type,
   invalid_id_token_hint,
@@ -39,6 +40,7 @@ public enum OAuthErrorReason {
   invalid_entity_permission_scope,
   invalid_user_id,
   invalid_tenant_id,
+  resource_parameter_not_supported,
   grant_type_disabled,
   missing_client_id,
   missing_client_secret,
@@ -80,5 +82,13 @@ public enum OAuthErrorReason {
   registration_missing_requirement,
   registration_required,
   registration_verification_required,
-  consent_required
+  consent_required,
+  audience_required,
+  invalid_audience,
+  invalid_intent,
+  invalid_jwt,
+  invalid_scope,
+  invalid_state,
+  invalid_resource,
+  lambda_denied
 }

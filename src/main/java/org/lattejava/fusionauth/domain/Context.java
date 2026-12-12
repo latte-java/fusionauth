@@ -16,6 +16,7 @@ public record Context(
     Application application,
     Set<String> authenticationThreats,
     String authenticationType,
+    ClientRisk clientRisk,
     EventInfo eventInfo,
     Trust mfaTrust,
     Policies policies) {
@@ -43,6 +44,7 @@ public record Context(
     private Application application;
     private Set<String> authenticationThreats;
     private String authenticationType;
+    private ClientRisk clientRisk;
     private EventInfo eventInfo;
     private Trust mfaTrust;
     private Policies policies;
@@ -51,9 +53,10 @@ public record Context(
     public Builder application(Application application) { this.application = application; return this; }
     public Builder authenticationThreats(Set<String> authenticationThreats) { this.authenticationThreats = authenticationThreats; return this; }
     public Builder authenticationType(String authenticationType) { this.authenticationType = authenticationType; return this; }
+    public Builder clientRisk(ClientRisk clientRisk) { this.clientRisk = clientRisk; return this; }
     public Builder eventInfo(EventInfo eventInfo) { this.eventInfo = eventInfo; return this; }
     public Builder mfaTrust(Trust mfaTrust) { this.mfaTrust = mfaTrust; return this; }
     public Builder policies(Policies policies) { this.policies = policies; return this; }
-    public Context build() { return new Context(accessToken, action, application, authenticationThreats, authenticationType, eventInfo, mfaTrust, policies); }
+    public Context build() { return new Context(accessToken, action, application, authenticationThreats, authenticationType, clientRisk, eventInfo, mfaTrust, policies); }
   }
 }

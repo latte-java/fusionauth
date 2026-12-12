@@ -4,6 +4,7 @@
  */
 package org.lattejava.fusionauth.domain;
 
+import module java.base;
 import module org.lattejava.json;
 
 import org.lattejava.fusionauth.domain.internal.IdentityProviderFieldJSON;
@@ -27,6 +28,8 @@ public sealed interface IdentityProviderField
             TwitchIdentityProvider,
             TwitterIdentityProvider,
             XboxIdentityProvider {
+
+  Boolean enabled();
 
   default String toJSON() {
     return IdentityProviderFieldJSON.toJSON(this);

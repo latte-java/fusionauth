@@ -10,14 +10,14 @@ import module org.lattejava.json;
 import org.lattejava.fusionauth.domain.internal.FusionAuthConnectorConfigurationJSON;
 
 @JSON
+@JSONSubtype("FusionAuth")
 public record FusionAuthConnectorConfiguration(
     Map<String, Object> data,
     Boolean debug,
     UUID id,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant insertInstant,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
-    String name,
-    ConnectorType type) {
+    String name) implements BaseConnectorConfiguration {
   public static Builder builder() { return new Builder(); }
 
   public String toJSON() {
@@ -43,14 +43,12 @@ public record FusionAuthConnectorConfiguration(
     private Instant insertInstant;
     private Instant lastUpdateInstant;
     private String name;
-    private ConnectorType type;
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder debug(Boolean debug) { this.debug = debug; return this; }
     public Builder id(UUID id) { this.id = id; return this; }
     public Builder insertInstant(Instant insertInstant) { this.insertInstant = insertInstant; return this; }
     public Builder lastUpdateInstant(Instant lastUpdateInstant) { this.lastUpdateInstant = lastUpdateInstant; return this; }
     public Builder name(String name) { this.name = name; return this; }
-    public Builder type(ConnectorType type) { this.type = type; return this; }
-    public FusionAuthConnectorConfiguration build() { return new FusionAuthConnectorConfiguration(data, debug, id, insertInstant, lastUpdateInstant, name, type); }
+    public FusionAuthConnectorConfiguration build() { return new FusionAuthConnectorConfiguration(data, debug, id, insertInstant, lastUpdateInstant, name); }
   }
 }

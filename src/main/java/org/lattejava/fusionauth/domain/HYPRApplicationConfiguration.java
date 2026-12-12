@@ -11,6 +11,7 @@ import org.lattejava.fusionauth.domain.internal.HYPRApplicationConfigurationJSON
 
 @JSON
 public record HYPRApplicationConfiguration(
+    Boolean enabled,
     String relyingPartyApplicationId,
     String relyingPartyURL,
     Map<String, Object> data,
@@ -34,14 +35,16 @@ public record HYPRApplicationConfiguration(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private String relyingPartyApplicationId;
     private String relyingPartyURL;
     private Map<String, Object> data;
     private Boolean createRegistration;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder relyingPartyApplicationId(String relyingPartyApplicationId) { this.relyingPartyApplicationId = relyingPartyApplicationId; return this; }
     public Builder relyingPartyURL(String relyingPartyURL) { this.relyingPartyURL = relyingPartyURL; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder createRegistration(Boolean createRegistration) { this.createRegistration = createRegistration; return this; }
-    public HYPRApplicationConfiguration build() { return new HYPRApplicationConfiguration(relyingPartyApplicationId, relyingPartyURL, data, createRegistration); }
+    public HYPRApplicationConfiguration build() { return new HYPRApplicationConfiguration(enabled, relyingPartyApplicationId, relyingPartyURL, data, createRegistration); }
   }
 }

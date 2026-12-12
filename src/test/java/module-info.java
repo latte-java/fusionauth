@@ -8,5 +8,6 @@ module org.lattejava.fusionauth.tests {
   requires org.testng;
 
   opens org.lattejava.fusionauth.domain.tests to org.testng;
+  opens org.lattejava.fusionauth.functional.tests to org.testng;
   opens org.lattejava.fusionauth.tests to org.testng;
 }

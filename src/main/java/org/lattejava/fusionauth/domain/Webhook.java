@@ -16,7 +16,7 @@ public record Webhook(
     String description,
     Map<String, Object> eventsEnabled,
     Boolean global,
-    HTTPHeaders headers,
+    Map<String, String> headers,
     String httpAuthenticationPassword,
     String httpAuthenticationUsername,
     UUID id,
@@ -52,7 +52,7 @@ public record Webhook(
     private String description;
     private Map<String, Object> eventsEnabled;
     private Boolean global;
-    private HTTPHeaders headers;
+    private Map<String, String> headers;
     private String httpAuthenticationPassword;
     private String httpAuthenticationUsername;
     private UUID id;
@@ -69,7 +69,7 @@ public record Webhook(
     public Builder description(String description) { this.description = description; return this; }
     public Builder eventsEnabled(Map<String, Object> eventsEnabled) { this.eventsEnabled = eventsEnabled; return this; }
     public Builder global(Boolean global) { this.global = global; return this; }
-    public Builder headers(HTTPHeaders headers) { this.headers = headers; return this; }
+    public Builder headers(Map<String, String> headers) { this.headers = headers; return this; }
     public Builder httpAuthenticationPassword(String httpAuthenticationPassword) { this.httpAuthenticationPassword = httpAuthenticationPassword; return this; }
     public Builder httpAuthenticationUsername(String httpAuthenticationUsername) { this.httpAuthenticationUsername = httpAuthenticationUsername; return this; }
     public Builder id(UUID id) { this.id = id; return this; }

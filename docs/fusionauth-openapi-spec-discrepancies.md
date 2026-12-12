@@ -2,6 +2,49 @@
 
 This document lists places where the FusionAuth OpenAPI specification (`openapi.yaml`, API version **1.67.0**) does not match the behavior of the live FusionAuth API. It is written so it can be filed as an upstream bug report against FusionAuth. Each finding notes whether we have already worked around it in our generated client.
 
+## Status as of upstream 1.72.0
+
+The findings below were written against upstream 1.67.0. Our copy of the spec has since been merged with upstream 1.72.0, verified against a running 1.72.0 instance. Upstream now ships these corrections itself:
+
+- `Errors.fieldErrors`, `Group.roles` and the `Member*` request and response maps are objects keyed by id.
+- The `GET` variants for connectors, forms, form fields, messengers, themes, the reindex status, and the consent, entity grant, entity type, identity provider, IP ACL, key and webhook searches now exist. Upstream gives them different operation ids from ours (for example `searchKeysByParametersWithId` for our `searchKeys`); the client now uses upstream's and keeps ours as deprecated aliases. Upstream types their `numberOfResults` and `startRow` as `string` and documents the reindex status as `200`; the live server takes integers and answers `202` or `404`.
+- `/oauth2/token`, `/oauth2/introspect`, `/oauth2/device/approve` and `/oauth2/device_authorize` declare form-encoded request bodies.
+- `deleteUserBulk.userIds` is now `userId`, which is the name the server accepts. Upstream still types it as a single `string`; it is a repeated UUID parameter.
+
+Found by the functional suite on 1.72.0 and corrected in our copy:
+
+- The `IdentityProviderField` discriminator mapping names OpenID Connect `OpenIdConnect`. The server's value is `OpenIDConnect`; with the wrong one a create is refused and any response containing such a provider cannot be read.
+- No identity provider schema, and none of their per-application configuration schemas, declares `enabled`. The server returns it on both and a provider cannot be turned on without it.
+- `LocalizedStrings` and `HTTPHeaders` are objects with no properties. Both are maps of string to string (locale to text, header name to value).
+- `TwoFactorTrust` lacks `expired`.
+- `GET /api/tenant/password-validation-rules` declares no `X-FusionAuth-TenantId` header, which the server requires once there is more than one tenant.
+
+- `MessengerRequest` and `MessengerResponse` use `BaseMessengerConfiguration`, `ConnectorRequest` and `ConnectorResponse` use `BaseConnectorConfiguration`, and the message template request and response use the base `MessageTemplate`, none of which carries the type-specific fields. In our copy each is a `oneOf` over its concrete types discriminated on `type`.
+- `GET /api/jwt/validate`, `GET /oauth2/userinfo`, `GET /api/jwt/issue`, `GET /api/two-factor/secret` and `POST /api/user/change-password` declare `BearerAuth`, which is right; the generator now honors it. The last two also accept the API key.
+- `UserinfoResponse` is an object with no properties. Ours lists the standard OpenID Connect claims the server returns.
+
+- `JWT.exp`, `iat` and `nbf` refer to `ZonedDateTime`, which FusionAuth sends as epoch milliseconds everywhere else. In a JWT they are seconds since the epoch (RFC 7519 NumericDate). Ours are integers marked `x-epoch-seconds`.
+- `JWT` models a literal `otherClaims` property. The server puts every other claim at the top level of the token. Ours marks `otherClaims` `x-catch-all` and adds the claims FusionAuth itself issues: `applicationId`, `auth_time`, `authenticationType`, `email`, `email_verified`, `preferred_username`, `roles`, `scope`, `sid`, `tid`.
+- `JWT.aud` is an object. It is a string or an array of strings, and ours says so with a `oneOf`.
+
+Found by the functional suite and still open in our copy:
+
+- `StatusResponse` is an object with no properties.
+- `SMSMessage` lacks the `type` the server returns in a message template preview.
+- `DELETE /api/identity-provider/link` declares an `IdentityProviderLinkResponse` body. The server answers 200 with no body.
+- `CoseAlgorithmIdentifier` is an enum of names (`ES256`). The server takes and returns the COSE number (`-7`).
+- `AuditLog.newValue` and `oldValue` are objects. The server stores and returns any JSON value.
+- The consent create, update, patch and delete operations declare the tenant header, which the server refuses on them (`[TenantScopeException]`). Several tenant-scoped operations lack it: `verifyIdentity`, `startVerifyIdentity`, `importWebAuthnCredential`, and probably the change-password, forgot-password, user import and user search operations.
+- `ThemeSearchCriteria.type` has no effect on the server.
+- `APIKeyPermissions.endpoints` and `Webhook.eventsEnabled` have untyped values (lists of HTTP methods and booleans).
+
+Still wrong upstream:
+
+- The uppercase `format: UUID` on the tenant header, and entity id parameters with no `format`, including every id on the new `/api/cimd/*` operations and `updateTwoFactorWithId.userId`.
+- `POST /oauth2/token`, `/oauth2/introspect` and `/oauth2/device/approve` inherit the global API key security scheme, but the server rejects an API key in the `Authorization` header there (`invalid_client_authentication_scheme`). They need `security: []`. `/oauth2/device_authorize` ignores the header.
+- `POST /oauth2/device/user-code` declares no `200` body. The server answers with `DeviceUserCodeResponse`.
+- `GrantType` lists `device_code`. On an application's `enabledGrants` the server only accepts and returns `urn:ietf:params:oauth:grant-type:device_code`. Corrected in our copy. It also rejects `client_credentials`, `token_exchange` and `unknown` there; their wire values are not verified.
+
 ## Summary
 
 The spec has four recurring classes of inaccuracy: (1) JSON objects keyed by a parent id are declared as arrays (`Map<UUID, List<X>>` modeled as `array`); (2) identifier parameters that carry UUIDs omit `format: uuid` (or use a non-standard uppercase `format: UUID`); (3) `GET` search and "retrieve all" variants are missing for endpoints that only model `POST`/`create`; (4) the OAuth 2.0 form-encoded endpoints (`/oauth2/token`, `/oauth2/introspect`, device endpoints) declare no request body at all. There are also several individual type/parameter errors.

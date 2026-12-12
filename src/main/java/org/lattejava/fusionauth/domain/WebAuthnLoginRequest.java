@@ -16,6 +16,7 @@ public record WebAuthnLoginRequest(
     String rpId,
     String twoFactorTrustId,
     UUID applicationId,
+    Double botDetectionScore,
     String ipAddress,
     MetaData metaData,
     Boolean newDevice,
@@ -44,6 +45,7 @@ public record WebAuthnLoginRequest(
     private String rpId;
     private String twoFactorTrustId;
     private UUID applicationId;
+    private Double botDetectionScore;
     private String ipAddress;
     private MetaData metaData;
     private Boolean newDevice;
@@ -53,10 +55,11 @@ public record WebAuthnLoginRequest(
     public Builder rpId(String rpId) { this.rpId = rpId; return this; }
     public Builder twoFactorTrustId(String twoFactorTrustId) { this.twoFactorTrustId = twoFactorTrustId; return this; }
     public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
+    public Builder botDetectionScore(Double botDetectionScore) { this.botDetectionScore = botDetectionScore; return this; }
     public Builder ipAddress(String ipAddress) { this.ipAddress = ipAddress; return this; }
     public Builder metaData(MetaData metaData) { this.metaData = metaData; return this; }
     public Builder newDevice(Boolean newDevice) { this.newDevice = newDevice; return this; }
     public Builder noJWT(Boolean noJWT) { this.noJWT = noJWT; return this; }
-    public WebAuthnLoginRequest build() { return new WebAuthnLoginRequest(credential, origin, rpId, twoFactorTrustId, applicationId, ipAddress, metaData, newDevice, noJWT); }
+    public WebAuthnLoginRequest build() { return new WebAuthnLoginRequest(credential, origin, rpId, twoFactorTrustId, applicationId, botDetectionScore, ipAddress, metaData, newDevice, noJWT); }
   }
 }

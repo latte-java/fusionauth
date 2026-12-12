@@ -10,15 +10,15 @@ import module org.lattejava.json;
 import org.lattejava.fusionauth.domain.internal.SMSMessageTemplateJSON;
 
 @JSON
+@JSONSubtype("SMS")
 public record SMSMessageTemplate(
     String defaultTemplate,
-    LocalizedStrings localizedTemplates,
+    Map<String, String> localizedTemplates,
     Map<String, Object> data,
     UUID id,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant insertInstant,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
-    String name,
-    MessageType type) {
+    String name) implements MessageTemplate {
   public static Builder builder() { return new Builder(); }
 
   public String toJSON() {
@@ -39,21 +39,19 @@ public record SMSMessageTemplate(
 
   public static final class Builder {
     private String defaultTemplate;
-    private LocalizedStrings localizedTemplates;
+    private Map<String, String> localizedTemplates;
     private Map<String, Object> data;
     private UUID id;
     private Instant insertInstant;
     private Instant lastUpdateInstant;
     private String name;
-    private MessageType type;
     public Builder defaultTemplate(String defaultTemplate) { this.defaultTemplate = defaultTemplate; return this; }
-    public Builder localizedTemplates(LocalizedStrings localizedTemplates) { this.localizedTemplates = localizedTemplates; return this; }
+    public Builder localizedTemplates(Map<String, String> localizedTemplates) { this.localizedTemplates = localizedTemplates; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder id(UUID id) { this.id = id; return this; }
     public Builder insertInstant(Instant insertInstant) { this.insertInstant = insertInstant; return this; }
     public Builder lastUpdateInstant(Instant lastUpdateInstant) { this.lastUpdateInstant = lastUpdateInstant; return this; }
     public Builder name(String name) { this.name = name; return this; }
-    public Builder type(MessageType type) { this.type = type; return this; }
-    public SMSMessageTemplate build() { return new SMSMessageTemplate(defaultTemplate, localizedTemplates, data, id, insertInstant, lastUpdateInstant, name, type); }
+    public SMSMessageTemplate build() { return new SMSMessageTemplate(defaultTemplate, localizedTemplates, data, id, insertInstant, lastUpdateInstant, name); }
   }
 }

@@ -42,11 +42,11 @@ public class FusionAuthClient {
   }
 
   public APIKeyResponse createAPIKey(APIKeyRequest request) {
-    return execute("POST", "/api/api-key", request.toJSON(), null, APIKeyResponse::fromJSON);
+    return execute("POST", "/api/api-key", request == null ? null : request.toJSON(), null, APIKeyResponse::fromJSON);
   }
 
   public APIKeyResponse createAPIKeyWithId(UUID keyId, APIKeyRequest request) {
-    return execute("POST", "/api/api-key/" + encode(keyId), request.toJSON(), null, APIKeyResponse::fromJSON);
+    return execute("POST", "/api/api-key/" + encode(keyId), request == null ? null : request.toJSON(), null, APIKeyResponse::fromJSON);
   }
 
   public int deleteAPIKeyWithId(UUID keyId) {
@@ -54,7 +54,7 @@ public class FusionAuthClient {
   }
 
   public APIKeyResponse patchAPIKeyWithId(UUID keyId, APIKeyRequest request) {
-    return execute("PATCH", "/api/api-key/" + encode(keyId), request.toJSON(), null, APIKeyResponse::fromJSON);
+    return execute("PATCH", "/api/api-key/" + encode(keyId), request == null ? null : request.toJSON(), null, APIKeyResponse::fromJSON);
   }
 
   public APIKeyResponse retrieveAPIKeyWithId(UUID keyId) {
@@ -62,11 +62,11 @@ public class FusionAuthClient {
   }
 
   public APIKeyResponse updateAPIKeyWithId(UUID keyId, APIKeyRequest request) {
-    return execute("PUT", "/api/api-key/" + encode(keyId), request.toJSON(), null, APIKeyResponse::fromJSON);
+    return execute("PUT", "/api/api-key/" + encode(keyId), request == null ? null : request.toJSON(), null, APIKeyResponse::fromJSON);
   }
 
   public ApplicationResponse createApplication(ApplicationRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/application", request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
+    return execute("POST", "/api/application", request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
   }
 
   public ApplicationResponse createApplication(ApplicationRequest request) {
@@ -82,11 +82,11 @@ public class FusionAuthClient {
   }
 
   public ApplicationSearchResponse searchApplicationsWithId(ApplicationSearchRequest request) {
-    return execute("POST", "/api/application/search", request.toJSON(), null, ApplicationSearchResponse::fromJSON);
+    return execute("POST", "/api/application/search", request == null ? null : request.toJSON(), null, ApplicationSearchResponse::fromJSON);
   }
 
   public ApplicationResponse createApplicationWithId(UUID applicationId, ApplicationRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/application/" + encode(applicationId), request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
+    return execute("POST", "/api/application/" + encode(applicationId), request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
   }
 
   public ApplicationResponse createApplicationWithId(UUID applicationId, ApplicationRequest request) {
@@ -102,7 +102,7 @@ public class FusionAuthClient {
   }
 
   public ApplicationResponse patchApplicationWithId(UUID applicationId, ApplicationRequest request, UUID xFusionAuthTenantId) {
-    return execute("PATCH", "/api/application/" + encode(applicationId), request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
+    return execute("PATCH", "/api/application/" + encode(applicationId), request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
   }
 
   public ApplicationResponse patchApplicationWithId(UUID applicationId, ApplicationRequest request) {
@@ -110,7 +110,7 @@ public class FusionAuthClient {
   }
 
   public ApplicationResponse updateApplicationWithId(UUID applicationId, Boolean reactivate, ApplicationRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/application/" + encode(applicationId) + query("reactivate", reactivate), request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
+    return execute("PUT", "/api/application/" + encode(applicationId) + query("reactivate", reactivate), request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
   }
 
   public ApplicationResponse updateApplicationWithId(UUID applicationId, Boolean reactivate, ApplicationRequest request) {
@@ -134,7 +134,7 @@ public class FusionAuthClient {
   }
 
   public ApplicationResponse createApplicationRole(UUID applicationId, ApplicationRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/application/" + encode(applicationId) + "/role", request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
+    return execute("POST", "/api/application/" + encode(applicationId) + "/role", request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
   }
 
   public ApplicationResponse createApplicationRole(UUID applicationId, ApplicationRequest request) {
@@ -142,7 +142,7 @@ public class FusionAuthClient {
   }
 
   public ApplicationResponse createApplicationRoleWithId(UUID applicationId, UUID roleId, ApplicationRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/application/" + encode(applicationId) + "/role/" + encode(roleId), request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
+    return execute("POST", "/api/application/" + encode(applicationId) + "/role/" + encode(roleId), request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
   }
 
   public ApplicationResponse createApplicationRoleWithId(UUID applicationId, UUID roleId, ApplicationRequest request) {
@@ -158,7 +158,7 @@ public class FusionAuthClient {
   }
 
   public ApplicationResponse patchApplicationRoleWithId(UUID applicationId, UUID roleId, ApplicationRequest request, UUID xFusionAuthTenantId) {
-    return execute("PATCH", "/api/application/" + encode(applicationId) + "/role/" + encode(roleId), request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
+    return execute("PATCH", "/api/application/" + encode(applicationId) + "/role/" + encode(roleId), request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
   }
 
   public ApplicationResponse patchApplicationRoleWithId(UUID applicationId, UUID roleId, ApplicationRequest request) {
@@ -166,7 +166,7 @@ public class FusionAuthClient {
   }
 
   public ApplicationResponse updateApplicationRoleWithId(UUID applicationId, UUID roleId, ApplicationRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/application/" + encode(applicationId) + "/role/" + encode(roleId), request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
+    return execute("PUT", "/api/application/" + encode(applicationId) + "/role/" + encode(roleId), request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationResponse::fromJSON);
   }
 
   public ApplicationResponse updateApplicationRoleWithId(UUID applicationId, UUID roleId, ApplicationRequest request) {
@@ -174,7 +174,7 @@ public class FusionAuthClient {
   }
 
   public ApplicationOAuthScopeResponse createOAuthScope(UUID applicationId, ApplicationOAuthScopeRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/application/" + encode(applicationId) + "/scope", request.toJSON(), xFusionAuthTenantId, ApplicationOAuthScopeResponse::fromJSON);
+    return execute("POST", "/api/application/" + encode(applicationId) + "/scope", request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationOAuthScopeResponse::fromJSON);
   }
 
   public ApplicationOAuthScopeResponse createOAuthScope(UUID applicationId, ApplicationOAuthScopeRequest request) {
@@ -182,7 +182,7 @@ public class FusionAuthClient {
   }
 
   public ApplicationOAuthScopeResponse createOAuthScopeWithId(UUID applicationId, UUID scopeId, ApplicationOAuthScopeRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/application/" + encode(applicationId) + "/scope/" + encode(scopeId), request.toJSON(), xFusionAuthTenantId, ApplicationOAuthScopeResponse::fromJSON);
+    return execute("POST", "/api/application/" + encode(applicationId) + "/scope/" + encode(scopeId), request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationOAuthScopeResponse::fromJSON);
   }
 
   public ApplicationOAuthScopeResponse createOAuthScopeWithId(UUID applicationId, UUID scopeId, ApplicationOAuthScopeRequest request) {
@@ -198,7 +198,7 @@ public class FusionAuthClient {
   }
 
   public ApplicationOAuthScopeResponse patchOAuthScopeWithId(UUID applicationId, UUID scopeId, ApplicationOAuthScopeRequest request, UUID xFusionAuthTenantId) {
-    return execute("PATCH", "/api/application/" + encode(applicationId) + "/scope/" + encode(scopeId), request.toJSON(), xFusionAuthTenantId, ApplicationOAuthScopeResponse::fromJSON);
+    return execute("PATCH", "/api/application/" + encode(applicationId) + "/scope/" + encode(scopeId), request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationOAuthScopeResponse::fromJSON);
   }
 
   public ApplicationOAuthScopeResponse patchOAuthScopeWithId(UUID applicationId, UUID scopeId, ApplicationOAuthScopeRequest request) {
@@ -214,23 +214,99 @@ public class FusionAuthClient {
   }
 
   public ApplicationOAuthScopeResponse updateOAuthScopeWithId(UUID applicationId, UUID scopeId, ApplicationOAuthScopeRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/application/" + encode(applicationId) + "/scope/" + encode(scopeId), request.toJSON(), xFusionAuthTenantId, ApplicationOAuthScopeResponse::fromJSON);
+    return execute("PUT", "/api/application/" + encode(applicationId) + "/scope/" + encode(scopeId), request == null ? null : request.toJSON(), xFusionAuthTenantId, ApplicationOAuthScopeResponse::fromJSON);
   }
 
   public ApplicationOAuthScopeResponse updateOAuthScopeWithId(UUID applicationId, UUID scopeId, ApplicationOAuthScopeRequest request) {
     return updateOAuthScopeWithId(applicationId, scopeId, request, null);
   }
 
-  public ConnectorResponse retrieveConnectors() {
-    return execute("GET", "/api/connector", null, null, ConnectorResponse::fromJSON);
+  public CimdDomainResponse createCimdDomain(CimdDomainRequest request) {
+    return execute("POST", "/api/cimd/domain", request == null ? null : request.toJSON(), null, CimdDomainResponse::fromJSON);
+  }
+
+  public CimdDomainResponse retrieveCimdDomainsWithId() {
+    return execute("GET", "/api/cimd/domain", null, null, CimdDomainResponse::fromJSON);
+  }
+
+  public CimdDomainSearchResponse searchCimdDomainsWithId(CimdDomainSearchRequest request) {
+    return execute("POST", "/api/cimd/domain/search", request == null ? null : request.toJSON(), null, CimdDomainSearchResponse::fromJSON);
+  }
+
+  public CimdDomainResponse createCimdDomainWithId(UUID domainId, CimdDomainRequest request) {
+    return execute("POST", "/api/cimd/domain/" + encode(domainId), request == null ? null : request.toJSON(), null, CimdDomainResponse::fromJSON);
+  }
+
+  public int deleteCimdDomainWithId(UUID domainId) {
+    return executeVoid("DELETE", "/api/cimd/domain/" + encode(domainId), null, null);
+  }
+
+  public CimdDomainResponse patchCimdDomainWithId(UUID domainId, CimdDomainRequest request) {
+    return execute("PATCH", "/api/cimd/domain/" + encode(domainId), request == null ? null : request.toJSON(), null, CimdDomainResponse::fromJSON);
+  }
+
+  public CimdDomainResponse retrieveCimdDomainWithId(UUID domainId) {
+    return execute("GET", "/api/cimd/domain/" + encode(domainId), null, null, CimdDomainResponse::fromJSON);
+  }
+
+  public CimdDomainResponse updateCimdDomainWithId(UUID domainId, CimdDomainRequest request) {
+    return execute("PUT", "/api/cimd/domain/" + encode(domainId), request == null ? null : request.toJSON(), null, CimdDomainResponse::fromJSON);
+  }
+
+  public CimdDomainOAuthScopeResponse createCimdDomainOAuthScope(UUID domainId, CimdDomainOAuthScopeRequest request) {
+    return execute("POST", "/api/cimd/domain/" + encode(domainId) + "/scope", request == null ? null : request.toJSON(), null, CimdDomainOAuthScopeResponse::fromJSON);
+  }
+
+  public CimdDomainOAuthScopeResponse createCimdDomainOAuthScopeWithId(UUID domainId, UUID scopeId, CimdDomainOAuthScopeRequest request) {
+    return execute("POST", "/api/cimd/domain/" + encode(domainId) + "/scope/" + encode(scopeId), request == null ? null : request.toJSON(), null, CimdDomainOAuthScopeResponse::fromJSON);
+  }
+
+  public int deleteCimdDomainOAuthScopeWithId(UUID domainId, UUID scopeId) {
+    return executeVoid("DELETE", "/api/cimd/domain/" + encode(domainId) + "/scope/" + encode(scopeId), null, null);
+  }
+
+  public CimdDomainOAuthScopeResponse patchCimdDomainOAuthScopeWithId(UUID domainId, UUID scopeId, CimdDomainOAuthScopeRequest request) {
+    return execute("PATCH", "/api/cimd/domain/" + encode(domainId) + "/scope/" + encode(scopeId), request == null ? null : request.toJSON(), null, CimdDomainOAuthScopeResponse::fromJSON);
+  }
+
+  public CimdDomainOAuthScopeResponse retrieveCimdDomainOAuthScopeWithId(UUID domainId, UUID scopeId) {
+    return execute("GET", "/api/cimd/domain/" + encode(domainId) + "/scope/" + encode(scopeId), null, null, CimdDomainOAuthScopeResponse::fromJSON);
+  }
+
+  public CimdDomainOAuthScopeResponse updateCimdDomainOAuthScopeWithId(UUID domainId, UUID scopeId, CimdDomainOAuthScopeRequest request) {
+    return execute("PUT", "/api/cimd/domain/" + encode(domainId) + "/scope/" + encode(scopeId), request == null ? null : request.toJSON(), null, CimdDomainOAuthScopeResponse::fromJSON);
+  }
+
+  public CimdClientRegistrationSearchResponse searchCimdClientRegistrationsWithId(CimdClientRegistrationSearchRequest request) {
+    return execute("POST", "/api/cimd/registration/search", request == null ? null : request.toJSON(), null, CimdClientRegistrationSearchResponse::fromJSON);
+  }
+
+  public int deleteCimdClientRegistrationWithId(UUID registrationId) {
+    return executeVoid("DELETE", "/api/cimd/registration/" + encode(registrationId), null, null);
+  }
+
+  public CimdClientRegistrationResponse retrieveCimdClientRegistrationWithId(UUID registrationId) {
+    return execute("GET", "/api/cimd/registration/" + encode(registrationId), null, null, CimdClientRegistrationResponse::fromJSON);
   }
 
   public ConnectorResponse createConnector(ConnectorRequest request) {
-    return execute("POST", "/api/connector", request.toJSON(), null, ConnectorResponse::fromJSON);
+    return execute("POST", "/api/connector", request == null ? null : request.toJSON(), null, ConnectorResponse::fromJSON);
+  }
+
+  public ConnectorResponse retrieveConnectorsWithId() {
+    return execute("GET", "/api/connector", null, null, ConnectorResponse::fromJSON);
+  }
+
+  /**
+   * @deprecated Use {@link #retrieveConnectorsWithId} instead.
+   */
+  @Deprecated
+  public ConnectorResponse retrieveConnectors() {
+    return retrieveConnectorsWithId();
   }
 
   public ConnectorResponse createConnectorWithId(UUID connectorId, ConnectorRequest request) {
-    return execute("POST", "/api/connector/" + encode(connectorId), request.toJSON(), null, ConnectorResponse::fromJSON);
+    return execute("POST", "/api/connector/" + encode(connectorId), request == null ? null : request.toJSON(), null, ConnectorResponse::fromJSON);
   }
 
   public int deleteConnectorWithId(UUID connectorId) {
@@ -238,7 +314,7 @@ public class FusionAuthClient {
   }
 
   public ConnectorResponse patchConnectorWithId(UUID connectorId, ConnectorRequest request) {
-    return execute("PATCH", "/api/connector/" + encode(connectorId), request.toJSON(), null, ConnectorResponse::fromJSON);
+    return execute("PATCH", "/api/connector/" + encode(connectorId), request == null ? null : request.toJSON(), null, ConnectorResponse::fromJSON);
   }
 
   public ConnectorResponse retrieveConnectorWithId(UUID connectorId) {
@@ -246,27 +322,43 @@ public class FusionAuthClient {
   }
 
   public ConnectorResponse updateConnectorWithId(UUID connectorId, ConnectorRequest request) {
-    return execute("PUT", "/api/connector/" + encode(connectorId), request.toJSON(), null, ConnectorResponse::fromJSON);
+    return execute("PUT", "/api/connector/" + encode(connectorId), request == null ? null : request.toJSON(), null, ConnectorResponse::fromJSON);
   }
 
   public ConsentResponse createConsent(ConsentRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/consent", request.toJSON(), xFusionAuthTenantId, ConsentResponse::fromJSON);
+    return execute("POST", "/api/consent", request == null ? null : request.toJSON(), xFusionAuthTenantId, ConsentResponse::fromJSON);
   }
 
   public ConsentResponse createConsent(ConsentRequest request) {
     return createConsent(request, null);
   }
 
-  public ConsentSearchResponse searchConsents(String name, Integer numberOfResults, String orderBy, Integer startRow) {
-    return execute("GET", "/api/consent/search" + query("name", name, "numberOfResults", numberOfResults, "orderBy", orderBy, "startRow", startRow), null, null, ConsentSearchResponse::fromJSON);
+  public ConsentResponse retrieveConsentsWithId(UUID xFusionAuthTenantId) {
+    return execute("GET", "/api/consent", null, xFusionAuthTenantId, ConsentResponse::fromJSON);
+  }
+
+  public ConsentResponse retrieveConsentsWithId() {
+    return retrieveConsentsWithId(null);
   }
 
   public ConsentSearchResponse searchConsentsWithId(ConsentSearchRequest request) {
-    return execute("POST", "/api/consent/search", request.toJSON(), null, ConsentSearchResponse::fromJSON);
+    return execute("POST", "/api/consent/search", request == null ? null : request.toJSON(), null, ConsentSearchResponse::fromJSON);
+  }
+
+  public ConsentSearchResponse searchConsentsByParametersWithId(String name, Integer numberOfResults, String orderBy, Integer startRow) {
+    return execute("GET", "/api/consent/search" + query("name", name, "numberOfResults", numberOfResults, "orderBy", orderBy, "startRow", startRow), null, null, ConsentSearchResponse::fromJSON);
+  }
+
+  /**
+   * @deprecated Use {@link #searchConsentsByParametersWithId} instead.
+   */
+  @Deprecated
+  public ConsentSearchResponse searchConsents(String name, Integer numberOfResults, String orderBy, Integer startRow) {
+    return searchConsentsByParametersWithId(name, numberOfResults, orderBy, startRow);
   }
 
   public ConsentResponse createConsentWithId(UUID consentId, ConsentRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/consent/" + encode(consentId), request.toJSON(), xFusionAuthTenantId, ConsentResponse::fromJSON);
+    return execute("POST", "/api/consent/" + encode(consentId), request == null ? null : request.toJSON(), xFusionAuthTenantId, ConsentResponse::fromJSON);
   }
 
   public ConsentResponse createConsentWithId(UUID consentId, ConsentRequest request) {
@@ -282,7 +374,7 @@ public class FusionAuthClient {
   }
 
   public ConsentResponse patchConsentWithId(UUID consentId, ConsentRequest request, UUID xFusionAuthTenantId) {
-    return execute("PATCH", "/api/consent/" + encode(consentId), request.toJSON(), xFusionAuthTenantId, ConsentResponse::fromJSON);
+    return execute("PATCH", "/api/consent/" + encode(consentId), request == null ? null : request.toJSON(), xFusionAuthTenantId, ConsentResponse::fromJSON);
   }
 
   public ConsentResponse patchConsentWithId(UUID consentId, ConsentRequest request) {
@@ -298,7 +390,7 @@ public class FusionAuthClient {
   }
 
   public ConsentResponse updateConsentWithId(UUID consentId, ConsentRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/consent/" + encode(consentId), request.toJSON(), xFusionAuthTenantId, ConsentResponse::fromJSON);
+    return execute("PUT", "/api/consent/" + encode(consentId), request == null ? null : request.toJSON(), xFusionAuthTenantId, ConsentResponse::fromJSON);
   }
 
   public ConsentResponse updateConsentWithId(UUID consentId, ConsentRequest request) {
@@ -306,11 +398,11 @@ public class FusionAuthClient {
   }
 
   public SendResponse sendEmailWithId(UUID emailTemplateId, SendRequest request) {
-    return execute("POST", "/api/email/send/" + encode(emailTemplateId), request.toJSON(), null, SendResponse::fromJSON);
+    return execute("POST", "/api/email/send/" + encode(emailTemplateId), request == null ? null : request.toJSON(), null, SendResponse::fromJSON);
   }
 
   public EmailTemplateResponse createEmailTemplate(EmailTemplateRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/email/template", request.toJSON(), xFusionAuthTenantId, EmailTemplateResponse::fromJSON);
+    return execute("POST", "/api/email/template", request == null ? null : request.toJSON(), xFusionAuthTenantId, EmailTemplateResponse::fromJSON);
   }
 
   public EmailTemplateResponse createEmailTemplate(EmailTemplateRequest request) {
@@ -326,15 +418,15 @@ public class FusionAuthClient {
   }
 
   public PreviewResponse retrieveEmailTemplatePreviewWithId(PreviewRequest request) {
-    return execute("POST", "/api/email/template/preview", request.toJSON(), null, PreviewResponse::fromJSON);
+    return execute("POST", "/api/email/template/preview", request == null ? null : request.toJSON(), null, PreviewResponse::fromJSON);
   }
 
   public EmailTemplateSearchResponse searchEmailTemplatesWithId(EmailTemplateSearchRequest request) {
-    return execute("POST", "/api/email/template/search", request.toJSON(), null, EmailTemplateSearchResponse::fromJSON);
+    return execute("POST", "/api/email/template/search", request == null ? null : request.toJSON(), null, EmailTemplateSearchResponse::fromJSON);
   }
 
   public EmailTemplateResponse createEmailTemplateWithId(UUID emailTemplateId, EmailTemplateRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/email/template/" + encode(emailTemplateId), request.toJSON(), xFusionAuthTenantId, EmailTemplateResponse::fromJSON);
+    return execute("POST", "/api/email/template/" + encode(emailTemplateId), request == null ? null : request.toJSON(), xFusionAuthTenantId, EmailTemplateResponse::fromJSON);
   }
 
   public EmailTemplateResponse createEmailTemplateWithId(UUID emailTemplateId, EmailTemplateRequest request) {
@@ -350,7 +442,7 @@ public class FusionAuthClient {
   }
 
   public EmailTemplateResponse patchEmailTemplateWithId(UUID emailTemplateId, EmailTemplateRequest request, UUID xFusionAuthTenantId) {
-    return execute("PATCH", "/api/email/template/" + encode(emailTemplateId), request.toJSON(), xFusionAuthTenantId, EmailTemplateResponse::fromJSON);
+    return execute("PATCH", "/api/email/template/" + encode(emailTemplateId), request == null ? null : request.toJSON(), xFusionAuthTenantId, EmailTemplateResponse::fromJSON);
   }
 
   public EmailTemplateResponse patchEmailTemplateWithId(UUID emailTemplateId, EmailTemplateRequest request) {
@@ -366,7 +458,7 @@ public class FusionAuthClient {
   }
 
   public EmailTemplateResponse updateEmailTemplateWithId(UUID emailTemplateId, EmailTemplateRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/email/template/" + encode(emailTemplateId), request.toJSON(), xFusionAuthTenantId, EmailTemplateResponse::fromJSON);
+    return execute("PUT", "/api/email/template/" + encode(emailTemplateId), request == null ? null : request.toJSON(), xFusionAuthTenantId, EmailTemplateResponse::fromJSON);
   }
 
   public EmailTemplateResponse updateEmailTemplateWithId(UUID emailTemplateId, EmailTemplateRequest request) {
@@ -374,43 +466,67 @@ public class FusionAuthClient {
   }
 
   public EntityResponse createEntity(EntityRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/entity", request.toJSON(), xFusionAuthTenantId, EntityResponse::fromJSON);
+    return execute("POST", "/api/entity", request == null ? null : request.toJSON(), xFusionAuthTenantId, EntityResponse::fromJSON);
   }
 
   public EntityResponse createEntity(EntityRequest request) {
     return createEntity(request, null);
   }
 
-  public EntityGrantSearchResponse searchEntityGrants(UUID entityId, String name, UUID userId, Integer numberOfResults, String orderBy, Integer startRow) {
+  public EntityGrantSearchResponse searchEntityGrantsWithId(EntityGrantSearchRequest request) {
+    return execute("POST", "/api/entity/grant/search", request == null ? null : request.toJSON(), null, EntityGrantSearchResponse::fromJSON);
+  }
+
+  public EntityGrantSearchResponse searchEntityGrantsByParametersWithId(UUID entityId, String name, UUID userId, Integer numberOfResults, String orderBy, Integer startRow) {
     return execute("GET", "/api/entity/grant/search" + query("entityId", entityId, "name", name, "userId", userId, "numberOfResults", numberOfResults, "orderBy", orderBy, "startRow", startRow), null, null, EntityGrantSearchResponse::fromJSON);
   }
 
-  public EntityGrantSearchResponse searchEntityGrantsWithId(EntityGrantSearchRequest request) {
-    return execute("POST", "/api/entity/grant/search", request.toJSON(), null, EntityGrantSearchResponse::fromJSON);
+  /**
+   * @deprecated Use {@link #searchEntityGrantsByParametersWithId} instead.
+   */
+  @Deprecated
+  public EntityGrantSearchResponse searchEntityGrants(UUID entityId, String name, UUID userId, Integer numberOfResults, String orderBy, Integer startRow) {
+    return searchEntityGrantsByParametersWithId(entityId, name, userId, numberOfResults, orderBy, startRow);
   }
 
   public EntitySearchResponse searchEntitiesWithId(EntitySearchRequest request) {
-    return execute("POST", "/api/entity/search", request.toJSON(), null, EntitySearchResponse::fromJSON);
+    return execute("POST", "/api/entity/search", request == null ? null : request.toJSON(), null, EntitySearchResponse::fromJSON);
   }
 
   public EntitySearchResponse searchEntitiesByIdsWithId(List<UUID> ids) {
     return execute("GET", "/api/entity/search" + query("ids", ids), null, null, EntitySearchResponse::fromJSON);
   }
 
-  public EntityTypeResponse createEntityType(EntityTypeRequest request) {
-    return execute("POST", "/api/entity/type", request.toJSON(), null, EntityTypeResponse::fromJSON);
+  public int refreshEntitySearchIndexWithId() {
+    return executeVoid("PUT", "/api/entity/search", null, null);
   }
 
-  public EntityTypeSearchResponse searchEntityTypes(String name, Integer numberOfResults, String orderBy, Integer startRow) {
-    return execute("GET", "/api/entity/type/search" + query("name", name, "numberOfResults", numberOfResults, "orderBy", orderBy, "startRow", startRow), null, null, EntityTypeSearchResponse::fromJSON);
+  public EntityTypeResponse createEntityType(EntityTypeRequest request) {
+    return execute("POST", "/api/entity/type", request == null ? null : request.toJSON(), null, EntityTypeResponse::fromJSON);
+  }
+
+  public EntityTypeResponse retrieveEntityTypesWithId() {
+    return execute("GET", "/api/entity/type", null, null, EntityTypeResponse::fromJSON);
   }
 
   public EntityTypeSearchResponse searchEntityTypesWithId(EntityTypeSearchRequest request) {
-    return execute("POST", "/api/entity/type/search", request.toJSON(), null, EntityTypeSearchResponse::fromJSON);
+    return execute("POST", "/api/entity/type/search", request == null ? null : request.toJSON(), null, EntityTypeSearchResponse::fromJSON);
+  }
+
+  public EntityTypeSearchResponse searchEntityTypesByParametersWithId(String name, Integer numberOfResults, String orderBy, Integer startRow) {
+    return execute("GET", "/api/entity/type/search" + query("name", name, "numberOfResults", numberOfResults, "orderBy", orderBy, "startRow", startRow), null, null, EntityTypeSearchResponse::fromJSON);
+  }
+
+  /**
+   * @deprecated Use {@link #searchEntityTypesByParametersWithId} instead.
+   */
+  @Deprecated
+  public EntityTypeSearchResponse searchEntityTypes(String name, Integer numberOfResults, String orderBy, Integer startRow) {
+    return searchEntityTypesByParametersWithId(name, numberOfResults, orderBy, startRow);
   }
 
   public EntityTypeResponse createEntityTypeWithId(UUID entityTypeId, EntityTypeRequest request) {
-    return execute("POST", "/api/entity/type/" + encode(entityTypeId), request.toJSON(), null, EntityTypeResponse::fromJSON);
+    return execute("POST", "/api/entity/type/" + encode(entityTypeId), request == null ? null : request.toJSON(), null, EntityTypeResponse::fromJSON);
   }
 
   public int deleteEntityTypeWithId(UUID entityTypeId) {
@@ -418,7 +534,7 @@ public class FusionAuthClient {
   }
 
   public EntityTypeResponse patchEntityTypeWithId(UUID entityTypeId, EntityTypeRequest request) {
-    return execute("PATCH", "/api/entity/type/" + encode(entityTypeId), request.toJSON(), null, EntityTypeResponse::fromJSON);
+    return execute("PATCH", "/api/entity/type/" + encode(entityTypeId), request == null ? null : request.toJSON(), null, EntityTypeResponse::fromJSON);
   }
 
   public EntityTypeResponse retrieveEntityTypeWithId(UUID entityTypeId) {
@@ -426,11 +542,11 @@ public class FusionAuthClient {
   }
 
   public EntityTypeResponse updateEntityTypeWithId(UUID entityTypeId, EntityTypeRequest request) {
-    return execute("PUT", "/api/entity/type/" + encode(entityTypeId), request.toJSON(), null, EntityTypeResponse::fromJSON);
+    return execute("PUT", "/api/entity/type/" + encode(entityTypeId), request == null ? null : request.toJSON(), null, EntityTypeResponse::fromJSON);
   }
 
   public EntityTypeResponse createEntityTypePermission(UUID entityTypeId, EntityTypeRequest request) {
-    return execute("POST", "/api/entity/type/" + encode(entityTypeId) + "/permission", request.toJSON(), null, EntityTypeResponse::fromJSON);
+    return execute("POST", "/api/entity/type/" + encode(entityTypeId) + "/permission", request == null ? null : request.toJSON(), null, EntityTypeResponse::fromJSON);
   }
 
   public int deleteEntityTypePermission(UUID entityTypeId, String name) {
@@ -438,7 +554,7 @@ public class FusionAuthClient {
   }
 
   public EntityTypeResponse createEntityTypePermissionWithId(UUID entityTypeId, UUID permissionId, EntityTypeRequest request) {
-    return execute("POST", "/api/entity/type/" + encode(entityTypeId) + "/permission/" + encode(permissionId), request.toJSON(), null, EntityTypeResponse::fromJSON);
+    return execute("POST", "/api/entity/type/" + encode(entityTypeId) + "/permission/" + encode(permissionId), request == null ? null : request.toJSON(), null, EntityTypeResponse::fromJSON);
   }
 
   public int deleteEntityTypePermissionWithId(UUID entityTypeId, UUID permissionId) {
@@ -446,15 +562,15 @@ public class FusionAuthClient {
   }
 
   public EntityTypeResponse patchEntityTypePermissionWithId(UUID entityTypeId, UUID permissionId, EntityTypeRequest request) {
-    return execute("PATCH", "/api/entity/type/" + encode(entityTypeId) + "/permission/" + encode(permissionId), request.toJSON(), null, EntityTypeResponse::fromJSON);
+    return execute("PATCH", "/api/entity/type/" + encode(entityTypeId) + "/permission/" + encode(permissionId), request == null ? null : request.toJSON(), null, EntityTypeResponse::fromJSON);
   }
 
   public EntityTypeResponse updateEntityTypePermissionWithId(UUID entityTypeId, UUID permissionId, EntityTypeRequest request) {
-    return execute("PUT", "/api/entity/type/" + encode(entityTypeId) + "/permission/" + encode(permissionId), request.toJSON(), null, EntityTypeResponse::fromJSON);
+    return execute("PUT", "/api/entity/type/" + encode(entityTypeId) + "/permission/" + encode(permissionId), request == null ? null : request.toJSON(), null, EntityTypeResponse::fromJSON);
   }
 
   public EntityResponse createEntityWithId(UUID entityId, EntityRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/entity/" + encode(entityId), request.toJSON(), xFusionAuthTenantId, EntityResponse::fromJSON);
+    return execute("POST", "/api/entity/" + encode(entityId), request == null ? null : request.toJSON(), xFusionAuthTenantId, EntityResponse::fromJSON);
   }
 
   public EntityResponse createEntityWithId(UUID entityId, EntityRequest request) {
@@ -470,7 +586,7 @@ public class FusionAuthClient {
   }
 
   public EntityResponse patchEntityWithId(UUID entityId, EntityRequest request, UUID xFusionAuthTenantId) {
-    return execute("PATCH", "/api/entity/" + encode(entityId), request.toJSON(), xFusionAuthTenantId, EntityResponse::fromJSON);
+    return execute("PATCH", "/api/entity/" + encode(entityId), request == null ? null : request.toJSON(), xFusionAuthTenantId, EntityResponse::fromJSON);
   }
 
   public EntityResponse patchEntityWithId(UUID entityId, EntityRequest request) {
@@ -486,7 +602,7 @@ public class FusionAuthClient {
   }
 
   public EntityResponse updateEntityWithId(UUID entityId, EntityRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/entity/" + encode(entityId), request.toJSON(), xFusionAuthTenantId, EntityResponse::fromJSON);
+    return execute("PUT", "/api/entity/" + encode(entityId), request == null ? null : request.toJSON(), xFusionAuthTenantId, EntityResponse::fromJSON);
   }
 
   public EntityResponse updateEntityWithId(UUID entityId, EntityRequest request) {
@@ -510,31 +626,47 @@ public class FusionAuthClient {
   }
 
   public int upsertEntityGrantWithId(UUID entityId, EntityGrantRequest request, UUID xFusionAuthTenantId) {
-    return executeVoid("POST", "/api/entity/" + encode(entityId) + "/grant", request.toJSON(), xFusionAuthTenantId);
+    return executeVoid("POST", "/api/entity/" + encode(entityId) + "/grant", request == null ? null : request.toJSON(), xFusionAuthTenantId);
   }
 
   public int upsertEntityGrantWithId(UUID entityId, EntityGrantRequest request) {
     return upsertEntityGrantWithId(entityId, request, null);
   }
 
-  public FormResponse retrieveForms() {
+  public FormResponse createForm(FormRequest request) {
+    return execute("POST", "/api/form", request == null ? null : request.toJSON(), null, FormResponse::fromJSON);
+  }
+
+  public FormResponse retrieveFormsWithId() {
     return execute("GET", "/api/form", null, null, FormResponse::fromJSON);
   }
 
-  public FormResponse createForm(FormRequest request) {
-    return execute("POST", "/api/form", request.toJSON(), null, FormResponse::fromJSON);
-  }
-
-  public FormFieldResponse retrieveFormFields() {
-    return execute("GET", "/api/form/field", null, null, FormFieldResponse::fromJSON);
+  /**
+   * @deprecated Use {@link #retrieveFormsWithId} instead.
+   */
+  @Deprecated
+  public FormResponse retrieveForms() {
+    return retrieveFormsWithId();
   }
 
   public FormFieldResponse createFormField(FormFieldRequest request) {
-    return execute("POST", "/api/form/field", request.toJSON(), null, FormFieldResponse::fromJSON);
+    return execute("POST", "/api/form/field", request == null ? null : request.toJSON(), null, FormFieldResponse::fromJSON);
+  }
+
+  public FormFieldResponse retrieveFormFieldsWithId() {
+    return execute("GET", "/api/form/field", null, null, FormFieldResponse::fromJSON);
+  }
+
+  /**
+   * @deprecated Use {@link #retrieveFormFieldsWithId} instead.
+   */
+  @Deprecated
+  public FormFieldResponse retrieveFormFields() {
+    return retrieveFormFieldsWithId();
   }
 
   public FormFieldResponse createFormFieldWithId(UUID fieldId, FormFieldRequest request) {
-    return execute("POST", "/api/form/field/" + encode(fieldId), request.toJSON(), null, FormFieldResponse::fromJSON);
+    return execute("POST", "/api/form/field/" + encode(fieldId), request == null ? null : request.toJSON(), null, FormFieldResponse::fromJSON);
   }
 
   public int deleteFormFieldWithId(UUID fieldId) {
@@ -542,7 +674,7 @@ public class FusionAuthClient {
   }
 
   public FormFieldResponse patchFormFieldWithId(UUID fieldId, FormFieldRequest request) {
-    return execute("PATCH", "/api/form/field/" + encode(fieldId), request.toJSON(), null, FormFieldResponse::fromJSON);
+    return execute("PATCH", "/api/form/field/" + encode(fieldId), request == null ? null : request.toJSON(), null, FormFieldResponse::fromJSON);
   }
 
   public FormFieldResponse retrieveFormFieldWithId(UUID fieldId) {
@@ -550,11 +682,11 @@ public class FusionAuthClient {
   }
 
   public FormFieldResponse updateFormFieldWithId(UUID fieldId, FormFieldRequest request) {
-    return execute("PUT", "/api/form/field/" + encode(fieldId), request.toJSON(), null, FormFieldResponse::fromJSON);
+    return execute("PUT", "/api/form/field/" + encode(fieldId), request == null ? null : request.toJSON(), null, FormFieldResponse::fromJSON);
   }
 
   public FormResponse createFormWithId(UUID formId, FormRequest request) {
-    return execute("POST", "/api/form/" + encode(formId), request.toJSON(), null, FormResponse::fromJSON);
+    return execute("POST", "/api/form/" + encode(formId), request == null ? null : request.toJSON(), null, FormResponse::fromJSON);
   }
 
   public int deleteFormWithId(UUID formId) {
@@ -562,7 +694,7 @@ public class FusionAuthClient {
   }
 
   public FormResponse patchFormWithId(UUID formId, FormRequest request) {
-    return execute("PATCH", "/api/form/" + encode(formId), request.toJSON(), null, FormResponse::fromJSON);
+    return execute("PATCH", "/api/form/" + encode(formId), request == null ? null : request.toJSON(), null, FormResponse::fromJSON);
   }
 
   public FormResponse retrieveFormWithId(UUID formId) {
@@ -570,27 +702,35 @@ public class FusionAuthClient {
   }
 
   public FormResponse updateFormWithId(UUID formId, FormRequest request) {
-    return execute("PUT", "/api/form/" + encode(formId), request.toJSON(), null, FormResponse::fromJSON);
+    return execute("PUT", "/api/form/" + encode(formId), request == null ? null : request.toJSON(), null, FormResponse::fromJSON);
   }
 
   public GroupResponse createGroup(GroupRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/group", request.toJSON(), xFusionAuthTenantId, GroupResponse::fromJSON);
+    return execute("POST", "/api/group", request == null ? null : request.toJSON(), xFusionAuthTenantId, GroupResponse::fromJSON);
   }
 
   public GroupResponse createGroup(GroupRequest request) {
     return createGroup(request, null);
   }
 
+  public GroupResponse retrieveGroupsWithId(UUID xFusionAuthTenantId) {
+    return execute("GET", "/api/group", null, xFusionAuthTenantId, GroupResponse::fromJSON);
+  }
+
+  public GroupResponse retrieveGroupsWithId() {
+    return retrieveGroupsWithId(null);
+  }
+
   public MemberResponse createGroupMembersWithId(MemberRequest request) {
-    return execute("POST", "/api/group/member", request.toJSON(), null, MemberResponse::fromJSON);
+    return execute("POST", "/api/group/member", request == null ? null : request.toJSON(), null, MemberResponse::fromJSON);
   }
 
   public int deleteGroupMembersWithId(UUID groupId, UUID userId, MemberDeleteRequest request) {
-    return executeVoid("DELETE", "/api/group/member" + query("groupId", groupId, "userId", userId), request.toJSON(), null);
+    return executeVoid("DELETE", "/api/group/member" + query("groupId", groupId, "userId", userId), request == null ? null : request.toJSON(), null);
   }
 
   public MemberResponse updateGroupMembersWithId(MemberRequest request) {
-    return execute("PUT", "/api/group/member", request.toJSON(), null, MemberResponse::fromJSON);
+    return execute("PUT", "/api/group/member", request == null ? null : request.toJSON(), null, MemberResponse::fromJSON);
   }
 
   public int deleteGroupMemberWithId(UUID memberId) {
@@ -598,15 +738,15 @@ public class FusionAuthClient {
   }
 
   public GroupMemberSearchResponse searchGroupMembersWithId(GroupMemberSearchRequest request) {
-    return execute("POST", "/api/group/member/search", request.toJSON(), null, GroupMemberSearchResponse::fromJSON);
+    return execute("POST", "/api/group/member/search", request == null ? null : request.toJSON(), null, GroupMemberSearchResponse::fromJSON);
   }
 
   public GroupSearchResponse searchGroupsWithId(GroupSearchRequest request) {
-    return execute("POST", "/api/group/search", request.toJSON(), null, GroupSearchResponse::fromJSON);
+    return execute("POST", "/api/group/search", request == null ? null : request.toJSON(), null, GroupSearchResponse::fromJSON);
   }
 
   public GroupResponse createGroupWithId(UUID groupId, GroupRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/group/" + encode(groupId), request.toJSON(), xFusionAuthTenantId, GroupResponse::fromJSON);
+    return execute("POST", "/api/group/" + encode(groupId), request == null ? null : request.toJSON(), xFusionAuthTenantId, GroupResponse::fromJSON);
   }
 
   public GroupResponse createGroupWithId(UUID groupId, GroupRequest request) {
@@ -622,7 +762,7 @@ public class FusionAuthClient {
   }
 
   public GroupResponse patchGroupWithId(UUID groupId, GroupRequest request, UUID xFusionAuthTenantId) {
-    return execute("PATCH", "/api/group/" + encode(groupId), request.toJSON(), xFusionAuthTenantId, GroupResponse::fromJSON);
+    return execute("PATCH", "/api/group/" + encode(groupId), request == null ? null : request.toJSON(), xFusionAuthTenantId, GroupResponse::fromJSON);
   }
 
   public GroupResponse patchGroupWithId(UUID groupId, GroupRequest request) {
@@ -638,7 +778,7 @@ public class FusionAuthClient {
   }
 
   public GroupResponse updateGroupWithId(UUID groupId, GroupRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/group/" + encode(groupId), request.toJSON(), xFusionAuthTenantId, GroupResponse::fromJSON);
+    return execute("PUT", "/api/group/" + encode(groupId), request == null ? null : request.toJSON(), xFusionAuthTenantId, GroupResponse::fromJSON);
   }
 
   public GroupResponse updateGroupWithId(UUID groupId, GroupRequest request) {
@@ -650,7 +790,7 @@ public class FusionAuthClient {
   }
 
   public IdentityProviderResponse createIdentityProvider(IdentityProviderRequest request) {
-    return execute("POST", "/api/identity-provider", request.toJSON(), null, IdentityProviderResponse::fromJSON);
+    return execute("POST", "/api/identity-provider", request == null ? null : request.toJSON(), null, IdentityProviderResponse::fromJSON);
   }
 
   public IdentityProviderResponse retrieveIdentityProviderByTypeWithId(String type) {
@@ -658,7 +798,7 @@ public class FusionAuthClient {
   }
 
   public IdentityProviderLinkResponse createUserLinkWithId(IdentityProviderLinkRequest request) {
-    return execute("POST", "/api/identity-provider/link", request.toJSON(), null, IdentityProviderLinkResponse::fromJSON);
+    return execute("POST", "/api/identity-provider/link", request == null ? null : request.toJSON(), null, IdentityProviderLinkResponse::fromJSON);
   }
 
   public IdentityProviderLinkResponse deleteUserLinkWithId(UUID identityProviderId, String identityProviderUserId, UUID userId) {
@@ -674,7 +814,7 @@ public class FusionAuthClient {
   }
 
   public LoginResponse identityProviderLoginWithId(IdentityProviderLoginRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/identity-provider/login", request.toJSON(), xFusionAuthTenantId, LoginResponse::fromJSON);
+    return execute("POST", "/api/identity-provider/login", request == null ? null : request.toJSON(), xFusionAuthTenantId, LoginResponse::fromJSON);
   }
 
   public LoginResponse identityProviderLoginWithId(IdentityProviderLoginRequest request) {
@@ -685,16 +825,24 @@ public class FusionAuthClient {
     return execute("GET", "/api/identity-provider/lookup" + query("domain", domain, "tenantId", tenantId), null, null, LookupResponse::fromJSON);
   }
 
-  public IdentityProviderSearchResponse searchIdentityProviders(UUID applicationId, String name, String source, UUID tenantId, String type, Integer numberOfResults, String orderBy, Integer startRow) {
+  public IdentityProviderSearchResponse searchIdentityProvidersWithId(IdentityProviderSearchRequest request) {
+    return execute("POST", "/api/identity-provider/search", request == null ? null : request.toJSON(), null, IdentityProviderSearchResponse::fromJSON);
+  }
+
+  public IdentityProviderSearchResponse searchIdentityProvidersByParametersWithId(UUID applicationId, String name, String source, UUID tenantId, String type, Integer numberOfResults, String orderBy, Integer startRow) {
     return execute("GET", "/api/identity-provider/search" + query("applicationId", applicationId, "name", name, "source", source, "tenantId", tenantId, "type", type, "numberOfResults", numberOfResults, "orderBy", orderBy, "startRow", startRow), null, null, IdentityProviderSearchResponse::fromJSON);
   }
 
-  public IdentityProviderSearchResponse searchIdentityProvidersWithId(IdentityProviderSearchRequest request) {
-    return execute("POST", "/api/identity-provider/search", request.toJSON(), null, IdentityProviderSearchResponse::fromJSON);
+  /**
+   * @deprecated Use {@link #searchIdentityProvidersByParametersWithId} instead.
+   */
+  @Deprecated
+  public IdentityProviderSearchResponse searchIdentityProviders(UUID applicationId, String name, String source, UUID tenantId, String type, Integer numberOfResults, String orderBy, Integer startRow) {
+    return searchIdentityProvidersByParametersWithId(applicationId, name, source, tenantId, type, numberOfResults, orderBy, startRow);
   }
 
   public IdentityProviderStartLoginResponse startIdentityProviderLoginWithId(IdentityProviderStartLoginRequest request) {
-    return execute("POST", "/api/identity-provider/start", request.toJSON(), null, IdentityProviderStartLoginResponse::fromJSON);
+    return execute("POST", "/api/identity-provider/start", request == null ? null : request.toJSON(), null, IdentityProviderStartLoginResponse::fromJSON);
   }
 
   public IdentityProviderConnectionTestResponse retrieveIdentityProviderConnectionTestResultsWithId(String connectionTestId) {
@@ -702,11 +850,11 @@ public class FusionAuthClient {
   }
 
   public IdentityProviderConnectionTestResponse startIdentityProviderConnectionTestWithId(IdentityProviderConnectionTestRequest request) {
-    return execute("POST", "/api/identity-provider/test", request.toJSON(), null, IdentityProviderConnectionTestResponse::fromJSON);
+    return execute("POST", "/api/identity-provider/test", request == null ? null : request.toJSON(), null, IdentityProviderConnectionTestResponse::fromJSON);
   }
 
   public IdentityProviderResponse createIdentityProviderWithId(UUID identityProviderId, IdentityProviderRequest request) {
-    return execute("POST", "/api/identity-provider/" + encode(identityProviderId), request.toJSON(), null, IdentityProviderResponse::fromJSON);
+    return execute("POST", "/api/identity-provider/" + encode(identityProviderId), request == null ? null : request.toJSON(), null, IdentityProviderResponse::fromJSON);
   }
 
   public int deleteIdentityProviderWithId(UUID identityProviderId) {
@@ -714,7 +862,7 @@ public class FusionAuthClient {
   }
 
   public IdentityProviderResponse patchIdentityProviderWithId(UUID identityProviderId, IdentityProviderRequest request) {
-    return execute("PATCH", "/api/identity-provider/" + encode(identityProviderId), request.toJSON(), null, IdentityProviderResponse::fromJSON);
+    return execute("PATCH", "/api/identity-provider/" + encode(identityProviderId), request == null ? null : request.toJSON(), null, IdentityProviderResponse::fromJSON);
   }
 
   public IdentityProviderResponse retrieveIdentityProviderWithId(UUID identityProviderId) {
@@ -722,55 +870,67 @@ public class FusionAuthClient {
   }
 
   public IdentityProviderResponse updateIdentityProviderWithId(UUID identityProviderId, IdentityProviderRequest request) {
-    return execute("PUT", "/api/identity-provider/" + encode(identityProviderId), request.toJSON(), null, IdentityProviderResponse::fromJSON);
+    return execute("PUT", "/api/identity-provider/" + encode(identityProviderId), request == null ? null : request.toJSON(), null, IdentityProviderResponse::fromJSON);
   }
 
   public int verifyIdentityWithId(VerifyRequest request) {
-    return executeVoid("POST", "/api/identity/verify", request.toJSON(), null);
+    return executeVoid("POST", "/api/identity/verify", request == null ? null : request.toJSON(), null);
   }
 
   public VerifyCompleteResponse completeVerifyIdentityWithId(VerifyCompleteRequest request) {
-    return execute("POST", "/api/identity/verify/complete", request.toJSON(), null, VerifyCompleteResponse::fromJSON);
+    return execute("POST", "/api/identity/verify/complete", request == null ? null : request.toJSON(), null, VerifyCompleteResponse::fromJSON);
   }
 
   public int sendVerifyIdentityWithId(VerifySendRequest request) {
-    return executeVoid("POST", "/api/identity/verify/send", request.toJSON(), null);
+    return executeVoid("POST", "/api/identity/verify/send", request == null ? null : request.toJSON(), null);
   }
 
   public VerifyStartResponse startVerifyIdentityWithId(VerifyStartRequest request) {
-    return execute("POST", "/api/identity/verify/start", request.toJSON(), null, VerifyStartResponse::fromJSON);
+    return execute("POST", "/api/identity/verify/start", request == null ? null : request.toJSON(), null, VerifyStartResponse::fromJSON);
   }
 
   public IntegrationResponse patchIntegrationsWithId(IntegrationRequest request) {
-    return execute("PATCH", "/api/integration", request.toJSON(), null, IntegrationResponse::fromJSON);
+    return execute("PATCH", "/api/integration", request == null ? null : request.toJSON(), null, IntegrationResponse::fromJSON);
   }
 
   public IntegrationResponse updateIntegrationsWithId(IntegrationRequest request) {
-    return execute("PUT", "/api/integration", request.toJSON(), null, IntegrationResponse::fromJSON);
+    return execute("PUT", "/api/integration", request == null ? null : request.toJSON(), null, IntegrationResponse::fromJSON);
+  }
+
+  public IntegrationResponse retrieveIntegrationWithId() {
+    return execute("GET", "/api/integration", null, null, IntegrationResponse::fromJSON);
   }
 
   public IPAccessControlListResponse createIPAccessControlList(IPAccessControlListRequest request) {
-    return execute("POST", "/api/ip-acl", request.toJSON(), null, IPAccessControlListResponse::fromJSON);
-  }
-
-  public IPAccessControlListSearchResponse searchIPAccessControlLists(String name, Integer numberOfResults, String orderBy, Integer startRow) {
-    return execute("GET", "/api/ip-acl/search" + query("name", name, "numberOfResults", numberOfResults, "orderBy", orderBy, "startRow", startRow), null, null, IPAccessControlListSearchResponse::fromJSON);
+    return execute("POST", "/api/ip-acl", request == null ? null : request.toJSON(), null, IPAccessControlListResponse::fromJSON);
   }
 
   public IPAccessControlListSearchResponse searchIPAccessControlListsWithId(IPAccessControlListSearchRequest request) {
-    return execute("POST", "/api/ip-acl/search", request.toJSON(), null, IPAccessControlListSearchResponse::fromJSON);
+    return execute("POST", "/api/ip-acl/search", request == null ? null : request.toJSON(), null, IPAccessControlListSearchResponse::fromJSON);
+  }
+
+  public IPAccessControlListSearchResponse searchIPAccessControlListsByParametersWithId(String name, Integer numberOfResults, String orderBy, Integer startRow) {
+    return execute("GET", "/api/ip-acl/search" + query("name", name, "numberOfResults", numberOfResults, "orderBy", orderBy, "startRow", startRow), null, null, IPAccessControlListSearchResponse::fromJSON);
+  }
+
+  /**
+   * @deprecated Use {@link #searchIPAccessControlListsByParametersWithId} instead.
+   */
+  @Deprecated
+  public IPAccessControlListSearchResponse searchIPAccessControlLists(String name, Integer numberOfResults, String orderBy, Integer startRow) {
+    return searchIPAccessControlListsByParametersWithId(name, numberOfResults, orderBy, startRow);
   }
 
   public IPAccessControlListResponse createIPAccessControlListWithId(UUID ipAccessControlListId, IPAccessControlListRequest request) {
-    return execute("POST", "/api/ip-acl/" + encode(ipAccessControlListId), request.toJSON(), null, IPAccessControlListResponse::fromJSON);
+    return execute("POST", "/api/ip-acl/" + encode(ipAccessControlListId), request == null ? null : request.toJSON(), null, IPAccessControlListResponse::fromJSON);
   }
 
   public IPAccessControlListResponse patchIPAccessControlListWithId(UUID ipAccessControlListId, IPAccessControlListRequest request) {
-    return execute("PATCH", "/api/ip-acl/" + encode(ipAccessControlListId), request.toJSON(), null, IPAccessControlListResponse::fromJSON);
+    return execute("PATCH", "/api/ip-acl/" + encode(ipAccessControlListId), request == null ? null : request.toJSON(), null, IPAccessControlListResponse::fromJSON);
   }
 
   public IPAccessControlListResponse updateIPAccessControlListWithId(UUID ipAccessControlListId, IPAccessControlListRequest request) {
-    return execute("PUT", "/api/ip-acl/" + encode(ipAccessControlListId), request.toJSON(), null, IPAccessControlListResponse::fromJSON);
+    return execute("PUT", "/api/ip-acl/" + encode(ipAccessControlListId), request == null ? null : request.toJSON(), null, IPAccessControlListResponse::fromJSON);
   }
 
   public int deleteIPAccessControlListWithId(UUID ipAccessControlListId) {
@@ -781,8 +941,8 @@ public class FusionAuthClient {
     return execute("GET", "/api/ip-acl/" + encode(ipAccessControlListId), null, null, IPAccessControlListResponse::fromJSON);
   }
 
-  public IssueResponse issueJWTWithId(UUID applicationId, String refreshToken) {
-    return execute("GET", "/api/jwt/issue" + query("applicationId", applicationId, "refreshToken", refreshToken), null, null, IssueResponse::fromJSON);
+  public IssueResponse issueJWTWithId(String encodedJWT, UUID applicationId, String refreshToken) {
+    return executeBearer("GET", "/api/jwt/issue" + query("applicationId", applicationId, "refreshToken", refreshToken), encodedJWT, null, null, IssueResponse::fromJSON);
   }
 
   public PublicKeyResponse retrieveJwtPublicKey(UUID applicationId, String kid) {
@@ -790,11 +950,11 @@ public class FusionAuthClient {
   }
 
   public LoginResponse reconcileJWTWithId(IdentityProviderLoginRequest request) {
-    return execute("POST", "/api/jwt/reconcile", request.toJSON(), null, LoginResponse::fromJSON);
+    return execute("POST", "/api/jwt/reconcile", request == null ? null : request.toJSON(), null, LoginResponse::fromJSON);
   }
 
   public JWTRefreshResponse exchangeRefreshTokenForJWTWithId(RefreshRequest request) {
-    return execute("POST", "/api/jwt/refresh", request.toJSON(), null, JWTRefreshResponse::fromJSON);
+    return execute("POST", "/api/jwt/refresh", request == null ? null : request.toJSON(), null, JWTRefreshResponse::fromJSON);
   }
 
   public RefreshTokenResponse retrieveRefreshTokensWithId(UUID userId) {
@@ -802,7 +962,7 @@ public class FusionAuthClient {
   }
 
   public int deleteJwtRefresh(UUID userId, UUID applicationId, String token, RefreshTokenRevokeRequest request) {
-    return executeVoid("DELETE", "/api/jwt/refresh" + query("userId", userId, "applicationId", applicationId, "token", token), request.toJSON(), null);
+    return executeVoid("DELETE", "/api/jwt/refresh" + query("userId", userId, "applicationId", applicationId, "token", token), request == null ? null : request.toJSON(), null);
   }
 
   public RefreshTokenResponse retrieveRefreshTokenByIdWithId(UUID tokenId) {
@@ -813,12 +973,12 @@ public class FusionAuthClient {
     return executeVoid("DELETE", "/api/jwt/refresh/" + encode(tokenId), null, null);
   }
 
-  public ValidateResponse validateJWTWithId() {
-    return execute("GET", "/api/jwt/validate", null, null, ValidateResponse::fromJSON);
+  public ValidateResponse validateJWTWithId(String encodedJWT) {
+    return executeBearer("GET", "/api/jwt/validate", encodedJWT, null, null, ValidateResponse::fromJSON);
   }
 
   public JWTVendResponse vendJWTWithId(JWTVendRequest request) {
-    return execute("POST", "/api/jwt/vend", request.toJSON(), null, JWTVendResponse::fromJSON);
+    return execute("POST", "/api/jwt/vend", request == null ? null : request.toJSON(), null, JWTVendResponse::fromJSON);
   }
 
   public KeyResponse retrieveKeysWithId() {
@@ -826,27 +986,35 @@ public class FusionAuthClient {
   }
 
   public KeyResponse generateKey(KeyRequest request) {
-    return execute("POST", "/api/key/generate", request.toJSON(), null, KeyResponse::fromJSON);
+    return execute("POST", "/api/key/generate", request == null ? null : request.toJSON(), null, KeyResponse::fromJSON);
   }
 
   public KeyResponse generateKeyWithId(UUID keyId, KeyRequest request) {
-    return execute("POST", "/api/key/generate/" + encode(keyId), request.toJSON(), null, KeyResponse::fromJSON);
+    return execute("POST", "/api/key/generate/" + encode(keyId), request == null ? null : request.toJSON(), null, KeyResponse::fromJSON);
   }
 
   public KeyResponse importKey(KeyRequest request) {
-    return execute("POST", "/api/key/import", request.toJSON(), null, KeyResponse::fromJSON);
+    return execute("POST", "/api/key/import", request == null ? null : request.toJSON(), null, KeyResponse::fromJSON);
   }
 
   public KeyResponse importKeyWithId(UUID keyId, KeyRequest request) {
-    return execute("POST", "/api/key/import/" + encode(keyId), request.toJSON(), null, KeyResponse::fromJSON);
-  }
-
-  public KeySearchResponse searchKeys(String algorithm, String name, String type, Integer numberOfResults, String orderBy, Integer startRow) {
-    return execute("GET", "/api/key/search" + query("algorithm", algorithm, "name", name, "type", type, "numberOfResults", numberOfResults, "orderBy", orderBy, "startRow", startRow), null, null, KeySearchResponse::fromJSON);
+    return execute("POST", "/api/key/import/" + encode(keyId), request == null ? null : request.toJSON(), null, KeyResponse::fromJSON);
   }
 
   public KeySearchResponse searchKeysWithId(KeySearchRequest request) {
-    return execute("POST", "/api/key/search", request.toJSON(), null, KeySearchResponse::fromJSON);
+    return execute("POST", "/api/key/search", request == null ? null : request.toJSON(), null, KeySearchResponse::fromJSON);
+  }
+
+  public KeySearchResponse searchKeysByParametersWithId(String algorithm, String name, String type, Integer numberOfResults, String orderBy, Integer startRow) {
+    return execute("GET", "/api/key/search" + query("algorithm", algorithm, "name", name, "type", type, "numberOfResults", numberOfResults, "orderBy", orderBy, "startRow", startRow), null, null, KeySearchResponse::fromJSON);
+  }
+
+  /**
+   * @deprecated Use {@link #searchKeysByParametersWithId} instead.
+   */
+  @Deprecated
+  public KeySearchResponse searchKeys(String algorithm, String name, String type, Integer numberOfResults, String orderBy, Integer startRow) {
+    return searchKeysByParametersWithId(algorithm, name, type, numberOfResults, orderBy, startRow);
   }
 
   public int deleteKeyWithId(UUID keyId) {
@@ -858,11 +1026,11 @@ public class FusionAuthClient {
   }
 
   public KeyResponse updateKeyWithId(UUID keyId, KeyRequest request) {
-    return execute("PUT", "/api/key/" + encode(keyId), request.toJSON(), null, KeyResponse::fromJSON);
+    return execute("PUT", "/api/key/" + encode(keyId), request == null ? null : request.toJSON(), null, KeyResponse::fromJSON);
   }
 
   public LambdaResponse createLambda(LambdaRequest request) {
-    return execute("POST", "/api/lambda", request.toJSON(), null, LambdaResponse::fromJSON);
+    return execute("POST", "/api/lambda", request == null ? null : request.toJSON(), null, LambdaResponse::fromJSON);
   }
 
   public LambdaResponse retrieveLambdasByTypeWithId(String type) {
@@ -870,11 +1038,11 @@ public class FusionAuthClient {
   }
 
   public LambdaSearchResponse searchLambdasWithId(LambdaSearchRequest request) {
-    return execute("POST", "/api/lambda/search", request.toJSON(), null, LambdaSearchResponse::fromJSON);
+    return execute("POST", "/api/lambda/search", request == null ? null : request.toJSON(), null, LambdaSearchResponse::fromJSON);
   }
 
   public LambdaResponse createLambdaWithId(UUID lambdaId, LambdaRequest request) {
-    return execute("POST", "/api/lambda/" + encode(lambdaId), request.toJSON(), null, LambdaResponse::fromJSON);
+    return execute("POST", "/api/lambda/" + encode(lambdaId), request == null ? null : request.toJSON(), null, LambdaResponse::fromJSON);
   }
 
   public int deleteLambdaWithId(UUID lambdaId) {
@@ -882,7 +1050,7 @@ public class FusionAuthClient {
   }
 
   public LambdaResponse patchLambdaWithId(UUID lambdaId, LambdaRequest request) {
-    return execute("PATCH", "/api/lambda/" + encode(lambdaId), request.toJSON(), null, LambdaResponse::fromJSON);
+    return execute("PATCH", "/api/lambda/" + encode(lambdaId), request == null ? null : request.toJSON(), null, LambdaResponse::fromJSON);
   }
 
   public LambdaResponse retrieveLambdaWithId(UUID lambdaId) {
@@ -890,11 +1058,11 @@ public class FusionAuthClient {
   }
 
   public LambdaResponse updateLambdaWithId(UUID lambdaId, LambdaRequest request) {
-    return execute("PUT", "/api/lambda/" + encode(lambdaId), request.toJSON(), null, LambdaResponse::fromJSON);
+    return execute("PUT", "/api/lambda/" + encode(lambdaId), request == null ? null : request.toJSON(), null, LambdaResponse::fromJSON);
   }
 
   public LoginResponse loginWithId(LoginRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/login", request.toJSON(), xFusionAuthTenantId, LoginResponse::fromJSON);
+    return execute("POST", "/api/login", request == null ? null : request.toJSON(), xFusionAuthTenantId, LoginResponse::fromJSON);
   }
 
   public LoginResponse loginWithId(LoginRequest request) {
@@ -902,27 +1070,27 @@ public class FusionAuthClient {
   }
 
   public LoginResponse loginPingWithRequestWithId(LoginPingRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/login", request.toJSON(), xFusionAuthTenantId, LoginResponse::fromJSON);
+    return execute("PUT", "/api/login", request == null ? null : request.toJSON(), xFusionAuthTenantId, LoginResponse::fromJSON);
   }
 
   public LoginResponse loginPingWithRequestWithId(LoginPingRequest request) {
     return loginPingWithRequestWithId(request, null);
   }
 
-  public LoginResponse loginPingWithId(UUID userId, UUID applicationId, String callerIPAddress, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/login/" + encode(userId) + "/" + encode(applicationId) + query("callerIPAddress", callerIPAddress), null, xFusionAuthTenantId, LoginResponse::fromJSON);
+  public LoginResponse loginPingWithId(UUID userId, UUID applicationId, String ipAddress, UUID xFusionAuthTenantId) {
+    return execute("PUT", "/api/login/" + encode(userId) + "/" + encode(applicationId) + query("ipAddress", ipAddress), null, xFusionAuthTenantId, LoginResponse::fromJSON);
   }
 
-  public LoginResponse loginPingWithId(UUID userId, UUID applicationId, String callerIPAddress) {
-    return loginPingWithId(userId, applicationId, callerIPAddress, null);
+  public LoginResponse loginPingWithId(UUID userId, UUID applicationId, String ipAddress) {
+    return loginPingWithId(userId, applicationId, ipAddress, null);
   }
 
   public int createLogout(Boolean global, String refreshToken, LogoutRequest request) {
-    return executeVoid("POST", "/api/logout" + query("global", global, "refreshToken", refreshToken), request.toJSON(), null);
+    return executeVoid("POST", "/api/logout" + query("global", global, "refreshToken", refreshToken), request == null ? null : request.toJSON(), null);
   }
 
   public MessageTemplateResponse createMessageTemplate(MessageTemplateRequest request) {
-    return execute("POST", "/api/message/template", request.toJSON(), null, MessageTemplateResponse::fromJSON);
+    return execute("POST", "/api/message/template", request == null ? null : request.toJSON(), null, MessageTemplateResponse::fromJSON);
   }
 
   public MessageTemplateResponse retrieveMessageTemplate() {
@@ -930,11 +1098,11 @@ public class FusionAuthClient {
   }
 
   public PreviewMessageTemplateResponse retrieveMessageTemplatePreviewWithId(PreviewMessageTemplateRequest request) {
-    return execute("POST", "/api/message/template/preview", request.toJSON(), null, PreviewMessageTemplateResponse::fromJSON);
+    return execute("POST", "/api/message/template/preview", request == null ? null : request.toJSON(), null, PreviewMessageTemplateResponse::fromJSON);
   }
 
   public MessageTemplateResponse createMessageTemplateWithId(UUID messageTemplateId, MessageTemplateRequest request) {
-    return execute("POST", "/api/message/template/" + encode(messageTemplateId), request.toJSON(), null, MessageTemplateResponse::fromJSON);
+    return execute("POST", "/api/message/template/" + encode(messageTemplateId), request == null ? null : request.toJSON(), null, MessageTemplateResponse::fromJSON);
   }
 
   public int deleteMessageTemplateWithId(UUID messageTemplateId) {
@@ -942,7 +1110,7 @@ public class FusionAuthClient {
   }
 
   public MessageTemplateResponse patchMessageTemplateWithId(UUID messageTemplateId, MessageTemplateRequest request) {
-    return execute("PATCH", "/api/message/template/" + encode(messageTemplateId), request.toJSON(), null, MessageTemplateResponse::fromJSON);
+    return execute("PATCH", "/api/message/template/" + encode(messageTemplateId), request == null ? null : request.toJSON(), null, MessageTemplateResponse::fromJSON);
   }
 
   public MessageTemplateResponse retrieveMessageTemplateWithId(UUID messageTemplateId) {
@@ -950,19 +1118,27 @@ public class FusionAuthClient {
   }
 
   public MessageTemplateResponse updateMessageTemplateWithId(UUID messageTemplateId, MessageTemplateRequest request) {
-    return execute("PUT", "/api/message/template/" + encode(messageTemplateId), request.toJSON(), null, MessageTemplateResponse::fromJSON);
-  }
-
-  public MessengerResponse retrieveMessengers() {
-    return execute("GET", "/api/messenger", null, null, MessengerResponse::fromJSON);
+    return execute("PUT", "/api/message/template/" + encode(messageTemplateId), request == null ? null : request.toJSON(), null, MessageTemplateResponse::fromJSON);
   }
 
   public MessengerResponse createMessenger(MessengerRequest request) {
-    return execute("POST", "/api/messenger", request.toJSON(), null, MessengerResponse::fromJSON);
+    return execute("POST", "/api/messenger", request == null ? null : request.toJSON(), null, MessengerResponse::fromJSON);
+  }
+
+  public MessengerResponse retrieveMessengersWithId() {
+    return execute("GET", "/api/messenger", null, null, MessengerResponse::fromJSON);
+  }
+
+  /**
+   * @deprecated Use {@link #retrieveMessengersWithId} instead.
+   */
+  @Deprecated
+  public MessengerResponse retrieveMessengers() {
+    return retrieveMessengersWithId();
   }
 
   public MessengerResponse createMessengerWithId(UUID messengerId, MessengerRequest request) {
-    return execute("POST", "/api/messenger/" + encode(messengerId), request.toJSON(), null, MessengerResponse::fromJSON);
+    return execute("POST", "/api/messenger/" + encode(messengerId), request == null ? null : request.toJSON(), null, MessengerResponse::fromJSON);
   }
 
   public int deleteMessengerWithId(UUID messengerId) {
@@ -970,7 +1146,7 @@ public class FusionAuthClient {
   }
 
   public MessengerResponse patchMessengerWithId(UUID messengerId, MessengerRequest request) {
-    return execute("PATCH", "/api/messenger/" + encode(messengerId), request.toJSON(), null, MessengerResponse::fromJSON);
+    return execute("PATCH", "/api/messenger/" + encode(messengerId), request == null ? null : request.toJSON(), null, MessengerResponse::fromJSON);
   }
 
   public MessengerResponse retrieveMessengerWithId(UUID messengerId) {
@@ -978,23 +1154,35 @@ public class FusionAuthClient {
   }
 
   public MessengerResponse updateMessengerWithId(UUID messengerId, MessengerRequest request) {
-    return execute("PUT", "/api/messenger/" + encode(messengerId), request.toJSON(), null, MessengerResponse::fromJSON);
+    return execute("PUT", "/api/messenger/" + encode(messengerId), request == null ? null : request.toJSON(), null, MessengerResponse::fromJSON);
   }
 
   public LoginResponse passwordlessLoginWithId(PasswordlessLoginRequest request) {
-    return execute("POST", "/api/passwordless/login", request.toJSON(), null, LoginResponse::fromJSON);
+    return execute("POST", "/api/passwordless/login", request == null ? null : request.toJSON(), null, LoginResponse::fromJSON);
   }
 
   public int sendPasswordlessCodeWithId(PasswordlessSendRequest request) {
-    return executeVoid("POST", "/api/passwordless/send", request.toJSON(), null);
+    return executeVoid("POST", "/api/passwordless/send", request == null ? null : request.toJSON(), null);
   }
 
   public PasswordlessStartResponse startPasswordlessLoginWithId(PasswordlessStartRequest request) {
-    return execute("POST", "/api/passwordless/start", request.toJSON(), null, PasswordlessStartResponse::fromJSON);
+    return execute("POST", "/api/passwordless/start", request == null ? null : request.toJSON(), null, PasswordlessStartResponse::fromJSON);
   }
 
   public int activateReactorWithId(ReactorRequest request) {
-    return executeVoid("POST", "/api/reactor", request.toJSON(), null);
+    return executeVoid("POST", "/api/reactor", request == null ? null : request.toJSON(), null);
+  }
+
+  public int deactivateReactorWithId() {
+    return executeVoid("DELETE", "/api/reactor", null, null);
+  }
+
+  public int regenerateReactorKeysWithId() {
+    return executeVoid("PUT", "/api/reactor", null, null);
+  }
+
+  public ReactorResponse retrieveReactorStatusWithId() {
+    return execute("GET", "/api/reactor", null, null, ReactorResponse::fromJSON);
   }
 
   public ReactorMetricsResponse retrieveReactorMetricsWithId() {
@@ -1021,24 +1209,36 @@ public class FusionAuthClient {
     return execute("GET", "/api/report/totals" + query("excludes", excludes), null, null, TotalsReportResponse::fromJSON);
   }
 
-  public StatusResponse retrieveStatus() {
+  public StatusResponse retrieveSystemStatusWithId() {
     return execute("GET", "/api/status", null, null, StatusResponse::fromJSON);
   }
 
+  /**
+   * @deprecated Use {@link #retrieveSystemStatusWithId} instead.
+   */
+  @Deprecated
+  public StatusResponse retrieveStatus() {
+    return retrieveSystemStatusWithId();
+  }
+
   public SystemConfigurationResponse patchSystemConfigurationWithId(SystemConfigurationRequest request) {
-    return execute("PATCH", "/api/system-configuration", request.toJSON(), null, SystemConfigurationResponse::fromJSON);
+    return execute("PATCH", "/api/system-configuration", request == null ? null : request.toJSON(), null, SystemConfigurationResponse::fromJSON);
   }
 
   public SystemConfigurationResponse updateSystemConfigurationWithId(SystemConfigurationRequest request) {
-    return execute("PUT", "/api/system-configuration", request.toJSON(), null, SystemConfigurationResponse::fromJSON);
+    return execute("PUT", "/api/system-configuration", request == null ? null : request.toJSON(), null, SystemConfigurationResponse::fromJSON);
+  }
+
+  public SystemConfigurationResponse retrieveSystemConfigurationWithId() {
+    return execute("GET", "/api/system-configuration", null, null, SystemConfigurationResponse::fromJSON);
   }
 
   public AuditLogResponse createAuditLogWithId(AuditLogRequest request) {
-    return execute("POST", "/api/system/audit-log", request.toJSON(), null, AuditLogResponse::fromJSON);
+    return execute("POST", "/api/system/audit-log", request == null ? null : request.toJSON(), null, AuditLogResponse::fromJSON);
   }
 
   public AuditLogSearchResponse searchAuditLogsWithId(AuditLogSearchRequest request) {
-    return execute("POST", "/api/system/audit-log/search", request.toJSON(), null, AuditLogSearchResponse::fromJSON);
+    return execute("POST", "/api/system/audit-log/search", request == null ? null : request.toJSON(), null, AuditLogSearchResponse::fromJSON);
   }
 
   public AuditLogResponse retrieveAuditLogWithId(Long auditLogId) {
@@ -1046,7 +1246,7 @@ public class FusionAuthClient {
   }
 
   public EventLogSearchResponse searchEventLogsWithId(EventLogSearchRequest request) {
-    return execute("POST", "/api/system/event-log/search", request.toJSON(), null, EventLogSearchResponse::fromJSON);
+    return execute("POST", "/api/system/event-log/search", request == null ? null : request.toJSON(), null, EventLogSearchResponse::fromJSON);
   }
 
   public EventLogResponse retrieveEventLogWithId(Long eventLogId) {
@@ -1054,15 +1254,23 @@ public class FusionAuthClient {
   }
 
   public LoginRecordSearchResponse searchLoginRecordsWithId(LoginRecordSearchRequest request) {
-    return execute("POST", "/api/system/login-record/search", request.toJSON(), null, LoginRecordSearchResponse::fromJSON);
-  }
-
-  public int retrieveReindexStatus() {
-    return executeVoid("GET", "/api/system/reindex", null, null);
+    return execute("POST", "/api/system/login-record/search", request == null ? null : request.toJSON(), null, LoginRecordSearchResponse::fromJSON);
   }
 
   public int reindexWithId(ReindexRequest request) {
-    return executeVoid("POST", "/api/system/reindex", request.toJSON(), null);
+    return executeVoid("POST", "/api/system/reindex", request == null ? null : request.toJSON(), null);
+  }
+
+  public int retrieveReindexStatusWithId() {
+    return executeVoid("GET", "/api/system/reindex", null, null);
+  }
+
+  /**
+   * @deprecated Use {@link #retrieveReindexStatusWithId} instead.
+   */
+  @Deprecated
+  public int retrieveReindexStatus() {
+    return retrieveReindexStatusWithId();
   }
 
   public VersionResponse retrieveVersionWithId() {
@@ -1074,7 +1282,7 @@ public class FusionAuthClient {
   }
 
   public WebhookEventLogSearchResponse searchWebhookEventLogsWithId(WebhookEventLogSearchRequest request) {
-    return execute("POST", "/api/system/webhook-event-log/search", request.toJSON(), null, WebhookEventLogSearchResponse::fromJSON);
+    return execute("POST", "/api/system/webhook-event-log/search", request == null ? null : request.toJSON(), null, WebhookEventLogSearchResponse::fromJSON);
   }
 
   public WebhookEventLogResponse retrieveWebhookEventLogWithId(UUID webhookEventLogId) {
@@ -1082,23 +1290,35 @@ public class FusionAuthClient {
   }
 
   public TenantResponse createTenant(TenantRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/tenant", request.toJSON(), xFusionAuthTenantId, TenantResponse::fromJSON);
+    return execute("POST", "/api/tenant", request == null ? null : request.toJSON(), xFusionAuthTenantId, TenantResponse::fromJSON);
   }
 
   public TenantResponse createTenant(TenantRequest request) {
     return createTenant(request, null);
   }
 
+  public TenantResponse retrieveTenantsWithId(UUID xFusionAuthTenantId) {
+    return execute("GET", "/api/tenant", null, xFusionAuthTenantId, TenantResponse::fromJSON);
+  }
+
+  public TenantResponse retrieveTenantsWithId() {
+    return retrieveTenantsWithId(null);
+  }
+
   public TenantManagerConfigurationResponse patchTenantManagerConfigurationWithId(TenantManagerConfigurationRequest request) {
-    return execute("PATCH", "/api/tenant-manager", request.toJSON(), null, TenantManagerConfigurationResponse::fromJSON);
+    return execute("PATCH", "/api/tenant-manager", request == null ? null : request.toJSON(), null, TenantManagerConfigurationResponse::fromJSON);
   }
 
   public TenantManagerConfigurationResponse updateTenantManagerConfigurationWithId(TenantManagerConfigurationRequest request) {
-    return execute("PUT", "/api/tenant-manager", request.toJSON(), null, TenantManagerConfigurationResponse::fromJSON);
+    return execute("PUT", "/api/tenant-manager", request == null ? null : request.toJSON(), null, TenantManagerConfigurationResponse::fromJSON);
+  }
+
+  public TenantManagerConfigurationResponse retrieveTenantManagerConfigurationWithId() {
+    return execute("GET", "/api/tenant-manager", null, null, TenantManagerConfigurationResponse::fromJSON);
   }
 
   public TenantManagerIdentityProviderTypeConfigurationResponse createTenantManagerIdentityProviderTypeConfigurationWithId(String type, TenantManagerIdentityProviderTypeConfigurationRequest request) {
-    return execute("POST", "/api/tenant-manager/identity-provider/" + encode(type), request.toJSON(), null, TenantManagerIdentityProviderTypeConfigurationResponse::fromJSON);
+    return execute("POST", "/api/tenant-manager/identity-provider/" + encode(type), request == null ? null : request.toJSON(), null, TenantManagerIdentityProviderTypeConfigurationResponse::fromJSON);
   }
 
   public int deleteTenantManagerIdentityProviderTypeConfigurationWithId(String type) {
@@ -1106,15 +1326,19 @@ public class FusionAuthClient {
   }
 
   public TenantManagerIdentityProviderTypeConfigurationResponse patchTenantManagerIdentityProviderTypeConfigurationWithId(String type, TenantManagerIdentityProviderTypeConfigurationRequest request) {
-    return execute("PATCH", "/api/tenant-manager/identity-provider/" + encode(type), request.toJSON(), null, TenantManagerIdentityProviderTypeConfigurationResponse::fromJSON);
+    return execute("PATCH", "/api/tenant-manager/identity-provider/" + encode(type), request == null ? null : request.toJSON(), null, TenantManagerIdentityProviderTypeConfigurationResponse::fromJSON);
   }
 
   public TenantManagerIdentityProviderTypeConfigurationResponse updateTenantManagerIdentityProviderTypeConfigurationWithId(String type, TenantManagerIdentityProviderTypeConfigurationRequest request) {
-    return execute("PUT", "/api/tenant-manager/identity-provider/" + encode(type), request.toJSON(), null, TenantManagerIdentityProviderTypeConfigurationResponse::fromJSON);
+    return execute("PUT", "/api/tenant-manager/identity-provider/" + encode(type), request == null ? null : request.toJSON(), null, TenantManagerIdentityProviderTypeConfigurationResponse::fromJSON);
+  }
+
+  public PasswordValidationRulesResponse retrievePasswordValidationRulesWithId(UUID xFusionAuthTenantId) {
+    return execute("GET", "/api/tenant/password-validation-rules", null, xFusionAuthTenantId, PasswordValidationRulesResponse::fromJSON);
   }
 
   public PasswordValidationRulesResponse retrievePasswordValidationRulesWithId() {
-    return execute("GET", "/api/tenant/password-validation-rules", null, null, PasswordValidationRulesResponse::fromJSON);
+    return retrievePasswordValidationRulesWithId(null);
   }
 
   public PasswordValidationRulesResponse retrievePasswordValidationRulesWithTenantIdWithId(UUID tenantId) {
@@ -1122,11 +1346,11 @@ public class FusionAuthClient {
   }
 
   public TenantSearchResponse searchTenantsWithId(TenantSearchRequest request) {
-    return execute("POST", "/api/tenant/search", request.toJSON(), null, TenantSearchResponse::fromJSON);
+    return execute("POST", "/api/tenant/search", request == null ? null : request.toJSON(), null, TenantSearchResponse::fromJSON);
   }
 
   public TenantResponse createTenantWithId(UUID tenantId, TenantRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/tenant/" + encode(tenantId), request.toJSON(), xFusionAuthTenantId, TenantResponse::fromJSON);
+    return execute("POST", "/api/tenant/" + encode(tenantId), request == null ? null : request.toJSON(), xFusionAuthTenantId, TenantResponse::fromJSON);
   }
 
   public TenantResponse createTenantWithId(UUID tenantId, TenantRequest request) {
@@ -1134,7 +1358,7 @@ public class FusionAuthClient {
   }
 
   public int deleteTenantWithId(UUID tenantId, Boolean async, TenantDeleteRequest request, UUID xFusionAuthTenantId) {
-    return executeVoid("DELETE", "/api/tenant/" + encode(tenantId) + query("async", async), request.toJSON(), xFusionAuthTenantId);
+    return executeVoid("DELETE", "/api/tenant/" + encode(tenantId) + query("async", async), request == null ? null : request.toJSON(), xFusionAuthTenantId);
   }
 
   public int deleteTenantWithId(UUID tenantId, Boolean async, TenantDeleteRequest request) {
@@ -1142,7 +1366,7 @@ public class FusionAuthClient {
   }
 
   public TenantResponse patchTenantWithId(UUID tenantId, TenantRequest request, UUID xFusionAuthTenantId) {
-    return execute("PATCH", "/api/tenant/" + encode(tenantId), request.toJSON(), xFusionAuthTenantId, TenantResponse::fromJSON);
+    return execute("PATCH", "/api/tenant/" + encode(tenantId), request == null ? null : request.toJSON(), xFusionAuthTenantId, TenantResponse::fromJSON);
   }
 
   public TenantResponse patchTenantWithId(UUID tenantId, TenantRequest request) {
@@ -1158,27 +1382,35 @@ public class FusionAuthClient {
   }
 
   public TenantResponse updateTenantWithId(UUID tenantId, TenantRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/tenant/" + encode(tenantId), request.toJSON(), xFusionAuthTenantId, TenantResponse::fromJSON);
+    return execute("PUT", "/api/tenant/" + encode(tenantId), request == null ? null : request.toJSON(), xFusionAuthTenantId, TenantResponse::fromJSON);
   }
 
   public TenantResponse updateTenantWithId(UUID tenantId, TenantRequest request) {
     return updateTenantWithId(tenantId, request, null);
   }
 
-  public ThemeResponse retrieveThemes() {
+  public ThemeResponse createTheme(ThemeRequest request) {
+    return execute("POST", "/api/theme", request == null ? null : request.toJSON(), null, ThemeResponse::fromJSON);
+  }
+
+  public ThemeResponse retrieveThemesWithId() {
     return execute("GET", "/api/theme", null, null, ThemeResponse::fromJSON);
   }
 
-  public ThemeResponse createTheme(ThemeRequest request) {
-    return execute("POST", "/api/theme", request.toJSON(), null, ThemeResponse::fromJSON);
+  /**
+   * @deprecated Use {@link #retrieveThemesWithId} instead.
+   */
+  @Deprecated
+  public ThemeResponse retrieveThemes() {
+    return retrieveThemesWithId();
   }
 
   public ThemeSearchResponse searchThemesWithId(ThemeSearchRequest request) {
-    return execute("POST", "/api/theme/search", request.toJSON(), null, ThemeSearchResponse::fromJSON);
+    return execute("POST", "/api/theme/search", request == null ? null : request.toJSON(), null, ThemeSearchResponse::fromJSON);
   }
 
   public ThemeResponse createThemeWithId(UUID themeId, ThemeRequest request) {
-    return execute("POST", "/api/theme/" + encode(themeId), request.toJSON(), null, ThemeResponse::fromJSON);
+    return execute("POST", "/api/theme/" + encode(themeId), request == null ? null : request.toJSON(), null, ThemeResponse::fromJSON);
   }
 
   public int deleteThemeWithId(UUID themeId) {
@@ -1186,7 +1418,7 @@ public class FusionAuthClient {
   }
 
   public ThemeResponse patchThemeWithId(UUID themeId, ThemeRequest request) {
-    return execute("PATCH", "/api/theme/" + encode(themeId), request.toJSON(), null, ThemeResponse::fromJSON);
+    return execute("PATCH", "/api/theme/" + encode(themeId), request == null ? null : request.toJSON(), null, ThemeResponse::fromJSON);
   }
 
   public ThemeResponse retrieveThemeWithId(UUID themeId) {
@@ -1194,31 +1426,31 @@ public class FusionAuthClient {
   }
 
   public ThemeResponse updateThemeWithId(UUID themeId, ThemeRequest request) {
-    return execute("PUT", "/api/theme/" + encode(themeId), request.toJSON(), null, ThemeResponse::fromJSON);
+    return execute("PUT", "/api/theme/" + encode(themeId), request == null ? null : request.toJSON(), null, ThemeResponse::fromJSON);
   }
 
   public LoginResponse twoFactorLoginWithId(TwoFactorLoginRequest request) {
-    return execute("POST", "/api/two-factor/login", request.toJSON(), null, LoginResponse::fromJSON);
+    return execute("POST", "/api/two-factor/login", request == null ? null : request.toJSON(), null, LoginResponse::fromJSON);
   }
 
-  public SecretResponse generateTwoFactorSecretUsingJWTWithId() {
-    return execute("GET", "/api/two-factor/secret", null, null, SecretResponse::fromJSON);
+  public SecretResponse generateTwoFactorSecretUsingJWTWithId(String encodedJWT) {
+    return executeBearer("GET", "/api/two-factor/secret", encodedJWT, null, null, SecretResponse::fromJSON);
   }
 
   public int sendTwoFactorCodeForEnableDisableWithId(TwoFactorSendRequest request) {
-    return executeVoid("POST", "/api/two-factor/send", request.toJSON(), null);
+    return executeVoid("POST", "/api/two-factor/send", request == null ? null : request.toJSON(), null);
   }
 
   public int sendTwoFactorCodeForLoginUsingMethodWithId(String twoFactorId, TwoFactorSendRequest request) {
-    return executeVoid("POST", "/api/two-factor/send/" + encode(twoFactorId), request.toJSON(), null);
+    return executeVoid("POST", "/api/two-factor/send/" + encode(twoFactorId), request == null ? null : request.toJSON(), null);
   }
 
   public TwoFactorStartResponse startTwoFactorLoginWithId(TwoFactorStartRequest request) {
-    return execute("POST", "/api/two-factor/start", request.toJSON(), null, TwoFactorStartResponse::fromJSON);
+    return execute("POST", "/api/two-factor/start", request == null ? null : request.toJSON(), null, TwoFactorStartResponse::fromJSON);
   }
 
   public TwoFactorStatusResponse retrieveTwoFactorStatusWithRequestWithId(TwoFactorStatusRequest request) {
-    return execute("POST", "/api/two-factor/status", request.toJSON(), null, TwoFactorStatusResponse::fromJSON);
+    return execute("POST", "/api/two-factor/status", request == null ? null : request.toJSON(), null, TwoFactorStatusResponse::fromJSON);
   }
 
   public TwoFactorStatusResponse retrieveTwoFactorStatusWithId(String twoFactorTrustId, UUID userId, UUID applicationId) {
@@ -1226,7 +1458,7 @@ public class FusionAuthClient {
   }
 
   public UserResponse createUser(UserRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/user", request.toJSON(), xFusionAuthTenantId, UserResponse::fromJSON);
+    return execute("POST", "/api/user", request == null ? null : request.toJSON(), xFusionAuthTenantId, UserResponse::fromJSON);
   }
 
   public UserResponse createUser(UserRequest request) {
@@ -1242,7 +1474,7 @@ public class FusionAuthClient {
   }
 
   public UserActionResponse createUserAction(UserActionRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/user-action", request.toJSON(), xFusionAuthTenantId, UserActionResponse::fromJSON);
+    return execute("POST", "/api/user-action", request == null ? null : request.toJSON(), xFusionAuthTenantId, UserActionResponse::fromJSON);
   }
 
   public UserActionResponse createUserAction(UserActionRequest request) {
@@ -1258,7 +1490,7 @@ public class FusionAuthClient {
   }
 
   public UserActionReasonResponse createUserActionReason(UserActionReasonRequest request) {
-    return execute("POST", "/api/user-action-reason", request.toJSON(), null, UserActionReasonResponse::fromJSON);
+    return execute("POST", "/api/user-action-reason", request == null ? null : request.toJSON(), null, UserActionReasonResponse::fromJSON);
   }
 
   public UserActionReasonResponse retrieveUserActionReason() {
@@ -1266,7 +1498,7 @@ public class FusionAuthClient {
   }
 
   public UserActionReasonResponse createUserActionReasonWithId(UUID userActionReasonId, UserActionReasonRequest request) {
-    return execute("POST", "/api/user-action-reason/" + encode(userActionReasonId), request.toJSON(), null, UserActionReasonResponse::fromJSON);
+    return execute("POST", "/api/user-action-reason/" + encode(userActionReasonId), request == null ? null : request.toJSON(), null, UserActionReasonResponse::fromJSON);
   }
 
   public int deleteUserActionReasonWithId(UUID userActionReasonId) {
@@ -1274,7 +1506,7 @@ public class FusionAuthClient {
   }
 
   public UserActionReasonResponse patchUserActionReasonWithId(UUID userActionReasonId, UserActionReasonRequest request) {
-    return execute("PATCH", "/api/user-action-reason/" + encode(userActionReasonId), request.toJSON(), null, UserActionReasonResponse::fromJSON);
+    return execute("PATCH", "/api/user-action-reason/" + encode(userActionReasonId), request == null ? null : request.toJSON(), null, UserActionReasonResponse::fromJSON);
   }
 
   public UserActionReasonResponse retrieveUserActionReasonWithId(UUID userActionReasonId) {
@@ -1282,11 +1514,11 @@ public class FusionAuthClient {
   }
 
   public UserActionReasonResponse updateUserActionReasonWithId(UUID userActionReasonId, UserActionReasonRequest request) {
-    return execute("PUT", "/api/user-action-reason/" + encode(userActionReasonId), request.toJSON(), null, UserActionReasonResponse::fromJSON);
+    return execute("PUT", "/api/user-action-reason/" + encode(userActionReasonId), request == null ? null : request.toJSON(), null, UserActionReasonResponse::fromJSON);
   }
 
   public UserActionResponse createUserActionWithId(UUID userActionId, UserActionRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/user-action/" + encode(userActionId), request.toJSON(), xFusionAuthTenantId, UserActionResponse::fromJSON);
+    return execute("POST", "/api/user-action/" + encode(userActionId), request == null ? null : request.toJSON(), xFusionAuthTenantId, UserActionResponse::fromJSON);
   }
 
   public UserActionResponse createUserActionWithId(UUID userActionId, UserActionRequest request) {
@@ -1302,7 +1534,7 @@ public class FusionAuthClient {
   }
 
   public UserActionResponse patchUserActionWithId(UUID userActionId, UserActionRequest request, UUID xFusionAuthTenantId) {
-    return execute("PATCH", "/api/user-action/" + encode(userActionId), request.toJSON(), xFusionAuthTenantId, UserActionResponse::fromJSON);
+    return execute("PATCH", "/api/user-action/" + encode(userActionId), request == null ? null : request.toJSON(), xFusionAuthTenantId, UserActionResponse::fromJSON);
   }
 
   public UserActionResponse patchUserActionWithId(UUID userActionId, UserActionRequest request) {
@@ -1310,7 +1542,7 @@ public class FusionAuthClient {
   }
 
   public UserActionResponse updateUserActionWithId(UUID userActionId, Boolean reactivate, UserActionRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/user-action/" + encode(userActionId) + query("reactivate", reactivate), request.toJSON(), xFusionAuthTenantId, UserActionResponse::fromJSON);
+    return execute("PUT", "/api/user-action/" + encode(userActionId) + query("reactivate", reactivate), request == null ? null : request.toJSON(), xFusionAuthTenantId, UserActionResponse::fromJSON);
   }
 
   public UserActionResponse updateUserActionWithId(UUID userActionId, Boolean reactivate, UserActionRequest request) {
@@ -1326,7 +1558,7 @@ public class FusionAuthClient {
   }
 
   public ActionResponse actionUserWithId(ActionRequest request) {
-    return execute("POST", "/api/user/action", request.toJSON(), null, ActionResponse::fromJSON);
+    return execute("POST", "/api/user/action", request == null ? null : request.toJSON(), null, ActionResponse::fromJSON);
   }
 
   public ActionResponse retrieveUserActioning(UUID userId, Boolean active, Boolean preventingLogin) {
@@ -1334,23 +1566,23 @@ public class FusionAuthClient {
   }
 
   public ActionResponse cancelActionWithId(UUID actionId, ActionRequest request) {
-    return execute("DELETE", "/api/user/action/" + encode(actionId), request.toJSON(), null, ActionResponse::fromJSON);
+    return execute("DELETE", "/api/user/action/" + encode(actionId), request == null ? null : request.toJSON(), null, ActionResponse::fromJSON);
   }
 
   public ActionResponse modifyActionWithId(UUID actionId, ActionRequest request) {
-    return execute("PUT", "/api/user/action/" + encode(actionId), request.toJSON(), null, ActionResponse::fromJSON);
+    return execute("PUT", "/api/user/action/" + encode(actionId), request == null ? null : request.toJSON(), null, ActionResponse::fromJSON);
   }
 
   public ActionResponse retrieveActionWithId(UUID actionId) {
     return execute("GET", "/api/user/action/" + encode(actionId), null, null, ActionResponse::fromJSON);
   }
 
-  public UserDeleteResponse deleteUserBulk(List<UUID> userIds, Boolean dryRun, Boolean hardDelete, UserDeleteRequest request) {
-    return execute("DELETE", "/api/user/bulk" + query("userIds", userIds, "dryRun", dryRun, "hardDelete", hardDelete), request.toJSON(), null, UserDeleteResponse::fromJSON);
+  public UserDeleteResponse deleteUserBulk(List<UUID> userId, Boolean dryRun, Boolean hardDelete, UserDeleteRequest request) {
+    return execute("DELETE", "/api/user/bulk" + query("userId", userId, "dryRun", dryRun, "hardDelete", hardDelete), request == null ? null : request.toJSON(), null, UserDeleteResponse::fromJSON);
   }
 
-  public ChangePasswordResponse createUserChangePassword(ChangePasswordRequest request) {
-    return execute("POST", "/api/user/change-password", request.toJSON(), null, ChangePasswordResponse::fromJSON);
+  public ChangePasswordResponse createUserChangePassword(String encodedJWT, ChangePasswordRequest request) {
+    return executeBearer("POST", "/api/user/change-password", encodedJWT, request == null ? null : request.toJSON(), null, ChangePasswordResponse::fromJSON);
   }
 
   public int retrieveUserChangePassword(String loginId, List<String> loginIdTypes, String ipAddress) {
@@ -1358,7 +1590,7 @@ public class FusionAuthClient {
   }
 
   public ChangePasswordResponse changePasswordWithId(String changePasswordId, ChangePasswordRequest request) {
-    return execute("POST", "/api/user/change-password/" + encode(changePasswordId), request.toJSON(), null, ChangePasswordResponse::fromJSON);
+    return execute("POST", "/api/user/change-password/" + encode(changePasswordId), request == null ? null : request.toJSON(), null, ChangePasswordResponse::fromJSON);
   }
 
   public int retrieveUserChangePasswordWithId(String changePasswordId, String ipAddress) {
@@ -1366,7 +1598,7 @@ public class FusionAuthClient {
   }
 
   public UserCommentResponse commentOnUserWithId(UserCommentRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/user/comment", request.toJSON(), xFusionAuthTenantId, UserCommentResponse::fromJSON);
+    return execute("POST", "/api/user/comment", request == null ? null : request.toJSON(), xFusionAuthTenantId, UserCommentResponse::fromJSON);
   }
 
   public UserCommentResponse commentOnUserWithId(UserCommentRequest request) {
@@ -1374,7 +1606,7 @@ public class FusionAuthClient {
   }
 
   public UserCommentSearchResponse searchUserCommentsWithId(UserCommentSearchRequest request) {
-    return execute("POST", "/api/user/comment/search", request.toJSON(), null, UserCommentSearchResponse::fromJSON);
+    return execute("POST", "/api/user/comment/search", request == null ? null : request.toJSON(), null, UserCommentSearchResponse::fromJSON);
   }
 
   public UserCommentResponse retrieveUserCommentsWithId(UUID userId, UUID xFusionAuthTenantId) {
@@ -1386,7 +1618,7 @@ public class FusionAuthClient {
   }
 
   public UserConsentResponse createUserConsent(UserConsentRequest request) {
-    return execute("POST", "/api/user/consent", request.toJSON(), null, UserConsentResponse::fromJSON);
+    return execute("POST", "/api/user/consent", request == null ? null : request.toJSON(), null, UserConsentResponse::fromJSON);
   }
 
   public UserConsentResponse retrieveUserConsentsWithId(UUID userId) {
@@ -1394,11 +1626,11 @@ public class FusionAuthClient {
   }
 
   public UserConsentResponse createUserConsentWithId(UUID userConsentId, UserConsentRequest request) {
-    return execute("POST", "/api/user/consent/" + encode(userConsentId), request.toJSON(), null, UserConsentResponse::fromJSON);
+    return execute("POST", "/api/user/consent/" + encode(userConsentId), request == null ? null : request.toJSON(), null, UserConsentResponse::fromJSON);
   }
 
   public UserConsentResponse patchUserConsentWithId(UUID userConsentId, UserConsentRequest request) {
-    return execute("PATCH", "/api/user/consent/" + encode(userConsentId), request.toJSON(), null, UserConsentResponse::fromJSON);
+    return execute("PATCH", "/api/user/consent/" + encode(userConsentId), request == null ? null : request.toJSON(), null, UserConsentResponse::fromJSON);
   }
 
   public UserConsentResponse retrieveUserConsentWithId(UUID userConsentId) {
@@ -1410,11 +1642,11 @@ public class FusionAuthClient {
   }
 
   public UserConsentResponse updateUserConsentWithId(UUID userConsentId, UserConsentRequest request) {
-    return execute("PUT", "/api/user/consent/" + encode(userConsentId), request.toJSON(), null, UserConsentResponse::fromJSON);
+    return execute("PUT", "/api/user/consent/" + encode(userConsentId), request == null ? null : request.toJSON(), null, UserConsentResponse::fromJSON);
   }
 
   public FamilyResponse createFamily(FamilyRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/user/family", request.toJSON(), xFusionAuthTenantId, FamilyResponse::fromJSON);
+    return execute("POST", "/api/user/family", request == null ? null : request.toJSON(), xFusionAuthTenantId, FamilyResponse::fromJSON);
   }
 
   public FamilyResponse createFamily(FamilyRequest request) {
@@ -1434,11 +1666,11 @@ public class FusionAuthClient {
   }
 
   public int sendFamilyRequestEmailWithId(FamilyEmailRequest request) {
-    return executeVoid("POST", "/api/user/family/request", request.toJSON(), null);
+    return executeVoid("POST", "/api/user/family/request", request == null ? null : request.toJSON(), null);
   }
 
   public FamilyResponse updateUserFamilyWithId(UUID familyId, FamilyRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/user/family/" + encode(familyId), request.toJSON(), xFusionAuthTenantId, FamilyResponse::fromJSON);
+    return execute("PUT", "/api/user/family/" + encode(familyId), request == null ? null : request.toJSON(), xFusionAuthTenantId, FamilyResponse::fromJSON);
   }
 
   public FamilyResponse updateUserFamilyWithId(UUID familyId, FamilyRequest request) {
@@ -1446,7 +1678,7 @@ public class FusionAuthClient {
   }
 
   public FamilyResponse createFamilyWithId(UUID familyId, FamilyRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/user/family/" + encode(familyId), request.toJSON(), xFusionAuthTenantId, FamilyResponse::fromJSON);
+    return execute("POST", "/api/user/family/" + encode(familyId), request == null ? null : request.toJSON(), xFusionAuthTenantId, FamilyResponse::fromJSON);
   }
 
   public FamilyResponse createFamilyWithId(UUID familyId, FamilyRequest request) {
@@ -1470,11 +1702,11 @@ public class FusionAuthClient {
   }
 
   public ForgotPasswordResponse forgotPasswordWithId(ForgotPasswordRequest request) {
-    return execute("POST", "/api/user/forgot-password", request.toJSON(), null, ForgotPasswordResponse::fromJSON);
+    return execute("POST", "/api/user/forgot-password", request == null ? null : request.toJSON(), null, ForgotPasswordResponse::fromJSON);
   }
 
   public int importUsersWithId(ImportRequest request) {
-    return executeVoid("POST", "/api/user/import", request.toJSON(), null);
+    return executeVoid("POST", "/api/user/import", request == null ? null : request.toJSON(), null);
   }
 
   public RecentLoginResponse retrieveUserRecentLogin(UUID applicationId, UUID userId, Integer offset, Integer limit) {
@@ -1482,11 +1714,11 @@ public class FusionAuthClient {
   }
 
   public int importRefreshTokensWithId(RefreshTokenImportRequest request) {
-    return executeVoid("POST", "/api/user/refresh-token/import", request.toJSON(), null);
+    return executeVoid("POST", "/api/user/refresh-token/import", request == null ? null : request.toJSON(), null);
   }
 
   public RegistrationResponse register(RegistrationRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/user/registration", request.toJSON(), xFusionAuthTenantId, RegistrationResponse::fromJSON);
+    return execute("POST", "/api/user/registration", request == null ? null : request.toJSON(), xFusionAuthTenantId, RegistrationResponse::fromJSON);
   }
 
   public RegistrationResponse register(RegistrationRequest request) {
@@ -1494,7 +1726,7 @@ public class FusionAuthClient {
   }
 
   public RegistrationResponse patchRegistrationWithId(UUID userId, RegistrationRequest request, UUID xFusionAuthTenantId) {
-    return execute("PATCH", "/api/user/registration/" + encode(userId), request.toJSON(), xFusionAuthTenantId, RegistrationResponse::fromJSON);
+    return execute("PATCH", "/api/user/registration/" + encode(userId), request == null ? null : request.toJSON(), xFusionAuthTenantId, RegistrationResponse::fromJSON);
   }
 
   public RegistrationResponse patchRegistrationWithId(UUID userId, RegistrationRequest request) {
@@ -1502,7 +1734,7 @@ public class FusionAuthClient {
   }
 
   public RegistrationResponse registerWithId(UUID userId, RegistrationRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/user/registration/" + encode(userId), request.toJSON(), xFusionAuthTenantId, RegistrationResponse::fromJSON);
+    return execute("POST", "/api/user/registration/" + encode(userId), request == null ? null : request.toJSON(), xFusionAuthTenantId, RegistrationResponse::fromJSON);
   }
 
   public RegistrationResponse registerWithId(UUID userId, RegistrationRequest request) {
@@ -1510,7 +1742,7 @@ public class FusionAuthClient {
   }
 
   public RegistrationResponse updateRegistrationWithId(UUID userId, RegistrationRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/user/registration/" + encode(userId), request.toJSON(), xFusionAuthTenantId, RegistrationResponse::fromJSON);
+    return execute("PUT", "/api/user/registration/" + encode(userId), request == null ? null : request.toJSON(), xFusionAuthTenantId, RegistrationResponse::fromJSON);
   }
 
   public RegistrationResponse updateRegistrationWithId(UUID userId, RegistrationRequest request) {
@@ -1518,7 +1750,7 @@ public class FusionAuthClient {
   }
 
   public int deleteUserRegistrationWithId(UUID userId, UUID applicationId, RegistrationDeleteRequest request, UUID xFusionAuthTenantId) {
-    return executeVoid("DELETE", "/api/user/registration/" + encode(userId) + "/" + encode(applicationId), request.toJSON(), xFusionAuthTenantId);
+    return executeVoid("DELETE", "/api/user/registration/" + encode(userId) + "/" + encode(applicationId), request == null ? null : request.toJSON(), xFusionAuthTenantId);
   }
 
   public int deleteUserRegistrationWithId(UUID userId, UUID applicationId, RegistrationDeleteRequest request) {
@@ -1538,7 +1770,11 @@ public class FusionAuthClient {
   }
 
   public SearchResponse searchUsersByQueryWithId(SearchRequest request) {
-    return execute("POST", "/api/user/search", request.toJSON(), null, SearchResponse::fromJSON);
+    return execute("POST", "/api/user/search", request == null ? null : request.toJSON(), null, SearchResponse::fromJSON);
+  }
+
+  public int refreshUserSearchIndexWithId() {
+    return executeVoid("PUT", "/api/user/search", null, null);
   }
 
   public TwoFactorRecoveryCodeResponse generateTwoFactorRecoveryCodesWithId(UUID userId) {
@@ -1550,11 +1786,15 @@ public class FusionAuthClient {
   }
 
   public int deleteUserTwoFactorWithId(UUID userId, String methodId, String code, TwoFactorDisableRequest request) {
-    return executeVoid("DELETE", "/api/user/two-factor/" + encode(userId) + query("methodId", methodId, "code", code), request.toJSON(), null);
+    return executeVoid("DELETE", "/api/user/two-factor/" + encode(userId) + query("methodId", methodId, "code", code), request == null ? null : request.toJSON(), null);
   }
 
   public TwoFactorResponse enableTwoFactorWithId(UUID userId, TwoFactorRequest request) {
-    return execute("POST", "/api/user/two-factor/" + encode(userId), request.toJSON(), null, TwoFactorResponse::fromJSON);
+    return execute("POST", "/api/user/two-factor/" + encode(userId), request == null ? null : request.toJSON(), null, TwoFactorResponse::fromJSON);
+  }
+
+  public int updateTwoFactorWithId(UUID userId, TwoFactorUpdateRequest request) {
+    return executeVoid("PUT", "/api/user/two-factor/" + encode(userId), request == null ? null : request.toJSON(), null);
   }
 
   public VerifyEmailResponse updateUserVerifyEmail(UUID applicationId, String email, Boolean sendVerifyEmail) {
@@ -1562,7 +1802,7 @@ public class FusionAuthClient {
   }
 
   public int createUserVerifyEmail(VerifyEmailRequest request) {
-    return executeVoid("POST", "/api/user/verify-email", request.toJSON(), null);
+    return executeVoid("POST", "/api/user/verify-email", request == null ? null : request.toJSON(), null);
   }
 
   public VerifyRegistrationResponse updateUserVerifyRegistration(String email, UUID applicationId, Boolean sendVerifyPasswordEmail) {
@@ -1570,11 +1810,11 @@ public class FusionAuthClient {
   }
 
   public int verifyUserRegistrationWithId(VerifyRegistrationRequest request) {
-    return executeVoid("POST", "/api/user/verify-registration", request.toJSON(), null);
+    return executeVoid("POST", "/api/user/verify-registration", request == null ? null : request.toJSON(), null);
   }
 
   public UserResponse createUserWithId(UUID userId, UserRequest request, UUID xFusionAuthTenantId) {
-    return execute("POST", "/api/user/" + encode(userId), request.toJSON(), xFusionAuthTenantId, UserResponse::fromJSON);
+    return execute("POST", "/api/user/" + encode(userId), request == null ? null : request.toJSON(), xFusionAuthTenantId, UserResponse::fromJSON);
   }
 
   public UserResponse createUserWithId(UUID userId, UserRequest request) {
@@ -1582,7 +1822,7 @@ public class FusionAuthClient {
   }
 
   public int deleteUserWithId(UUID userId, Boolean hardDelete, UserDeleteSingleRequest request, UUID xFusionAuthTenantId) {
-    return executeVoid("DELETE", "/api/user/" + encode(userId) + query("hardDelete", hardDelete), request.toJSON(), xFusionAuthTenantId);
+    return executeVoid("DELETE", "/api/user/" + encode(userId) + query("hardDelete", hardDelete), request == null ? null : request.toJSON(), xFusionAuthTenantId);
   }
 
   public int deleteUserWithId(UUID userId, Boolean hardDelete, UserDeleteSingleRequest request) {
@@ -1590,7 +1830,7 @@ public class FusionAuthClient {
   }
 
   public UserResponse patchUserWithId(UUID userId, UserRequest request, UUID xFusionAuthTenantId) {
-    return execute("PATCH", "/api/user/" + encode(userId), request.toJSON(), xFusionAuthTenantId, UserResponse::fromJSON);
+    return execute("PATCH", "/api/user/" + encode(userId), request == null ? null : request.toJSON(), xFusionAuthTenantId, UserResponse::fromJSON);
   }
 
   public UserResponse patchUserWithId(UUID userId, UserRequest request) {
@@ -1598,7 +1838,7 @@ public class FusionAuthClient {
   }
 
   public UserResponse updateUserWithId(UUID userId, Boolean reactivate, UserRequest request, UUID xFusionAuthTenantId) {
-    return execute("PUT", "/api/user/" + encode(userId) + query("reactivate", reactivate), request.toJSON(), xFusionAuthTenantId, UserResponse::fromJSON);
+    return execute("PUT", "/api/user/" + encode(userId) + query("reactivate", reactivate), request == null ? null : request.toJSON(), xFusionAuthTenantId, UserResponse::fromJSON);
   }
 
   public UserResponse updateUserWithId(UUID userId, Boolean reactivate, UserRequest request) {
@@ -1622,27 +1862,27 @@ public class FusionAuthClient {
   }
 
   public WebAuthnAssertResponse completeWebAuthnAssertionWithId(WebAuthnLoginRequest request) {
-    return execute("POST", "/api/webauthn/assert", request.toJSON(), null, WebAuthnAssertResponse::fromJSON);
+    return execute("POST", "/api/webauthn/assert", request == null ? null : request.toJSON(), null, WebAuthnAssertResponse::fromJSON);
   }
 
   public int importWebAuthnCredentialWithId(WebAuthnCredentialImportRequest request) {
-    return executeVoid("POST", "/api/webauthn/import", request.toJSON(), null);
+    return executeVoid("POST", "/api/webauthn/import", request == null ? null : request.toJSON(), null);
   }
 
   public LoginResponse completeWebAuthnLoginWithId(WebAuthnLoginRequest request) {
-    return execute("POST", "/api/webauthn/login", request.toJSON(), null, LoginResponse::fromJSON);
+    return execute("POST", "/api/webauthn/login", request == null ? null : request.toJSON(), null, LoginResponse::fromJSON);
   }
 
   public WebAuthnRegisterCompleteResponse completeWebAuthnRegistrationWithId(WebAuthnRegisterCompleteRequest request) {
-    return execute("POST", "/api/webauthn/register/complete", request.toJSON(), null, WebAuthnRegisterCompleteResponse::fromJSON);
+    return execute("POST", "/api/webauthn/register/complete", request == null ? null : request.toJSON(), null, WebAuthnRegisterCompleteResponse::fromJSON);
   }
 
   public WebAuthnRegisterStartResponse startWebAuthnRegistrationWithId(WebAuthnRegisterStartRequest request) {
-    return execute("POST", "/api/webauthn/register/start", request.toJSON(), null, WebAuthnRegisterStartResponse::fromJSON);
+    return execute("POST", "/api/webauthn/register/start", request == null ? null : request.toJSON(), null, WebAuthnRegisterStartResponse::fromJSON);
   }
 
   public WebAuthnStartResponse startWebAuthnLoginWithId(WebAuthnStartRequest request) {
-    return execute("POST", "/api/webauthn/start", request.toJSON(), null, WebAuthnStartResponse::fromJSON);
+    return execute("POST", "/api/webauthn/start", request == null ? null : request.toJSON(), null, WebAuthnStartResponse::fromJSON);
   }
 
   public int deleteWebAuthnCredentialWithId(UUID id) {
@@ -1654,23 +1894,31 @@ public class FusionAuthClient {
   }
 
   public WebhookResponse createWebhook(WebhookRequest request) {
-    return execute("POST", "/api/webhook", request.toJSON(), null, WebhookResponse::fromJSON);
+    return execute("POST", "/api/webhook", request == null ? null : request.toJSON(), null, WebhookResponse::fromJSON);
   }
 
   public WebhookResponse retrieveWebhook() {
     return execute("GET", "/api/webhook", null, null, WebhookResponse::fromJSON);
   }
 
-  public WebhookSearchResponse searchWebhooks(String description, UUID tenantId, String url, Integer numberOfResults, String orderBy, Integer startRow) {
+  public WebhookSearchResponse searchWebhooksWithId(WebhookSearchRequest request) {
+    return execute("POST", "/api/webhook/search", request == null ? null : request.toJSON(), null, WebhookSearchResponse::fromJSON);
+  }
+
+  public WebhookSearchResponse searchWebhooksByParametersWithId(String description, UUID tenantId, String url, Integer numberOfResults, String orderBy, Integer startRow) {
     return execute("GET", "/api/webhook/search" + query("description", description, "tenantId", tenantId, "url", url, "numberOfResults", numberOfResults, "orderBy", orderBy, "startRow", startRow), null, null, WebhookSearchResponse::fromJSON);
   }
 
-  public WebhookSearchResponse searchWebhooksWithId(WebhookSearchRequest request) {
-    return execute("POST", "/api/webhook/search", request.toJSON(), null, WebhookSearchResponse::fromJSON);
+  /**
+   * @deprecated Use {@link #searchWebhooksByParametersWithId} instead.
+   */
+  @Deprecated
+  public WebhookSearchResponse searchWebhooks(String description, UUID tenantId, String url, Integer numberOfResults, String orderBy, Integer startRow) {
+    return searchWebhooksByParametersWithId(description, tenantId, url, numberOfResults, orderBy, startRow);
   }
 
   public WebhookResponse createWebhookWithId(UUID webhookId, WebhookRequest request) {
-    return execute("POST", "/api/webhook/" + encode(webhookId), request.toJSON(), null, WebhookResponse::fromJSON);
+    return execute("POST", "/api/webhook/" + encode(webhookId), request == null ? null : request.toJSON(), null, WebhookResponse::fromJSON);
   }
 
   public int deleteWebhookWithId(UUID webhookId) {
@@ -1678,7 +1926,7 @@ public class FusionAuthClient {
   }
 
   public WebhookResponse patchWebhookWithId(UUID webhookId, WebhookRequest request) {
-    return execute("PATCH", "/api/webhook/" + encode(webhookId), request.toJSON(), null, WebhookResponse::fromJSON);
+    return execute("PATCH", "/api/webhook/" + encode(webhookId), request == null ? null : request.toJSON(), null, WebhookResponse::fromJSON);
   }
 
   public WebhookResponse retrieveWebhookWithId(UUID webhookId) {
@@ -1686,39 +1934,35 @@ public class FusionAuthClient {
   }
 
   public WebhookResponse updateWebhookWithId(UUID webhookId, WebhookRequest request) {
-    return execute("PUT", "/api/webhook/" + encode(webhookId), request.toJSON(), null, WebhookResponse::fromJSON);
+    return execute("PUT", "/api/webhook/" + encode(webhookId), request == null ? null : request.toJSON(), null, WebhookResponse::fromJSON);
   }
 
-  public DeviceApprovalResponse createDeviceApprove() {
-    return execute("POST", "/oauth2/device/approve", null, null, DeviceApprovalResponse::fromJSON);
+  public DeviceApprovalResponse createDeviceApprove(CreateDeviceApproveRequest request) {
+    return executeForm("POST", "/oauth2/device/approve", form("client_id", request.client_id(), "client_secret", request.client_secret(), "token", request.token(), "user_code", request.user_code()), false, DeviceApprovalResponse::fromJSON);
   }
 
-  public int retrieveDeviceUserCode() {
-    return executeVoid("GET", "/oauth2/device/user-code", null, null);
-  }
-
-  public int createDeviceUserCode() {
-    return executeVoid("POST", "/oauth2/device/user-code", null, null);
+  public DeviceUserCodeResponse createDeviceUserCode(CreateDeviceUserCodeRequest request) {
+    return executeForm("POST", "/oauth2/device/user-code", form("client_id", request.client_id(), "client_secret", request.client_secret(), "user_code", request.user_code()), true, DeviceUserCodeResponse::fromJSON);
   }
 
   public int retrieveDeviceValidate(String user_code, String client_id) {
     return executeVoid("GET", "/oauth2/device/validate" + query("user_code", user_code, "client_id", client_id), null, null);
   }
 
-  public DeviceResponse createDevice_authorize() {
-    return execute("POST", "/oauth2/device_authorize", null, null, DeviceResponse::fromJSON);
+  public DeviceResponse createDevice_authorize(CreateDeviceAuthorizeRequest request) {
+    return executeForm("POST", "/oauth2/device_authorize", form("client_id", request.client_id(), "client_secret", request.client_secret(), "scope", request.scope()), false, DeviceResponse::fromJSON);
   }
 
-  public IntrospectResponse createIntrospect() {
-    return execute("POST", "/oauth2/introspect", null, null, IntrospectResponse::fromJSON);
+  public IntrospectResponse createIntrospect(CreateIntrospectRequest request) {
+    return executeForm("POST", "/oauth2/introspect", form("token", request.token(), "client_id", request.client_id(), "client_secret", request.client_secret(), "token_type_hint", request.token_type_hint()), false, IntrospectResponse::fromJSON);
   }
 
-  public AccessToken createToken() {
-    return execute("POST", "/oauth2/token", null, null, AccessToken::fromJSON);
+  public AccessToken createToken(CreateTokenRequest request) {
+    return executeForm("POST", "/oauth2/token", form("username", request.username(), "password", request.password(), "client_id", request.client_id(), "client_secret", request.client_secret(), "code", request.code(), "code_verifier", request.code_verifier(), "redirect_uri", request.redirect_uri(), "grant_type", request.grant_type(), "scope", request.scope(), "user_code", request.user_code(), "device_code", request.device_code(), "refresh_token", request.refresh_token()), false, AccessToken::fromJSON);
   }
 
-  public UserinfoResponse retrieveUserInfoFromAccessTokenWithId() {
-    return execute("GET", "/oauth2/userinfo", null, null, UserinfoResponse::fromJSON);
+  public UserinfoResponse retrieveUserInfoFromAccessTokenWithId(String encodedJWT) {
+    return executeBearer("GET", "/oauth2/userinfo", encodedJWT, null, null, UserinfoResponse::fromJSON);
   }
 
   // ===== GENERATED METHODS END =====
@@ -1733,11 +1977,35 @@ public class FusionAuthClient {
       }
     }
     return new FusionAuthException(response.statusCode(), errors, body,
-        "FusionAuth request failed with status [" + response.statusCode() + "]", null);
+        "FusionAuth request failed with status [" + response.statusCode() + "] and body [" + body + "]", null);
   }
 
   private <T> T execute(String method, String path, String body, UUID tenantId, Function<String, T> parser) {
-    HttpResponse<String> response = send(method, path, body, tenantId);
+    return parse(send(method, path, body, "application/json", apiKey, tenantId), parser);
+  }
+
+  /**
+   * Calls an operation that authenticates with a JWT. A null JWT sends the API key instead, for the operations that
+   * accept either.
+   */
+  private <T> T executeBearer(String method, String path, String encodedJWT, String body, UUID tenantId, Function<String, T> parser) {
+    String authorization = encodedJWT == null ? apiKey : "Bearer " + encodedJWT;
+    return parse(send(method, path, body, "application/json", authorization, tenantId), parser);
+  }
+
+  private <T> T executeForm(String method, String path, String form, boolean authenticated, Function<String, T> parser) {
+    return parse(send(method, path, form, "application/x-www-form-urlencoded", authenticated ? apiKey : null, null), parser);
+  }
+
+  private int executeFormVoid(String method, String path, String form, boolean authenticated) {
+    return status(send(method, path, form, "application/x-www-form-urlencoded", authenticated ? apiKey : null, null));
+  }
+
+  private int executeVoid(String method, String path, String body, UUID tenantId) {
+    return status(send(method, path, body, "application/json", apiKey, tenantId));
+  }
+
+  private <T> T parse(HttpResponse<String> response, Function<String, T> parser) {
     int status = response.statusCode();
     if (status / 100 == 2) {
       String b = response.body();
@@ -1749,26 +2017,22 @@ public class FusionAuthClient {
     throw error(response);
   }
 
-  private int executeVoid(String method, String path, String body, UUID tenantId) {
-    HttpResponse<String> response = send(method, path, body, tenantId);
-    int status = response.statusCode();
-    if (status / 100 != 2 && status != 404) {
-      throw error(response);
-    }
-    return status;
-  }
-
-  private HttpResponse<String> send(String method, String path, String body, UUID tenantId) {
+  private HttpResponse<String> send(String method, String path, String body, String contentType, String authorization,
+                                    UUID tenantId) {
     try {
       HttpRequest.Builder builder = HttpRequest.newBuilder()
           .uri(URI.create(baseURL + path))
-          .timeout(timeout)
-          .header("Authorization", apiKey);
+          .timeout(timeout);
+      // The OAuth endpoints read the Authorization header as client credentials and reject an API key there, so they
+      // send none.
+      if (authorization != null) {
+        builder.header("Authorization", authorization);
+      }
       if (tenantId != null) {
         builder.header("X-FusionAuth-TenantId", tenantId.toString());
       }
       if (body != null) {
-        builder.header("Content-Type", "application/json");
+        builder.header("Content-Type", contentType);
         builder.method(method, HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8));
       } else {
         builder.method(method, HttpRequest.BodyPublishers.noBody());
@@ -1783,8 +2047,27 @@ public class FusionAuthClient {
     }
   }
 
+  private int status(HttpResponse<String> response) {
+    int status = response.statusCode();
+    if (status / 100 != 2 && status != 404) {
+      throw error(response);
+    }
+    return status;
+  }
+
   private static String encode(Object value) {
     return URLEncoder.encode(value.toString(), StandardCharsets.UTF_8);
+  }
+
+  private static String form(Object... nameValues) {
+    StringBuilder sb = new StringBuilder();
+    for (int i = 0; i + 1 < nameValues.length; i += 2) {
+      Object value = nameValues[i + 1];
+      if (value != null) {
+        sb.append(sb.isEmpty() ? "" : "&").append(nameValues[i]).append("=").append(encode(value));
+      }
+    }
+    return sb.toString();
   }
 
   private static String query(Object... nameValues) {

@@ -19,6 +19,7 @@ public record SystemConfiguration(
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
     LoginRecordConfiguration loginRecordConfiguration,
     String reportTimezone,
+    TokenExchangeAuditLogConfiguration tokenExchangeAuditLogConfiguration,
     SystemTrustedProxyConfiguration trustedProxyConfiguration,
     UIConfiguration uiConfiguration,
     UsageDataConfiguration usageDataConfiguration,
@@ -50,6 +51,7 @@ public record SystemConfiguration(
     private Instant lastUpdateInstant;
     private LoginRecordConfiguration loginRecordConfiguration;
     private String reportTimezone;
+    private TokenExchangeAuditLogConfiguration tokenExchangeAuditLogConfiguration;
     private SystemTrustedProxyConfiguration trustedProxyConfiguration;
     private UIConfiguration uiConfiguration;
     private UsageDataConfiguration usageDataConfiguration;
@@ -62,10 +64,11 @@ public record SystemConfiguration(
     public Builder lastUpdateInstant(Instant lastUpdateInstant) { this.lastUpdateInstant = lastUpdateInstant; return this; }
     public Builder loginRecordConfiguration(LoginRecordConfiguration loginRecordConfiguration) { this.loginRecordConfiguration = loginRecordConfiguration; return this; }
     public Builder reportTimezone(String reportTimezone) { this.reportTimezone = reportTimezone; return this; }
+    public Builder tokenExchangeAuditLogConfiguration(TokenExchangeAuditLogConfiguration tokenExchangeAuditLogConfiguration) { this.tokenExchangeAuditLogConfiguration = tokenExchangeAuditLogConfiguration; return this; }
     public Builder trustedProxyConfiguration(SystemTrustedProxyConfiguration trustedProxyConfiguration) { this.trustedProxyConfiguration = trustedProxyConfiguration; return this; }
     public Builder uiConfiguration(UIConfiguration uiConfiguration) { this.uiConfiguration = uiConfiguration; return this; }
     public Builder usageDataConfiguration(UsageDataConfiguration usageDataConfiguration) { this.usageDataConfiguration = usageDataConfiguration; return this; }
     public Builder webhookEventLogConfiguration(WebhookEventLogConfiguration webhookEventLogConfiguration) { this.webhookEventLogConfiguration = webhookEventLogConfiguration; return this; }
-    public SystemConfiguration build() { return new SystemConfiguration(auditLogConfiguration, corsConfiguration, data, eventLogConfiguration, insertInstant, lastUpdateInstant, loginRecordConfiguration, reportTimezone, trustedProxyConfiguration, uiConfiguration, usageDataConfiguration, webhookEventLogConfiguration); }
+    public SystemConfiguration build() { return new SystemConfiguration(auditLogConfiguration, corsConfiguration, data, eventLogConfiguration, insertInstant, lastUpdateInstant, loginRecordConfiguration, reportTimezone, tokenExchangeAuditLogConfiguration, trustedProxyConfiguration, uiConfiguration, usageDataConfiguration, webhookEventLogConfiguration); }
   }
 }

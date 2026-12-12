@@ -12,6 +12,7 @@ import org.lattejava.fusionauth.domain.internal.XboxIdentityProviderJSON;
 @JSON
 @JSONSubtype("Xbox")
 public record XboxIdentityProvider(
+    Boolean enabled,
     String buttonText,
     String client_id,
     String client_secret,
@@ -48,6 +49,7 @@ public record XboxIdentityProvider(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private String buttonText;
     private String client_id;
     private String client_secret;
@@ -65,6 +67,7 @@ public record XboxIdentityProvider(
     private String source;
     private Map<String, IdentityProviderTenantConfiguration> tenantConfiguration;
     private UUID tenantId;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
     public Builder client_id(String client_id) { this.client_id = client_id; return this; }
     public Builder client_secret(String client_secret) { this.client_secret = client_secret; return this; }
@@ -82,6 +85,6 @@ public record XboxIdentityProvider(
     public Builder source(String source) { this.source = source; return this; }
     public Builder tenantConfiguration(Map<String, IdentityProviderTenantConfiguration> tenantConfiguration) { this.tenantConfiguration = tenantConfiguration; return this; }
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
-    public XboxIdentityProvider build() { return new XboxIdentityProvider(buttonText, client_id, client_secret, scope, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
+    public XboxIdentityProvider build() { return new XboxIdentityProvider(enabled, buttonText, client_id, client_secret, scope, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
   }
 }
