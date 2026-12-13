@@ -22,7 +22,9 @@ The library's only dependency is the compile-time `org.lattejava:json` annotatio
 
 ### Integration tests need a live server
 
-`FusionAuthClientTest` runs against a real FusionAuth at `http://localhost:9014`. A Docker Compose + kickstart setup lives in `src/main/fusionauth/`. The tests **self-skip** (TestNG `SkipException`) if the server is unreachable, so a green `latte test` with skips means the server wasn't running — start it to actually exercise the client. (Note: the TestNG plugin only discovers test classes whose names end in `Test`.)
+`FusionAuthClientTest` runs against a real FusionAuth at `http://localhost:9014`. A Docker Compose + kickstart setup lives in `src/main/fusionauth/`. The tests **self-skip** (TestNG `SkipException`) if the server is unreachable, so a green `latte test` with skips means the server wasn't running — start it to actually exercise the client (`cd src/main/fusionauth && docker compose up -d fusionauth`). (Note: the TestNG plugin only discovers test classes whose names end in `Test`.)
+
+Both compose files (`src/main/fusionauth/` and `src/test/fusionauth/`) default the FusionAuth image to the spec's API version and set `pull_policy: always`, so starting either needs Docker Hub. `FUSIONAUTH_VERSION=<tag>` (e.g. `latest`) overrides the version. The 9014 stack keeps its database volume and FusionAuth migrates it forward on a newer version; run `docker compose down --volumes` before switching back to an older one.
 
 ### Functional suite (opt-in)
 

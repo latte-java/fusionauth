@@ -96,6 +96,13 @@ latte clean      # remove build outputs
 
 The integration tests in `FusionAuthClientTest` exercise the client against a running FusionAuth. They expect a local instance at `http://localhost:9014` (a Docker Compose + kickstart setup lives in `src/main/fusionauth/`) and are skipped automatically if the server is unreachable.
 
+```
+cd src/main/fusionauth && docker compose up -d fusionauth                            # the version the spec describes
+cd src/main/fusionauth && FUSIONAUTH_VERSION=latest docker compose up -d fusionauth  # the newest release
+```
+
+Both compose files (this one and the functional suite's in `src/test/fusionauth/`) default to the FusionAuth version the spec describes and pull the image on every start, so starting either needs access to Docker Hub. `FUSIONAUTH_VERSION` takes any image tag. This stack keeps its database between runs, and FusionAuth migrates the database when it starts on a newer version, so run `docker compose down --volumes` before going back to an older one.
+
 ### Functional tests
 
 An opt-in suite calls every client method against a real FusionAuth. It needs Docker and is not part of `latte test`.
@@ -109,7 +116,7 @@ src/test/fusionauth/run-one.sh GroupTest        # run one class against the serv
 
 The run ends with a count of client methods the tests call; the full list is written to `build/functional-coverage.txt`. Tests for features that need a paid license are skipped unless `FUSIONAUTH_FUNCTIONAL_LICENSE_KEY` is set.
 
-Both compose files run the FusionAuth version the spec describes and pull the image on every start. Set `FUSIONAUTH_VERSION` to test another release, such as `latest`; failures then show what a sync to that release would need to fix.
+With `FUSIONAUTH_VERSION` set, failures show what a sync to that release would need to fix. The suite's stack is removed after every run, so switching versions needs no cleanup.
 
 ## License
 
