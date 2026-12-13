@@ -18,7 +18,7 @@ public record UserAction(
     Boolean includeEmailInEventJSON,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant insertInstant,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
-    LocalizedStrings localizedNames,
+    Map<String, String> localizedNames,
     UUID modifyEmailTemplateId,
     String name,
     List<UserActionOption> options,
@@ -55,7 +55,7 @@ public record UserAction(
     private Boolean includeEmailInEventJSON;
     private Instant insertInstant;
     private Instant lastUpdateInstant;
-    private LocalizedStrings localizedNames;
+    private Map<String, String> localizedNames;
     private UUID modifyEmailTemplateId;
     private String name;
     private List<UserActionOption> options;
@@ -73,7 +73,7 @@ public record UserAction(
     public Builder includeEmailInEventJSON(Boolean includeEmailInEventJSON) { this.includeEmailInEventJSON = includeEmailInEventJSON; return this; }
     public Builder insertInstant(Instant insertInstant) { this.insertInstant = insertInstant; return this; }
     public Builder lastUpdateInstant(Instant lastUpdateInstant) { this.lastUpdateInstant = lastUpdateInstant; return this; }
-    public Builder localizedNames(LocalizedStrings localizedNames) { this.localizedNames = localizedNames; return this; }
+    public Builder localizedNames(Map<String, String> localizedNames) { this.localizedNames = localizedNames; return this; }
     public Builder modifyEmailTemplateId(UUID modifyEmailTemplateId) { this.modifyEmailTemplateId = modifyEmailTemplateId; return this; }
     public Builder name(String name) { this.name = name; return this; }
     public Builder options(List<UserActionOption> options) { this.options = options; return this; }

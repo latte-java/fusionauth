@@ -80,6 +80,23 @@ public class FusionAuthClientTest {
     }
   }
 
+  // FusionAuth can take over ten seconds to accept a new application as an OAuth client when another application was
+  // hard deleted just before it, as the other tests here do. An unknown-client answer is retried until it clears.
+  private DeviceResponse startDeviceGrant(String clientId, String clientSecret) throws InterruptedException {
+    var request = CreateDeviceAuthorizeRequest.builder().client_id(clientId).client_secret(clientSecret).scope("openid").build();
+    long deadline = System.nanoTime() + Duration.ofSeconds(60).toNanos();
+    while (true) {
+      try {
+        return client.createDevice_authorize(request);
+      } catch (FusionAuthException e) {
+        if (e.status != 401 || System.nanoTime() > deadline) {
+          throw e;
+        }
+        Thread.sleep(250);
+      }
+    }
+  }
+
   private static UserRequest userRequest(String email) {
     return UserRequest.builder()
                       .user(User.builder().email(email).password("password").build())
@@ -97,6 +114,90 @@ public class FusionAuthClientTest {
   public void returnsNullOnMissingApplication() {
     ApplicationResponse response = client.retrieveApplicationWithId(UUID.fromString("00000000-0000-0000-0000-0000000000ff"), null);
     Assert.assertNull(response, "a missing application should return null (404)");
+  }
+
+  @Test
+  @SuppressWarnings("deprecation")
+  public void deprecatedOperationNameDelegatesToItsReplacement() {
+    // Use case: an operation name kept as a deprecated alias returns the same result as the name that replaced it.
+    KeySearchResponse current = client.searchKeysByParametersWithId(null, null, null, 1, null, 0);
+    KeySearchResponse deprecated = client.searchKeys(null, null, null, 1, null, 0);
+
+    Assert.assertNotNull(current.total());
+    Assert.assertEquals(deprecated.total(), current.total());
+    Assert.assertEquals(deprecated.keys().size(), 1);
+    Assert.assertEquals(deprecated.keys().getFirst().id(), current.keys().getFirst().id());
+  }
+
+  @Test
+  public void deviceGrantCompletesThroughFormEncodedEndpoints() throws Exception {
+    // Use case: a caller with its own device approval UI drives the whole Device Authorization Grant through the
+    // form-encoded OAuth endpoints, and the device ends up with an access token for the user who approved it.
+    UUID applicationId = UUID.randomUUID();
+    UUID userId = UUID.randomUUID();
+    String email = "it-" + userId + "@example.com";
+    OAuth2Configuration oauth = OAuth2Configuration.builder()
+                                                   .deviceVerificationURL("https://example.com/device")
+                                                   .enabledGrants(Set.of(GrantType.device_code, GrantType.password))
+                                                   .build();
+    Application application = Application.builder().name("IT-device-" + applicationId).oauthConfiguration(oauth).build();
+    ApplicationResponse created = client.createApplicationWithId(applicationId, ApplicationRequest.builder().application(application).build());
+    Assert.assertEquals(created.application().oauthConfiguration().enabledGrants(), Set.of(GrantType.device_code, GrantType.password));
+    String clientId = created.application().oauthConfiguration().clientId();
+    String clientSecret = created.application().oauthConfiguration().clientSecret();
+    client.createUserWithId(userId, userRequest(email));
+
+    try {
+      // The device starts the grant
+      DeviceResponse device = startDeviceGrant(clientId, clientSecret);
+      Assert.assertNotNull(device.device_code());
+      Assert.assertNotNull(device.user_code());
+
+      // The approval UI looks up the code the user typed
+      DeviceUserCodeResponse pending = client.createDeviceUserCode(
+          CreateDeviceUserCodeRequest.builder().client_id(clientId).client_secret(clientSecret).user_code(device.user_code()).build());
+      Assert.assertEquals(pending.user_code(), device.user_code());
+      Assert.assertEquals(pending.client_id(), clientId);
+
+      // The user signs in and approves the device
+      AccessToken userToken = client.createToken(
+          CreateTokenRequest.builder().client_id(clientId).client_secret(clientSecret).grant_type(GrantType.password)
+                            .username(email).password("password").build());
+      Assert.assertNotNull(userToken.access_token());
+
+      DeviceApprovalResponse approval = client.createDeviceApprove(
+          CreateDeviceApproveRequest.builder().client_id(clientId).client_secret(clientSecret)
+                                    .token(userToken.access_token()).user_code(device.user_code()).build());
+      Assert.assertEquals(approval.deviceGrantStatus(), "Approved");
+      Assert.assertEquals(approval.userId(), userId);
+
+      // The device exchanges its code for a token
+      AccessToken deviceToken = client.createToken(
+          CreateTokenRequest.builder().client_id(clientId).client_secret(clientSecret)
+                            .grant_type(GrantType.device_code).device_code(device.device_code()).build());
+      Assert.assertNotNull(deviceToken.access_token());
+      Assert.assertEquals(deviceToken.userId(), userId);
+
+      Assert.assertNotNull(client.createIntrospect(
+          CreateIntrospectRequest.builder().client_id(clientId).client_secret(clientSecret).token(deviceToken.access_token()).build()));
+    } finally {
+      client.deleteUserWithId(userId, true, UserDeleteSingleRequest.builder().build());
+      client.deleteApplicationWithId(applicationId, true, null);
+    }
+  }
+
+  @Test
+  public void formEncodedEndpointFailureCarriesTheOAuthError() {
+    // Use case: an OAuth endpoint rejects the request, and the exception carries the status and the OAuth error body
+    // even though that body is not the standard errors object.
+    try {
+      client.createToken(CreateTokenRequest.builder().client_id("not-a-client").grant_type(GrantType.password)
+                                           .username("nobody@example.com").password("password").build());
+      Assert.fail("expected FusionAuthException for the unknown client");
+    } catch (FusionAuthException e) {
+      Assert.assertEquals(e.status, 401);
+      Assert.assertTrue(e.rawBody.contains("invalid_client"), e.rawBody);
+    }
   }
 
   // Verifies Errors.fieldErrors deserializes as a typed Map<String, List<Error>>: creating an

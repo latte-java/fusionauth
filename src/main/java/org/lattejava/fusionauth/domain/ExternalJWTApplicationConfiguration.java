@@ -11,6 +11,7 @@ import org.lattejava.fusionauth.domain.internal.ExternalJWTApplicationConfigurat
 
 @JSON
 public record ExternalJWTApplicationConfiguration(
+    Boolean enabled,
     Map<String, Object> data,
     Boolean createRegistration) {
   public static Builder builder() { return new Builder(); }
@@ -32,10 +33,12 @@ public record ExternalJWTApplicationConfiguration(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private Map<String, Object> data;
     private Boolean createRegistration;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder createRegistration(Boolean createRegistration) { this.createRegistration = createRegistration; return this; }
-    public ExternalJWTApplicationConfiguration build() { return new ExternalJWTApplicationConfiguration(data, createRegistration); }
+    public ExternalJWTApplicationConfiguration build() { return new ExternalJWTApplicationConfiguration(enabled, data, createRegistration); }
   }
 }

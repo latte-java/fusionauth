@@ -12,6 +12,7 @@ import org.lattejava.fusionauth.domain.internal.EmailConfigurationJSON;
 @JSON
 public record EmailConfiguration(
     List<EmailHeader> additionalHeaders,
+    UUID adminTwoFactorMethodRemoveEmailTemplateId,
     Boolean debug,
     String defaultFromEmail,
     String defaultFromName,
@@ -60,6 +61,7 @@ public record EmailConfiguration(
 
   public static final class Builder {
     private List<EmailHeader> additionalHeaders;
+    private UUID adminTwoFactorMethodRemoveEmailTemplateId;
     private Boolean debug;
     private String defaultFromEmail;
     private String defaultFromName;
@@ -89,6 +91,7 @@ public record EmailConfiguration(
     private Boolean verifyEmail;
     private Boolean verifyEmailWhenChanged;
     public Builder additionalHeaders(List<EmailHeader> additionalHeaders) { this.additionalHeaders = additionalHeaders; return this; }
+    public Builder adminTwoFactorMethodRemoveEmailTemplateId(UUID adminTwoFactorMethodRemoveEmailTemplateId) { this.adminTwoFactorMethodRemoveEmailTemplateId = adminTwoFactorMethodRemoveEmailTemplateId; return this; }
     public Builder debug(Boolean debug) { this.debug = debug; return this; }
     public Builder defaultFromEmail(String defaultFromEmail) { this.defaultFromEmail = defaultFromEmail; return this; }
     public Builder defaultFromName(String defaultFromName) { this.defaultFromName = defaultFromName; return this; }
@@ -117,6 +120,6 @@ public record EmailConfiguration(
     public Builder verificationStrategy(VerificationStrategy verificationStrategy) { this.verificationStrategy = verificationStrategy; return this; }
     public Builder verifyEmail(Boolean verifyEmail) { this.verifyEmail = verifyEmail; return this; }
     public Builder verifyEmailWhenChanged(Boolean verifyEmailWhenChanged) { this.verifyEmailWhenChanged = verifyEmailWhenChanged; return this; }
-    public EmailConfiguration build() { return new EmailConfiguration(additionalHeaders, debug, defaultFromEmail, defaultFromName, emailUpdateEmailTemplateId, emailVerifiedEmailTemplateId, forgotPasswordEmailTemplateId, host, implicitEmailVerificationAllowed, loginIdInUseOnCreateEmailTemplateId, loginIdInUseOnUpdateEmailTemplateId, loginNewDeviceEmailTemplateId, loginSuspiciousEmailTemplateId, password, passwordResetSuccessEmailTemplateId, passwordUpdateEmailTemplateId, passwordlessEmailTemplateId, port, properties, security, setPasswordEmailTemplateId, twoFactorMethodAddEmailTemplateId, twoFactorMethodRemoveEmailTemplateId, unverified, username, verificationEmailTemplateId, verificationStrategy, verifyEmail, verifyEmailWhenChanged); }
+    public EmailConfiguration build() { return new EmailConfiguration(additionalHeaders, adminTwoFactorMethodRemoveEmailTemplateId, debug, defaultFromEmail, defaultFromName, emailUpdateEmailTemplateId, emailVerifiedEmailTemplateId, forgotPasswordEmailTemplateId, host, implicitEmailVerificationAllowed, loginIdInUseOnCreateEmailTemplateId, loginIdInUseOnUpdateEmailTemplateId, loginNewDeviceEmailTemplateId, loginSuspiciousEmailTemplateId, password, passwordResetSuccessEmailTemplateId, passwordUpdateEmailTemplateId, passwordlessEmailTemplateId, port, properties, security, setPasswordEmailTemplateId, twoFactorMethodAddEmailTemplateId, twoFactorMethodRemoveEmailTemplateId, unverified, username, verificationEmailTemplateId, verificationStrategy, verifyEmail, verifyEmailWhenChanged); }
   }
 }

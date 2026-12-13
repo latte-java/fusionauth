@@ -12,6 +12,7 @@ import org.lattejava.fusionauth.domain.internal.TwitterIdentityProviderJSON;
 @JSON
 @JSONSubtype("Twitter")
 public record TwitterIdentityProvider(
+    Boolean enabled,
     String buttonText,
     String consumerKey,
     String consumerSecret,
@@ -47,6 +48,7 @@ public record TwitterIdentityProvider(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private String buttonText;
     private String consumerKey;
     private String consumerSecret;
@@ -63,6 +65,7 @@ public record TwitterIdentityProvider(
     private String source;
     private Map<String, IdentityProviderTenantConfiguration> tenantConfiguration;
     private UUID tenantId;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
     public Builder consumerKey(String consumerKey) { this.consumerKey = consumerKey; return this; }
     public Builder consumerSecret(String consumerSecret) { this.consumerSecret = consumerSecret; return this; }
@@ -79,6 +82,6 @@ public record TwitterIdentityProvider(
     public Builder source(String source) { this.source = source; return this; }
     public Builder tenantConfiguration(Map<String, IdentityProviderTenantConfiguration> tenantConfiguration) { this.tenantConfiguration = tenantConfiguration; return this; }
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
-    public TwitterIdentityProvider build() { return new TwitterIdentityProvider(buttonText, consumerKey, consumerSecret, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
+    public TwitterIdentityProvider build() { return new TwitterIdentityProvider(enabled, buttonText, consumerKey, consumerSecret, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
   }
 }

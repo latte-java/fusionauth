@@ -12,9 +12,11 @@ import org.lattejava.fusionauth.domain.internal.ExternalJWTIdentityProviderJSON;
 @JSON
 @JSONSubtype("ExternalJWT")
 public record ExternalJWTIdentityProvider(
+    Boolean enabled,
     Map<String, String> claimMap,
     Set<String> domains,
     UUID defaultKeyId,
+    List<UUID> verificationKeyIds,
     String headerKeyParameter,
     IdentityProviderOauth2Configuration oauth2,
     String uniqueIdentityClaim,
@@ -50,9 +52,11 @@ public record ExternalJWTIdentityProvider(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private Map<String, String> claimMap;
     private Set<String> domains;
     private UUID defaultKeyId;
+    private List<UUID> verificationKeyIds;
     private String headerKeyParameter;
     private IdentityProviderOauth2Configuration oauth2;
     private String uniqueIdentityClaim;
@@ -69,9 +73,11 @@ public record ExternalJWTIdentityProvider(
     private String source;
     private Map<String, IdentityProviderTenantConfiguration> tenantConfiguration;
     private UUID tenantId;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder claimMap(Map<String, String> claimMap) { this.claimMap = claimMap; return this; }
     public Builder domains(Set<String> domains) { this.domains = domains; return this; }
     public Builder defaultKeyId(UUID defaultKeyId) { this.defaultKeyId = defaultKeyId; return this; }
+    public Builder verificationKeyIds(List<UUID> verificationKeyIds) { this.verificationKeyIds = verificationKeyIds; return this; }
     public Builder headerKeyParameter(String headerKeyParameter) { this.headerKeyParameter = headerKeyParameter; return this; }
     public Builder oauth2(IdentityProviderOauth2Configuration oauth2) { this.oauth2 = oauth2; return this; }
     public Builder uniqueIdentityClaim(String uniqueIdentityClaim) { this.uniqueIdentityClaim = uniqueIdentityClaim; return this; }
@@ -88,6 +94,6 @@ public record ExternalJWTIdentityProvider(
     public Builder source(String source) { this.source = source; return this; }
     public Builder tenantConfiguration(Map<String, IdentityProviderTenantConfiguration> tenantConfiguration) { this.tenantConfiguration = tenantConfiguration; return this; }
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
-    public ExternalJWTIdentityProvider build() { return new ExternalJWTIdentityProvider(claimMap, domains, defaultKeyId, headerKeyParameter, oauth2, uniqueIdentityClaim, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
+    public ExternalJWTIdentityProvider build() { return new ExternalJWTIdentityProvider(enabled, claimMap, domains, defaultKeyId, verificationKeyIds, headerKeyParameter, oauth2, uniqueIdentityClaim, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
   }
 }

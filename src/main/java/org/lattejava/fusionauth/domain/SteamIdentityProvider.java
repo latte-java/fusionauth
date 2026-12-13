@@ -12,6 +12,7 @@ import org.lattejava.fusionauth.domain.internal.SteamIdentityProviderJSON;
 @JSON
 @JSONSubtype("Steam")
 public record SteamIdentityProvider(
+    Boolean enabled,
     SteamAPIMode apiMode,
     String buttonText,
     String client_id,
@@ -49,6 +50,7 @@ public record SteamIdentityProvider(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private SteamAPIMode apiMode;
     private String buttonText;
     private String client_id;
@@ -67,6 +69,7 @@ public record SteamIdentityProvider(
     private String source;
     private Map<String, IdentityProviderTenantConfiguration> tenantConfiguration;
     private UUID tenantId;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder apiMode(SteamAPIMode apiMode) { this.apiMode = apiMode; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
     public Builder client_id(String client_id) { this.client_id = client_id; return this; }
@@ -85,6 +88,6 @@ public record SteamIdentityProvider(
     public Builder source(String source) { this.source = source; return this; }
     public Builder tenantConfiguration(Map<String, IdentityProviderTenantConfiguration> tenantConfiguration) { this.tenantConfiguration = tenantConfiguration; return this; }
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
-    public SteamIdentityProvider build() { return new SteamIdentityProvider(apiMode, buttonText, client_id, scope, webAPIKey, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
+    public SteamIdentityProvider build() { return new SteamIdentityProvider(enabled, apiMode, buttonText, client_id, scope, webAPIKey, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
   }
 }

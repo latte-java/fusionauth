@@ -12,6 +12,7 @@ import org.lattejava.fusionauth.domain.internal.SAMLv2IdentityProviderJSON;
 @JSON
 @JSONSubtype("SAMLv2")
 public record SAMLv2IdentityProvider(
+    Boolean enabled,
     Set<String> domains,
     SAMLv2AssertionConfiguration assertionConfiguration,
     String buttonImageURL,
@@ -28,6 +29,7 @@ public record SAMLv2IdentityProvider(
     SAMLv2AssertionDecryptionConfiguration assertionDecryptionConfiguration,
     String emailClaim,
     UUID keyId,
+    List<UUID> verificationKeyIds,
     String uniqueIdClaim,
     Boolean useNameIdForEmail,
     String usernameClaim) implements IdentityProviderField {
@@ -50,6 +52,7 @@ public record SAMLv2IdentityProvider(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private Set<String> domains;
     private SAMLv2AssertionConfiguration assertionConfiguration;
     private String buttonImageURL;
@@ -66,9 +69,11 @@ public record SAMLv2IdentityProvider(
     private SAMLv2AssertionDecryptionConfiguration assertionDecryptionConfiguration;
     private String emailClaim;
     private UUID keyId;
+    private List<UUID> verificationKeyIds;
     private String uniqueIdClaim;
     private Boolean useNameIdForEmail;
     private String usernameClaim;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder domains(Set<String> domains) { this.domains = domains; return this; }
     public Builder assertionConfiguration(SAMLv2AssertionConfiguration assertionConfiguration) { this.assertionConfiguration = assertionConfiguration; return this; }
     public Builder buttonImageURL(String buttonImageURL) { this.buttonImageURL = buttonImageURL; return this; }
@@ -85,9 +90,10 @@ public record SAMLv2IdentityProvider(
     public Builder assertionDecryptionConfiguration(SAMLv2AssertionDecryptionConfiguration assertionDecryptionConfiguration) { this.assertionDecryptionConfiguration = assertionDecryptionConfiguration; return this; }
     public Builder emailClaim(String emailClaim) { this.emailClaim = emailClaim; return this; }
     public Builder keyId(UUID keyId) { this.keyId = keyId; return this; }
+    public Builder verificationKeyIds(List<UUID> verificationKeyIds) { this.verificationKeyIds = verificationKeyIds; return this; }
     public Builder uniqueIdClaim(String uniqueIdClaim) { this.uniqueIdClaim = uniqueIdClaim; return this; }
     public Builder useNameIdForEmail(Boolean useNameIdForEmail) { this.useNameIdForEmail = useNameIdForEmail; return this; }
     public Builder usernameClaim(String usernameClaim) { this.usernameClaim = usernameClaim; return this; }
-    public SAMLv2IdentityProvider build() { return new SAMLv2IdentityProvider(domains, assertionConfiguration, buttonImageURL, buttonText, idpEndpoint, idpInitiatedConfiguration, issuer, loginHintConfiguration, nameIdFormat, postRequest, requestSigningKeyId, signRequest, xmlSignatureC14nMethod, assertionDecryptionConfiguration, emailClaim, keyId, uniqueIdClaim, useNameIdForEmail, usernameClaim); }
+    public SAMLv2IdentityProvider build() { return new SAMLv2IdentityProvider(enabled, domains, assertionConfiguration, buttonImageURL, buttonText, idpEndpoint, idpInitiatedConfiguration, issuer, loginHintConfiguration, nameIdFormat, postRequest, requestSigningKeyId, signRequest, xmlSignatureC14nMethod, assertionDecryptionConfiguration, emailClaim, keyId, verificationKeyIds, uniqueIdClaim, useNameIdForEmail, usernameClaim); }
   }
 }

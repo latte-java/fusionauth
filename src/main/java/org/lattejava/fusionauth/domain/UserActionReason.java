@@ -15,7 +15,7 @@ public record UserActionReason(
     UUID id,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant insertInstant,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
-    LocalizedStrings localizedTexts,
+    Map<String, String> localizedTexts,
     String text) {
   public static Builder builder() { return new Builder(); }
 
@@ -40,13 +40,13 @@ public record UserActionReason(
     private UUID id;
     private Instant insertInstant;
     private Instant lastUpdateInstant;
-    private LocalizedStrings localizedTexts;
+    private Map<String, String> localizedTexts;
     private String text;
     public Builder code(String code) { this.code = code; return this; }
     public Builder id(UUID id) { this.id = id; return this; }
     public Builder insertInstant(Instant insertInstant) { this.insertInstant = insertInstant; return this; }
     public Builder lastUpdateInstant(Instant lastUpdateInstant) { this.lastUpdateInstant = lastUpdateInstant; return this; }
-    public Builder localizedTexts(LocalizedStrings localizedTexts) { this.localizedTexts = localizedTexts; return this; }
+    public Builder localizedTexts(Map<String, String> localizedTexts) { this.localizedTexts = localizedTexts; return this; }
     public Builder text(String text) { this.text = text; return this; }
     public UserActionReason build() { return new UserActionReason(code, id, insertInstant, lastUpdateInstant, localizedTexts, text); }
   }

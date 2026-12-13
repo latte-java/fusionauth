@@ -23,6 +23,7 @@ public record SAMLv2Configuration(
     SAMLv2Logout logout,
     String logoutURL,
     Boolean requireSignedRequests,
+    List<UUID> verificationKeyIds,
     CanonicalizationMethod xmlSignatureC14nMethod,
     XMLSignatureLocation xmlSignatureLocation,
     String callbackURL,
@@ -58,6 +59,7 @@ public record SAMLv2Configuration(
     private SAMLv2Logout logout;
     private String logoutURL;
     private Boolean requireSignedRequests;
+    private List<UUID> verificationKeyIds;
     private CanonicalizationMethod xmlSignatureC14nMethod;
     private XMLSignatureLocation xmlSignatureLocation;
     private String callbackURL;
@@ -74,10 +76,11 @@ public record SAMLv2Configuration(
     public Builder logout(SAMLv2Logout logout) { this.logout = logout; return this; }
     public Builder logoutURL(String logoutURL) { this.logoutURL = logoutURL; return this; }
     public Builder requireSignedRequests(Boolean requireSignedRequests) { this.requireSignedRequests = requireSignedRequests; return this; }
+    public Builder verificationKeyIds(List<UUID> verificationKeyIds) { this.verificationKeyIds = verificationKeyIds; return this; }
     public Builder xmlSignatureC14nMethod(CanonicalizationMethod xmlSignatureC14nMethod) { this.xmlSignatureC14nMethod = xmlSignatureC14nMethod; return this; }
     public Builder xmlSignatureLocation(XMLSignatureLocation xmlSignatureLocation) { this.xmlSignatureLocation = xmlSignatureLocation; return this; }
     public Builder callbackURL(String callbackURL) { this.callbackURL = callbackURL; return this; }
     public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
-    public SAMLv2Configuration build() { return new SAMLv2Configuration(assertionEncryptionConfiguration, audience, authorizedRedirectURLs, debug, defaultVerificationKeyId, initiatedLogin, issuer, keyId, loginHintConfiguration, logout, logoutURL, requireSignedRequests, xmlSignatureC14nMethod, xmlSignatureLocation, callbackURL, enabled); }
+    public SAMLv2Configuration build() { return new SAMLv2Configuration(assertionEncryptionConfiguration, audience, authorizedRedirectURLs, debug, defaultVerificationKeyId, initiatedLogin, issuer, keyId, loginHintConfiguration, logout, logoutURL, requireSignedRequests, verificationKeyIds, xmlSignatureC14nMethod, xmlSignatureLocation, callbackURL, enabled); }
   }
 }

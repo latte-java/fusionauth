@@ -11,6 +11,7 @@ import org.lattejava.fusionauth.domain.internal.EntityJSON;
 
 @JSON
 public record Entity(
+    Boolean actAsTokenExchangeClient,
     Map<String, Object> data,
     String clientId,
     String clientSecret,
@@ -40,6 +41,7 @@ public record Entity(
   }
 
   public static final class Builder {
+    private Boolean actAsTokenExchangeClient;
     private Map<String, Object> data;
     private String clientId;
     private String clientSecret;
@@ -50,6 +52,7 @@ public record Entity(
     private UUID parentId;
     private UUID tenantId;
     private EntityType type;
+    public Builder actAsTokenExchangeClient(Boolean actAsTokenExchangeClient) { this.actAsTokenExchangeClient = actAsTokenExchangeClient; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder clientId(String clientId) { this.clientId = clientId; return this; }
     public Builder clientSecret(String clientSecret) { this.clientSecret = clientSecret; return this; }
@@ -60,6 +63,6 @@ public record Entity(
     public Builder parentId(UUID parentId) { this.parentId = parentId; return this; }
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
     public Builder type(EntityType type) { this.type = type; return this; }
-    public Entity build() { return new Entity(data, clientId, clientSecret, id, insertInstant, lastUpdateInstant, name, parentId, tenantId, type); }
+    public Entity build() { return new Entity(actAsTokenExchangeClient, data, clientId, clientSecret, id, insertInstant, lastUpdateInstant, name, parentId, tenantId, type); }
   }
 }

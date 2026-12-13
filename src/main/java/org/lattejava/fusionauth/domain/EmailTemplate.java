@@ -19,10 +19,10 @@ public record EmailTemplate(
     UUID id,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant insertInstant,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
-    LocalizedStrings localizedFromNames,
-    LocalizedStrings localizedHtmlTemplates,
-    LocalizedStrings localizedSubjects,
-    LocalizedStrings localizedTextTemplates,
+    Map<String, String> localizedFromNames,
+    Map<String, String> localizedHtmlTemplates,
+    Map<String, String> localizedSubjects,
+    Map<String, String> localizedTextTemplates,
     String name) {
   public static Builder builder() { return new Builder(); }
 
@@ -51,10 +51,10 @@ public record EmailTemplate(
     private UUID id;
     private Instant insertInstant;
     private Instant lastUpdateInstant;
-    private LocalizedStrings localizedFromNames;
-    private LocalizedStrings localizedHtmlTemplates;
-    private LocalizedStrings localizedSubjects;
-    private LocalizedStrings localizedTextTemplates;
+    private Map<String, String> localizedFromNames;
+    private Map<String, String> localizedHtmlTemplates;
+    private Map<String, String> localizedSubjects;
+    private Map<String, String> localizedTextTemplates;
     private String name;
     public Builder defaultFromName(String defaultFromName) { this.defaultFromName = defaultFromName; return this; }
     public Builder defaultHtmlTemplate(String defaultHtmlTemplate) { this.defaultHtmlTemplate = defaultHtmlTemplate; return this; }
@@ -64,10 +64,10 @@ public record EmailTemplate(
     public Builder id(UUID id) { this.id = id; return this; }
     public Builder insertInstant(Instant insertInstant) { this.insertInstant = insertInstant; return this; }
     public Builder lastUpdateInstant(Instant lastUpdateInstant) { this.lastUpdateInstant = lastUpdateInstant; return this; }
-    public Builder localizedFromNames(LocalizedStrings localizedFromNames) { this.localizedFromNames = localizedFromNames; return this; }
-    public Builder localizedHtmlTemplates(LocalizedStrings localizedHtmlTemplates) { this.localizedHtmlTemplates = localizedHtmlTemplates; return this; }
-    public Builder localizedSubjects(LocalizedStrings localizedSubjects) { this.localizedSubjects = localizedSubjects; return this; }
-    public Builder localizedTextTemplates(LocalizedStrings localizedTextTemplates) { this.localizedTextTemplates = localizedTextTemplates; return this; }
+    public Builder localizedFromNames(Map<String, String> localizedFromNames) { this.localizedFromNames = localizedFromNames; return this; }
+    public Builder localizedHtmlTemplates(Map<String, String> localizedHtmlTemplates) { this.localizedHtmlTemplates = localizedHtmlTemplates; return this; }
+    public Builder localizedSubjects(Map<String, String> localizedSubjects) { this.localizedSubjects = localizedSubjects; return this; }
+    public Builder localizedTextTemplates(Map<String, String> localizedTextTemplates) { this.localizedTextTemplates = localizedTextTemplates; return this; }
     public Builder name(String name) { this.name = name; return this; }
     public EmailTemplate build() { return new EmailTemplate(defaultFromName, defaultHtmlTemplate, defaultSubject, defaultTextTemplate, fromEmail, id, insertInstant, lastUpdateInstant, localizedFromNames, localizedHtmlTemplates, localizedSubjects, localizedTextTemplates, name); }
   }

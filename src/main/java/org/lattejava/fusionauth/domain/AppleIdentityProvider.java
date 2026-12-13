@@ -12,6 +12,7 @@ import org.lattejava.fusionauth.domain.internal.AppleIdentityProviderJSON;
 @JSON
 @JSONSubtype("Apple")
 public record AppleIdentityProvider(
+    Boolean enabled,
     String bundleId,
     String buttonText,
     UUID keyId,
@@ -50,6 +51,7 @@ public record AppleIdentityProvider(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private String bundleId;
     private String buttonText;
     private UUID keyId;
@@ -69,6 +71,7 @@ public record AppleIdentityProvider(
     private String source;
     private Map<String, IdentityProviderTenantConfiguration> tenantConfiguration;
     private UUID tenantId;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder bundleId(String bundleId) { this.bundleId = bundleId; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
     public Builder keyId(UUID keyId) { this.keyId = keyId; return this; }
@@ -88,6 +91,6 @@ public record AppleIdentityProvider(
     public Builder source(String source) { this.source = source; return this; }
     public Builder tenantConfiguration(Map<String, IdentityProviderTenantConfiguration> tenantConfiguration) { this.tenantConfiguration = tenantConfiguration; return this; }
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
-    public AppleIdentityProvider build() { return new AppleIdentityProvider(bundleId, buttonText, keyId, scope, servicesId, teamId, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
+    public AppleIdentityProvider build() { return new AppleIdentityProvider(enabled, bundleId, buttonText, keyId, scope, servicesId, teamId, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
   }
 }

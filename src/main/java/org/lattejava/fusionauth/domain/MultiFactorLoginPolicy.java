@@ -5,6 +5,8 @@
 package org.lattejava.fusionauth.domain;
 
 public enum MultiFactorLoginPolicy {
+  ChallengeOnHighRisk,
+  ChallengeOnMediumRisk,
   Disabled,
   Enabled,
   Required

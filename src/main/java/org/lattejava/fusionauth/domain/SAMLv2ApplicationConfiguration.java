@@ -11,6 +11,7 @@ import org.lattejava.fusionauth.domain.internal.SAMLv2ApplicationConfigurationJS
 
 @JSON
 public record SAMLv2ApplicationConfiguration(
+    Boolean enabled,
     String buttonImageURL,
     String buttonText,
     Map<String, Object> data,
@@ -34,14 +35,16 @@ public record SAMLv2ApplicationConfiguration(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private String buttonImageURL;
     private String buttonText;
     private Map<String, Object> data;
     private Boolean createRegistration;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder buttonImageURL(String buttonImageURL) { this.buttonImageURL = buttonImageURL; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder createRegistration(Boolean createRegistration) { this.createRegistration = createRegistration; return this; }
-    public SAMLv2ApplicationConfiguration build() { return new SAMLv2ApplicationConfiguration(buttonImageURL, buttonText, data, createRegistration); }
+    public SAMLv2ApplicationConfiguration build() { return new SAMLv2ApplicationConfiguration(enabled, buttonImageURL, buttonText, data, createRegistration); }
   }
 }

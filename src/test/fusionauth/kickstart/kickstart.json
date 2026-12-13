@@ -1,0 +1,50 @@
+{
+  "variables": {
+    "adminEmail": "admin@functional.test",
+    "adminPassword": "functional-password",
+    "apiKey": "functional-0b9c1f6e-7a44-4c52-9d0e-not-for-prod",
+    "defaultTenantId": "f0000000-0000-4000-8000-000000000001",
+    "adminUserId": "f0000000-0000-4000-8000-000000000002"
+  },
+  "apiKeys": [
+    {
+      "key": "#{apiKey}",
+      "description": "Unrestricted API key for the functional tests",
+      "keyManager": true
+    }
+  ],
+  "requests": [
+    {
+      "method": "PATCH",
+      "url": "/api/tenant/#{defaultTenantId}",
+      "body": {
+        "tenant": {
+          "emailConfiguration": {
+            "host": "mail",
+            "port": 1025
+          },
+          "issuer": "functional.test"
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "/api/user/registration/#{adminUserId}",
+      "body": {
+        "registration": {
+          "applicationId": "#{FUSIONAUTH_APPLICATION_ID}",
+          "roles": [
+            "admin"
+          ]
+        },
+        "skipRegistrationVerification": true,
+        "user": {
+          "email": "#{adminEmail}",
+          "firstName": "Functional",
+          "lastName": "Admin",
+          "password": "#{adminPassword}"
+        }
+      }
+    }
+  ]
+}

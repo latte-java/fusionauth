@@ -1,11 +1,11 @@
 # FusionAuth Java Client
 
-A zero-dependency Java client for the [FusionAuth](https://fusionauth.io) API, generated clean-room from the FusionAuth OpenAPI specification (API version 1.67.0).
+A zero-dependency Java client for the [FusionAuth](https://fusionauth.io) API, generated clean-room from the FusionAuth OpenAPI specification (API version 1.72.0).
 
 The library has two layers:
 
-- **Domain models** (`org.lattejava.fusionauth.domain`) — a Java `record` for every schema in the spec (~600 records plus enums and the polymorphic `IdentityProviderField` hierarchy). Each record has a fluent `Builder` and `toJSON()` / `fromJSON(...)` methods. JSON is handled at compile time by the [Latte JSON](https://github.com/lattejava/json) annotation processor — there is no runtime JSON dependency and no reflection.
-- **HTTP client** (`org.lattejava.fusionauth.FusionAuthClient`) — one synchronous method per API operation (322 in total), built on the JDK's `java.net.http.HttpClient`.
+- **Domain models** (`org.lattejava.fusionauth.domain`) — a Java `record` for every schema in the spec (~650 records plus enums and four sealed type hierarchies: identity providers, messengers, connectors and message templates). Each record has a fluent `Builder` and `toJSON()` / `fromJSON(...)` methods. JSON is handled at compile time by the [Latte JSON](https://github.com/lattejava/json) annotation processor — there is no runtime JSON dependency and no reflection.
+- **HTTP client** (`org.lattejava.fusionauth.FusionAuthClient`) — one synchronous method per API operation (366 in total), built on the JDK's `java.net.http.HttpClient`.
 
 ## Requirements
 
@@ -95,6 +95,28 @@ latte clean      # remove build outputs
 ```
 
 The integration tests in `FusionAuthClientTest` exercise the client against a running FusionAuth. They expect a local instance at `http://localhost:9014` (a Docker Compose + kickstart setup lives in `src/main/fusionauth/`) and are skipped automatically if the server is unreachable.
+
+```
+cd src/main/fusionauth && docker compose up -d fusionauth                            # the version the spec describes
+cd src/main/fusionauth && FUSIONAUTH_VERSION=latest docker compose up -d fusionauth  # the newest release
+```
+
+Both compose files (this one and the functional suite's in `src/test/fusionauth/`) default to the FusionAuth version the spec describes and pull the image on every start, so starting either needs access to Docker Hub. `FUSIONAUTH_VERSION` takes any image tag. This stack keeps its database between runs, and FusionAuth migrates the database when it starts on a newer version, so run `docker compose down --volumes` before going back to an older one.
+
+### Functional tests
+
+An opt-in suite calls every client method against a real FusionAuth. It needs Docker and is not part of `latte test`.
+
+```
+latte functional                                # start a throwaway FusionAuth, run the suite, remove it
+FUSIONAUTH_FUNCTIONAL_KEEP=1 latte functional   # same, but leave the server running on port 9015
+FUSIONAUTH_VERSION=latest latte functional      # run against the newest FusionAuth release instead of the spec version
+src/test/fusionauth/run-one.sh GroupTest        # run one class against the server left running
+```
+
+The run ends with a count of client methods the tests call; the full list is written to `build/functional-coverage.txt`. Tests for features that need a paid license are skipped unless `FUSIONAUTH_FUNCTIONAL_LICENSE_KEY` is set.
+
+With `FUSIONAUTH_VERSION` set, failures show what a sync to that release would need to fix. The suite's stack is removed after every run, so switching versions needs no cleanup.
 
 ## License
 

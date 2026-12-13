@@ -11,6 +11,7 @@ import org.lattejava.fusionauth.domain.internal.NintendoApplicationConfiguration
 
 @JSON
 public record NintendoApplicationConfiguration(
+    Boolean enabled,
     String buttonText,
     String client_id,
     String client_secret,
@@ -39,6 +40,7 @@ public record NintendoApplicationConfiguration(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private String buttonText;
     private String client_id;
     private String client_secret;
@@ -48,6 +50,7 @@ public record NintendoApplicationConfiguration(
     private String usernameClaim;
     private Map<String, Object> data;
     private Boolean createRegistration;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
     public Builder client_id(String client_id) { this.client_id = client_id; return this; }
     public Builder client_secret(String client_secret) { this.client_secret = client_secret; return this; }
@@ -57,6 +60,6 @@ public record NintendoApplicationConfiguration(
     public Builder usernameClaim(String usernameClaim) { this.usernameClaim = usernameClaim; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder createRegistration(Boolean createRegistration) { this.createRegistration = createRegistration; return this; }
-    public NintendoApplicationConfiguration build() { return new NintendoApplicationConfiguration(buttonText, client_id, client_secret, emailClaim, scope, uniqueIdClaim, usernameClaim, data, createRegistration); }
+    public NintendoApplicationConfiguration build() { return new NintendoApplicationConfiguration(enabled, buttonText, client_id, client_secret, emailClaim, scope, uniqueIdClaim, usernameClaim, data, createRegistration); }
   }
 }

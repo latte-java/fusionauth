@@ -44,7 +44,19 @@ target(name: "build", description: "Compiles and JARs the project") {
 }
 
 target(name: "test", description: "Runs the project's tests", dependsOn: ["build"]) {
-  javaTestNG.test()
+  javaTestNG.test(exclude: ["functional"])
+}
+
+target(name: "functional", description: "Starts a throwaway FusionAuth in Docker and runs the functional tests against it", dependsOn: ["build"]) {
+  try {
+    file.execute(cmd: "src/test/fusionauth/up.sh")
+    javaTestNG.test(groups: ["functional"])
+  } finally {
+    file.execute(cmd: "ruby src/test/fusionauth/coverage.rb")
+    if (System.getenv("FUSIONAUTH_FUNCTIONAL_KEEP") == null) {
+      file.execute(cmd: "docker compose --file src/test/fusionauth/docker-compose.yml down --volumes")
+    }
+  }
 }
 
 target(name: "int", description: "Releases a local integration build of the project", dependsOn: ["test"]) {

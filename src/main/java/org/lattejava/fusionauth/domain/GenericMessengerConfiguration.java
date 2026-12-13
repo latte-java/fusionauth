@@ -10,9 +10,10 @@ import module org.lattejava.json;
 import org.lattejava.fusionauth.domain.internal.GenericMessengerConfigurationJSON;
 
 @JSON
+@JSONSubtype("Generic")
 public record GenericMessengerConfiguration(
     Integer connectTimeout,
-    HTTPHeaders headers,
+    Map<String, String> headers,
     String httpAuthenticationPassword,
     String httpAuthenticationUsername,
     Integer readTimeout,
@@ -25,8 +26,7 @@ public record GenericMessengerConfiguration(
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
     Set<String> messageTypes,
     String name,
-    String transport,
-    MessengerType type) {
+    String transport) implements BaseMessengerConfiguration {
   public static Builder builder() { return new Builder(); }
 
   public String toJSON() {
@@ -47,7 +47,7 @@ public record GenericMessengerConfiguration(
 
   public static final class Builder {
     private Integer connectTimeout;
-    private HTTPHeaders headers;
+    private Map<String, String> headers;
     private String httpAuthenticationPassword;
     private String httpAuthenticationUsername;
     private Integer readTimeout;
@@ -61,9 +61,8 @@ public record GenericMessengerConfiguration(
     private Set<String> messageTypes;
     private String name;
     private String transport;
-    private MessengerType type;
     public Builder connectTimeout(Integer connectTimeout) { this.connectTimeout = connectTimeout; return this; }
-    public Builder headers(HTTPHeaders headers) { this.headers = headers; return this; }
+    public Builder headers(Map<String, String> headers) { this.headers = headers; return this; }
     public Builder httpAuthenticationPassword(String httpAuthenticationPassword) { this.httpAuthenticationPassword = httpAuthenticationPassword; return this; }
     public Builder httpAuthenticationUsername(String httpAuthenticationUsername) { this.httpAuthenticationUsername = httpAuthenticationUsername; return this; }
     public Builder readTimeout(Integer readTimeout) { this.readTimeout = readTimeout; return this; }
@@ -77,7 +76,6 @@ public record GenericMessengerConfiguration(
     public Builder messageTypes(Set<String> messageTypes) { this.messageTypes = messageTypes; return this; }
     public Builder name(String name) { this.name = name; return this; }
     public Builder transport(String transport) { this.transport = transport; return this; }
-    public Builder type(MessengerType type) { this.type = type; return this; }
-    public GenericMessengerConfiguration build() { return new GenericMessengerConfiguration(connectTimeout, headers, httpAuthenticationPassword, httpAuthenticationUsername, readTimeout, sslCertificate, url, data, debug, id, insertInstant, lastUpdateInstant, messageTypes, name, transport, type); }
+    public GenericMessengerConfiguration build() { return new GenericMessengerConfiguration(connectTimeout, headers, httpAuthenticationPassword, httpAuthenticationUsername, readTimeout, sslCertificate, url, data, debug, id, insertInstant, lastUpdateInstant, messageTypes, name, transport); }
   }
 }

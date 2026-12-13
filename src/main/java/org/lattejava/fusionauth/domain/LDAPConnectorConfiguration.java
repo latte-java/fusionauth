@@ -10,6 +10,7 @@ import module org.lattejava.json;
 import org.lattejava.fusionauth.domain.internal.LDAPConnectorConfigurationJSON;
 
 @JSON
+@JSONSubtype("LDAP")
 public record LDAPConnectorConfiguration(
     String authenticationURL,
     String baseStructure,
@@ -27,8 +28,7 @@ public record LDAPConnectorConfiguration(
     UUID id,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant insertInstant,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
-    String name,
-    ConnectorType type) {
+    String name) implements BaseConnectorConfiguration {
   public static Builder builder() { return new Builder(); }
 
   public String toJSON() {
@@ -65,7 +65,6 @@ public record LDAPConnectorConfiguration(
     private Instant insertInstant;
     private Instant lastUpdateInstant;
     private String name;
-    private ConnectorType type;
     public Builder authenticationURL(String authenticationURL) { this.authenticationURL = authenticationURL; return this; }
     public Builder baseStructure(String baseStructure) { this.baseStructure = baseStructure; return this; }
     public Builder connectTimeout(Integer connectTimeout) { this.connectTimeout = connectTimeout; return this; }
@@ -83,7 +82,6 @@ public record LDAPConnectorConfiguration(
     public Builder insertInstant(Instant insertInstant) { this.insertInstant = insertInstant; return this; }
     public Builder lastUpdateInstant(Instant lastUpdateInstant) { this.lastUpdateInstant = lastUpdateInstant; return this; }
     public Builder name(String name) { this.name = name; return this; }
-    public Builder type(ConnectorType type) { this.type = type; return this; }
-    public LDAPConnectorConfiguration build() { return new LDAPConnectorConfiguration(authenticationURL, baseStructure, connectTimeout, identifyingAttribute, lambdaConfiguration, loginIdAttribute, readTimeout, requestedAttributes, securityMethod, systemAccountDN, systemAccountPassword, data, debug, id, insertInstant, lastUpdateInstant, name, type); }
+    public LDAPConnectorConfiguration build() { return new LDAPConnectorConfiguration(authenticationURL, baseStructure, connectTimeout, identifyingAttribute, lambdaConfiguration, loginIdAttribute, readTimeout, requestedAttributes, securityMethod, systemAccountDN, systemAccountPassword, data, debug, id, insertInstant, lastUpdateInstant, name); }
   }
 }

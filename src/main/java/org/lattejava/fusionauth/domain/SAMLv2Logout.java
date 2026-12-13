@@ -16,6 +16,7 @@ public record SAMLv2Logout(
     UUID keyId,
     Boolean requireSignedRequests,
     SAMLv2SingleLogout singleLogout,
+    List<UUID> verificationKeyIds,
     CanonicalizationMethod xmlSignatureC14nMethod) {
   public static Builder builder() { return new Builder(); }
 
@@ -41,13 +42,15 @@ public record SAMLv2Logout(
     private UUID keyId;
     private Boolean requireSignedRequests;
     private SAMLv2SingleLogout singleLogout;
+    private List<UUID> verificationKeyIds;
     private CanonicalizationMethod xmlSignatureC14nMethod;
     public Builder behavior(SAMLLogoutBehavior behavior) { this.behavior = behavior; return this; }
     public Builder defaultVerificationKeyId(UUID defaultVerificationKeyId) { this.defaultVerificationKeyId = defaultVerificationKeyId; return this; }
     public Builder keyId(UUID keyId) { this.keyId = keyId; return this; }
     public Builder requireSignedRequests(Boolean requireSignedRequests) { this.requireSignedRequests = requireSignedRequests; return this; }
     public Builder singleLogout(SAMLv2SingleLogout singleLogout) { this.singleLogout = singleLogout; return this; }
+    public Builder verificationKeyIds(List<UUID> verificationKeyIds) { this.verificationKeyIds = verificationKeyIds; return this; }
     public Builder xmlSignatureC14nMethod(CanonicalizationMethod xmlSignatureC14nMethod) { this.xmlSignatureC14nMethod = xmlSignatureC14nMethod; return this; }
-    public SAMLv2Logout build() { return new SAMLv2Logout(behavior, defaultVerificationKeyId, keyId, requireSignedRequests, singleLogout, xmlSignatureC14nMethod); }
+    public SAMLv2Logout build() { return new SAMLv2Logout(behavior, defaultVerificationKeyId, keyId, requireSignedRequests, singleLogout, verificationKeyIds, xmlSignatureC14nMethod); }
   }
 }

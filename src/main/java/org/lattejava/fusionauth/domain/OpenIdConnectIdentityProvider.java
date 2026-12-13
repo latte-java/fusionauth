@@ -10,8 +10,9 @@ import module org.lattejava.json;
 import org.lattejava.fusionauth.domain.internal.OpenIdConnectIdentityProviderJSON;
 
 @JSON
-@JSONSubtype("OpenIdConnect")
+@JSONSubtype("OpenIDConnect")
 public record OpenIdConnectIdentityProvider(
+    Boolean enabled,
     Set<String> domains,
     String buttonImageURL,
     String buttonText,
@@ -49,6 +50,7 @@ public record OpenIdConnectIdentityProvider(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private Set<String> domains;
     private String buttonImageURL;
     private String buttonText;
@@ -67,6 +69,7 @@ public record OpenIdConnectIdentityProvider(
     private String source;
     private Map<String, IdentityProviderTenantConfiguration> tenantConfiguration;
     private UUID tenantId;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder domains(Set<String> domains) { this.domains = domains; return this; }
     public Builder buttonImageURL(String buttonImageURL) { this.buttonImageURL = buttonImageURL; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
@@ -85,6 +88,6 @@ public record OpenIdConnectIdentityProvider(
     public Builder source(String source) { this.source = source; return this; }
     public Builder tenantConfiguration(Map<String, IdentityProviderTenantConfiguration> tenantConfiguration) { this.tenantConfiguration = tenantConfiguration; return this; }
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
-    public OpenIdConnectIdentityProvider build() { return new OpenIdConnectIdentityProvider(domains, buttonImageURL, buttonText, oauth2, postRequest, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
+    public OpenIdConnectIdentityProvider build() { return new OpenIdConnectIdentityProvider(enabled, domains, buttonImageURL, buttonText, oauth2, postRequest, data, applicationConfiguration, attributeMappings, debug, id, insertInstant, lambdaConfiguration, lastUpdateInstant, linkingStrategy, name, source, tenantConfiguration, tenantId); }
   }
 }

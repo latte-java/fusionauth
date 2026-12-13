@@ -17,6 +17,7 @@ public record TwoFactorRequest(
     String email,
     String method,
     String mobilePhone,
+    String name,
     String secret,
     String secretBase32Encoded,
     String twoFactorId,
@@ -46,6 +47,7 @@ public record TwoFactorRequest(
     private String email;
     private String method;
     private String mobilePhone;
+    private String name;
     private String secret;
     private String secretBase32Encoded;
     private String twoFactorId;
@@ -56,10 +58,11 @@ public record TwoFactorRequest(
     public Builder email(String email) { this.email = email; return this; }
     public Builder method(String method) { this.method = method; return this; }
     public Builder mobilePhone(String mobilePhone) { this.mobilePhone = mobilePhone; return this; }
+    public Builder name(String name) { this.name = name; return this; }
     public Builder secret(String secret) { this.secret = secret; return this; }
     public Builder secretBase32Encoded(String secretBase32Encoded) { this.secretBase32Encoded = secretBase32Encoded; return this; }
     public Builder twoFactorId(String twoFactorId) { this.twoFactorId = twoFactorId; return this; }
     public Builder eventInfo(EventInfo eventInfo) { this.eventInfo = eventInfo; return this; }
-    public TwoFactorRequest build() { return new TwoFactorRequest(applicationId, authenticatorId, code, email, method, mobilePhone, secret, secretBase32Encoded, twoFactorId, eventInfo); }
+    public TwoFactorRequest build() { return new TwoFactorRequest(applicationId, authenticatorId, code, email, method, mobilePhone, name, secret, secretBase32Encoded, twoFactorId, eventInfo); }
   }
 }

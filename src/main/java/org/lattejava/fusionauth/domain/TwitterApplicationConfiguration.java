@@ -11,6 +11,7 @@ import org.lattejava.fusionauth.domain.internal.TwitterApplicationConfigurationJ
 
 @JSON
 public record TwitterApplicationConfiguration(
+    Boolean enabled,
     String buttonText,
     String consumerKey,
     String consumerSecret,
@@ -35,16 +36,18 @@ public record TwitterApplicationConfiguration(
   }
 
   public static final class Builder {
+    private Boolean enabled;
     private String buttonText;
     private String consumerKey;
     private String consumerSecret;
     private Map<String, Object> data;
     private Boolean createRegistration;
+    public Builder enabled(Boolean enabled) { this.enabled = enabled; return this; }
     public Builder buttonText(String buttonText) { this.buttonText = buttonText; return this; }
     public Builder consumerKey(String consumerKey) { this.consumerKey = consumerKey; return this; }
     public Builder consumerSecret(String consumerSecret) { this.consumerSecret = consumerSecret; return this; }
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder createRegistration(Boolean createRegistration) { this.createRegistration = createRegistration; return this; }
-    public TwitterApplicationConfiguration build() { return new TwitterApplicationConfiguration(buttonText, consumerKey, consumerSecret, data, createRegistration); }
+    public TwitterApplicationConfiguration build() { return new TwitterApplicationConfiguration(enabled, buttonText, consumerKey, consumerSecret, data, createRegistration); }
   }
 }

@@ -16,6 +16,7 @@ public record TwoFactorLoginRequest(
     String twoFactorId,
     UUID userId,
     UUID applicationId,
+    Double botDetectionScore,
     String ipAddress,
     MetaData metaData,
     Boolean newDevice,
@@ -44,6 +45,7 @@ public record TwoFactorLoginRequest(
     private String twoFactorId;
     private UUID userId;
     private UUID applicationId;
+    private Double botDetectionScore;
     private String ipAddress;
     private MetaData metaData;
     private Boolean newDevice;
@@ -53,10 +55,11 @@ public record TwoFactorLoginRequest(
     public Builder twoFactorId(String twoFactorId) { this.twoFactorId = twoFactorId; return this; }
     public Builder userId(UUID userId) { this.userId = userId; return this; }
     public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
+    public Builder botDetectionScore(Double botDetectionScore) { this.botDetectionScore = botDetectionScore; return this; }
     public Builder ipAddress(String ipAddress) { this.ipAddress = ipAddress; return this; }
     public Builder metaData(MetaData metaData) { this.metaData = metaData; return this; }
     public Builder newDevice(Boolean newDevice) { this.newDevice = newDevice; return this; }
     public Builder noJWT(Boolean noJWT) { this.noJWT = noJWT; return this; }
-    public TwoFactorLoginRequest build() { return new TwoFactorLoginRequest(code, trustComputer, twoFactorId, userId, applicationId, ipAddress, metaData, newDevice, noJWT); }
+    public TwoFactorLoginRequest build() { return new TwoFactorLoginRequest(code, trustComputer, twoFactorId, userId, applicationId, botDetectionScore, ipAddress, metaData, newDevice, noJWT); }
   }
 }

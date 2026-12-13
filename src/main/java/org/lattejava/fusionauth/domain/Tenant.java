@@ -13,7 +13,9 @@ import org.lattejava.fusionauth.domain.internal.TenantJSON;
 public record Tenant(
     Map<String, Object> data,
     TenantAccessControlConfiguration accessControlConfiguration,
+    String baseURL,
     TenantCaptchaConfiguration captchaConfiguration,
+    ClientRiskConfiguration clientRiskConfiguration,
     Boolean configured,
     List<ConnectorPolicy> connectorPolicies,
     EmailConfiguration emailConfiguration,
@@ -45,6 +47,7 @@ public record Tenant(
     TenantSSOConfiguration ssoConfiguration,
     ObjectState state,
     UUID themeId,
+    TenantTokenExchangeConfiguration tokenExchangeConfiguration,
     TenantUserDeletePolicy userDeletePolicy,
     TenantUsernameConfiguration usernameConfiguration,
     TenantWebAuthnConfiguration webAuthnConfiguration) {
@@ -69,7 +72,9 @@ public record Tenant(
   public static final class Builder {
     private Map<String, Object> data;
     private TenantAccessControlConfiguration accessControlConfiguration;
+    private String baseURL;
     private TenantCaptchaConfiguration captchaConfiguration;
+    private ClientRiskConfiguration clientRiskConfiguration;
     private Boolean configured;
     private List<ConnectorPolicy> connectorPolicies;
     private EmailConfiguration emailConfiguration;
@@ -101,12 +106,15 @@ public record Tenant(
     private TenantSSOConfiguration ssoConfiguration;
     private ObjectState state;
     private UUID themeId;
+    private TenantTokenExchangeConfiguration tokenExchangeConfiguration;
     private TenantUserDeletePolicy userDeletePolicy;
     private TenantUsernameConfiguration usernameConfiguration;
     private TenantWebAuthnConfiguration webAuthnConfiguration;
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder accessControlConfiguration(TenantAccessControlConfiguration accessControlConfiguration) { this.accessControlConfiguration = accessControlConfiguration; return this; }
+    public Builder baseURL(String baseURL) { this.baseURL = baseURL; return this; }
     public Builder captchaConfiguration(TenantCaptchaConfiguration captchaConfiguration) { this.captchaConfiguration = captchaConfiguration; return this; }
+    public Builder clientRiskConfiguration(ClientRiskConfiguration clientRiskConfiguration) { this.clientRiskConfiguration = clientRiskConfiguration; return this; }
     public Builder configured(Boolean configured) { this.configured = configured; return this; }
     public Builder connectorPolicies(List<ConnectorPolicy> connectorPolicies) { this.connectorPolicies = connectorPolicies; return this; }
     public Builder emailConfiguration(EmailConfiguration emailConfiguration) { this.emailConfiguration = emailConfiguration; return this; }
@@ -138,9 +146,10 @@ public record Tenant(
     public Builder ssoConfiguration(TenantSSOConfiguration ssoConfiguration) { this.ssoConfiguration = ssoConfiguration; return this; }
     public Builder state(ObjectState state) { this.state = state; return this; }
     public Builder themeId(UUID themeId) { this.themeId = themeId; return this; }
+    public Builder tokenExchangeConfiguration(TenantTokenExchangeConfiguration tokenExchangeConfiguration) { this.tokenExchangeConfiguration = tokenExchangeConfiguration; return this; }
     public Builder userDeletePolicy(TenantUserDeletePolicy userDeletePolicy) { this.userDeletePolicy = userDeletePolicy; return this; }
     public Builder usernameConfiguration(TenantUsernameConfiguration usernameConfiguration) { this.usernameConfiguration = usernameConfiguration; return this; }
     public Builder webAuthnConfiguration(TenantWebAuthnConfiguration webAuthnConfiguration) { this.webAuthnConfiguration = webAuthnConfiguration; return this; }
-    public Tenant build() { return new Tenant(data, accessControlConfiguration, captchaConfiguration, configured, connectorPolicies, emailConfiguration, eventConfiguration, externalIdentifierConfiguration, failedAuthenticationConfiguration, familyConfiguration, formConfiguration, httpSessionMaxInactiveInterval, id, insertInstant, issuer, jwtConfiguration, lambdaConfiguration, lastUpdateInstant, loginConfiguration, logoutURL, maximumPasswordAge, minimumPasswordAge, multiFactorConfiguration, name, oauthConfiguration, passwordEncryptionConfiguration, passwordValidationRules, phoneConfiguration, rateLimitConfiguration, registrationConfiguration, scimServerConfiguration, ssoConfiguration, state, themeId, userDeletePolicy, usernameConfiguration, webAuthnConfiguration); }
+    public Tenant build() { return new Tenant(data, accessControlConfiguration, baseURL, captchaConfiguration, clientRiskConfiguration, configured, connectorPolicies, emailConfiguration, eventConfiguration, externalIdentifierConfiguration, failedAuthenticationConfiguration, familyConfiguration, formConfiguration, httpSessionMaxInactiveInterval, id, insertInstant, issuer, jwtConfiguration, lambdaConfiguration, lastUpdateInstant, loginConfiguration, logoutURL, maximumPasswordAge, minimumPasswordAge, multiFactorConfiguration, name, oauthConfiguration, passwordEncryptionConfiguration, passwordValidationRules, phoneConfiguration, rateLimitConfiguration, registrationConfiguration, scimServerConfiguration, ssoConfiguration, state, themeId, tokenExchangeConfiguration, userDeletePolicy, usernameConfiguration, webAuthnConfiguration); }
   }
 }

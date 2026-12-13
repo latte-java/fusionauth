@@ -1,0 +1,19 @@
+/*
+ * Copyright (c) 2026 The Latte Project
+ * SPDX-License-Identifier: MIT
+ */
+package org.lattejava.fusionauth.domain;
+
+public enum TokenExchangeOutcome {
+  CLIENT_AUTHENTICATION_FAILED,
+  CLIENT_DISALLOWED,
+  CLIENT_REQUEST_FAILURE,
+  DEPTH_EXCEEDED,
+  POLICY_DENIED,
+  POLICY_LAMBDA_ERROR,
+  POPULATE_LAMBDA_ERROR,
+  SUBJECT_TOKEN_INVALID,
+  SUCCESS,
+  TENANT_DISALLOWED,
+  WEBHOOK_FAILURE
+}

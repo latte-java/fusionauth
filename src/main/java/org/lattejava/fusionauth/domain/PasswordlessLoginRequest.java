@@ -15,6 +15,7 @@ public record PasswordlessLoginRequest(
     String oneTimeCode,
     String twoFactorTrustId,
     UUID applicationId,
+    Double botDetectionScore,
     String ipAddress,
     MetaData metaData,
     Boolean newDevice,
@@ -42,6 +43,7 @@ public record PasswordlessLoginRequest(
     private String oneTimeCode;
     private String twoFactorTrustId;
     private UUID applicationId;
+    private Double botDetectionScore;
     private String ipAddress;
     private MetaData metaData;
     private Boolean newDevice;
@@ -50,10 +52,11 @@ public record PasswordlessLoginRequest(
     public Builder oneTimeCode(String oneTimeCode) { this.oneTimeCode = oneTimeCode; return this; }
     public Builder twoFactorTrustId(String twoFactorTrustId) { this.twoFactorTrustId = twoFactorTrustId; return this; }
     public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
+    public Builder botDetectionScore(Double botDetectionScore) { this.botDetectionScore = botDetectionScore; return this; }
     public Builder ipAddress(String ipAddress) { this.ipAddress = ipAddress; return this; }
     public Builder metaData(MetaData metaData) { this.metaData = metaData; return this; }
     public Builder newDevice(Boolean newDevice) { this.newDevice = newDevice; return this; }
     public Builder noJWT(Boolean noJWT) { this.noJWT = noJWT; return this; }
-    public PasswordlessLoginRequest build() { return new PasswordlessLoginRequest(code, oneTimeCode, twoFactorTrustId, applicationId, ipAddress, metaData, newDevice, noJWT); }
+    public PasswordlessLoginRequest build() { return new PasswordlessLoginRequest(code, oneTimeCode, twoFactorTrustId, applicationId, botDetectionScore, ipAddress, metaData, newDevice, noJWT); }
   }
 }

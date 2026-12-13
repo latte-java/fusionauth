@@ -11,8 +11,10 @@ import org.lattejava.fusionauth.domain.internal.TenantRateLimitConfigurationJSON
 
 @JSON
 public record TenantRateLimitConfiguration(
+    RateLimitedRequestConfiguration cimdClientRegistration,
     RateLimitedRequestConfiguration failedLogin,
     RateLimitedRequestConfiguration forgotPassword,
+    RateLimitedRequestConfiguration passwordlessLogin,
     RateLimitedRequestConfiguration sendEmailVerification,
     RateLimitedRequestConfiguration sendPasswordless,
     RateLimitedRequestConfiguration sendPasswordlessPhone,
@@ -38,22 +40,26 @@ public record TenantRateLimitConfiguration(
   }
 
   public static final class Builder {
+    private RateLimitedRequestConfiguration cimdClientRegistration;
     private RateLimitedRequestConfiguration failedLogin;
     private RateLimitedRequestConfiguration forgotPassword;
+    private RateLimitedRequestConfiguration passwordlessLogin;
     private RateLimitedRequestConfiguration sendEmailVerification;
     private RateLimitedRequestConfiguration sendPasswordless;
     private RateLimitedRequestConfiguration sendPasswordlessPhone;
     private RateLimitedRequestConfiguration sendPhoneVerification;
     private RateLimitedRequestConfiguration sendRegistrationVerification;
     private RateLimitedRequestConfiguration sendTwoFactor;
+    public Builder cimdClientRegistration(RateLimitedRequestConfiguration cimdClientRegistration) { this.cimdClientRegistration = cimdClientRegistration; return this; }
     public Builder failedLogin(RateLimitedRequestConfiguration failedLogin) { this.failedLogin = failedLogin; return this; }
     public Builder forgotPassword(RateLimitedRequestConfiguration forgotPassword) { this.forgotPassword = forgotPassword; return this; }
+    public Builder passwordlessLogin(RateLimitedRequestConfiguration passwordlessLogin) { this.passwordlessLogin = passwordlessLogin; return this; }
     public Builder sendEmailVerification(RateLimitedRequestConfiguration sendEmailVerification) { this.sendEmailVerification = sendEmailVerification; return this; }
     public Builder sendPasswordless(RateLimitedRequestConfiguration sendPasswordless) { this.sendPasswordless = sendPasswordless; return this; }
     public Builder sendPasswordlessPhone(RateLimitedRequestConfiguration sendPasswordlessPhone) { this.sendPasswordlessPhone = sendPasswordlessPhone; return this; }
     public Builder sendPhoneVerification(RateLimitedRequestConfiguration sendPhoneVerification) { this.sendPhoneVerification = sendPhoneVerification; return this; }
     public Builder sendRegistrationVerification(RateLimitedRequestConfiguration sendRegistrationVerification) { this.sendRegistrationVerification = sendRegistrationVerification; return this; }
     public Builder sendTwoFactor(RateLimitedRequestConfiguration sendTwoFactor) { this.sendTwoFactor = sendTwoFactor; return this; }
-    public TenantRateLimitConfiguration build() { return new TenantRateLimitConfiguration(failedLogin, forgotPassword, sendEmailVerification, sendPasswordless, sendPasswordlessPhone, sendPhoneVerification, sendRegistrationVerification, sendTwoFactor); }
+    public TenantRateLimitConfiguration build() { return new TenantRateLimitConfiguration(cimdClientRegistration, failedLogin, forgotPassword, passwordlessLogin, sendEmailVerification, sendPasswordless, sendPasswordlessPhone, sendPhoneVerification, sendRegistrationVerification, sendTwoFactor); }
   }
 }

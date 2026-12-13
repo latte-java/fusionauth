@@ -10,6 +10,7 @@ import module org.lattejava.json;
 import org.lattejava.fusionauth.domain.internal.TwilioMessengerConfigurationJSON;
 
 @JSON
+@JSONSubtype("Twilio")
 public record TwilioMessengerConfiguration(
     String accountSID,
     String authToken,
@@ -23,8 +24,7 @@ public record TwilioMessengerConfiguration(
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
     Set<String> messageTypes,
     String name,
-    String transport,
-    MessengerType type) {
+    String transport) implements BaseMessengerConfiguration {
   public static Builder builder() { return new Builder(); }
 
   public String toJSON() {
@@ -57,7 +57,6 @@ public record TwilioMessengerConfiguration(
     private Set<String> messageTypes;
     private String name;
     private String transport;
-    private MessengerType type;
     public Builder accountSID(String accountSID) { this.accountSID = accountSID; return this; }
     public Builder authToken(String authToken) { this.authToken = authToken; return this; }
     public Builder fromPhoneNumber(String fromPhoneNumber) { this.fromPhoneNumber = fromPhoneNumber; return this; }
@@ -71,7 +70,6 @@ public record TwilioMessengerConfiguration(
     public Builder messageTypes(Set<String> messageTypes) { this.messageTypes = messageTypes; return this; }
     public Builder name(String name) { this.name = name; return this; }
     public Builder transport(String transport) { this.transport = transport; return this; }
-    public Builder type(MessengerType type) { this.type = type; return this; }
-    public TwilioMessengerConfiguration build() { return new TwilioMessengerConfiguration(accountSID, authToken, fromPhoneNumber, messagingServiceSid, url, data, debug, id, insertInstant, lastUpdateInstant, messageTypes, name, transport, type); }
+    public TwilioMessengerConfiguration build() { return new TwilioMessengerConfiguration(accountSID, authToken, fromPhoneNumber, messagingServiceSid, url, data, debug, id, insertInstant, lastUpdateInstant, messageTypes, name, transport); }
   }
 }

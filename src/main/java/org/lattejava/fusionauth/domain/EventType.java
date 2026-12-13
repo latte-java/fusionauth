@@ -40,6 +40,7 @@ public enum EventType {
   UserLoginNewDevice,
   UserLoginSuccess,
   UserLoginSuspicious,
+  UserTwoFactorChallenge,
   UserPasswordBreach,
   UserPasswordResetSend,
   UserPasswordResetStart,
@@ -59,5 +60,17 @@ public enum EventType {
   UserUpdateComplete,
   Test,
   UserIdentityVerified,
-  UserIdentityUpdate
+  UserIdentityUpdate,
+  UserTwoFactorFailedAttempt,
+  UserTwoFactorSuccess,
+  EntityCreate,
+  EntityCreateComplete,
+  EntityDelete,
+  EntityDeleteComplete,
+  EntityUpdate,
+  EntityUpdateComplete,
+  TokenExchange,
+  TokenExchangeComplete,
+  CimdRegistrationSuccess,
+  CimdRegistrationFailed
 }
