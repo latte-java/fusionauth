@@ -8,7 +8,7 @@ The first part covers upstream **1.72.0**, checked against a running 1.72.0 serv
 
 Every item below carries one of three labels. Only the first two are statements about the server.
 
-- **Test**: a functional test in `src/test/java/org/lattejava/fusionauth/functional/tests/` (or `FusionAuthClientTest`) sends the corrected form through the client and asserts on the answer. `latte functional` runs them against a FusionAuth 1.72.0 container.
+- **Test**: a functional test in `src/test/java/org/lattejava/fusionauth/functional/tests/` sends the corrected form through the client and asserts on the answer. `latte functional` runs them against a FusionAuth 1.72.0 container.
 - **Observed**: seen in a raw request or response against the server, with no test dedicated to it.
 - **Inferred**: not observed. Corrected by analogy with a neighbouring item that was. Treat these as likely, not established.
 
@@ -18,7 +18,7 @@ Every item below carries one of three labels. Only the first two are statements 
 |---|---|---|---|
 | `IdentityProviderField` discriminator | maps OpenID Connect to `OpenIdConnect` | sends and expects `OpenIDConnect`; the other value is refused on create and cannot be parsed on read | Test: `IdentityProviderTest.openIDConnect_createEnabled` |
 | Identity provider `enabled` | absent from every provider schema and every per-application configuration schema except the base one | returns `enabled` on the provider and on each application configuration; a provider cannot be turned on without it | Test for OpenID Connect providers. Observed on External JWT providers and on External JWT, Google and OpenID Connect application configurations. Inferred for the other 13 provider types |
-| `GrantType` | lists `device_code` | `enabledGrants` accepts and returns only `urn:ietf:params:oauth:grant-type:device_code` | Test: `FusionAuthClientTest.deviceGrantCompletesThroughFormEncodedEndpoints`. The wire values of `client_credentials`, `token_exchange` and `unknown` are not verified |
+| `GrantType` | lists `device_code` | `enabledGrants` accepts and returns only `urn:ietf:params:oauth:grant-type:device_code` | Test: `OAuthTest.deviceGrant_approveAndExchange`. The wire values of `client_credentials`, `token_exchange` and `unknown` are not verified |
 | Messengers | `MessengerRequest` and `MessengerResponse` reference `BaseMessengerConfiguration`, which has none of the type-specific fields | requires `url`, `connectTimeout` and `readTimeout` on a generic messenger and returns them | Test for Generic: `MessageTest`. Inferred for Kafka and Twilio |
 | Connectors | `ConnectorRequest` and `ConnectorResponse` reference `BaseConnectorConfiguration` | requires `authenticationURL` and timeouts on a generic connector and returns them | Test for Generic and FusionAuth: `ConnectorTest`. Inferred for LDAP |
 | Message templates | request, response and preview reference the base `MessageTemplate`, which has no `defaultTemplate` or `localizedTemplates` | accepts and returns both, and renders them in a preview | Test for SMS and Voice: `MessageTest` |
@@ -28,7 +28,7 @@ Every item below carries one of three labels. Only the first two are statements 
 | `LocalizedStrings` | object with no properties | a map of locale to string | Test for email subjects (`EmailTest.emailTemplate_localized`) and message templates (`MessageTest`). Inferred for `Theme.localizedMessages` |
 | `HTTPHeaders` | object with no properties | a map of header name to value | Test: `WebhookTest.webhook_headers`, and the generic messenger in `MessageTest` |
 | `UserinfoResponse` | object with no properties | returns the OpenID Connect claims the token's scopes allow | Test for `sub`, `tid` and `email`: `OAuthTest.userInfo_accessToken`. `email_verified`, `given_name` and `family_name` observed. The remaining standard claims are inferred |
-| OAuth endpoint security | `POST /oauth2/token`, `/oauth2/introspect` and `/oauth2/device/approve` inherit the global API key scheme | rejects an API key in `Authorization` on them (`invalid_client_authentication_scheme`); `/oauth2/device_authorize` ignores it | Test: `FusionAuthClientTest` device grant tests |
+| OAuth endpoint security | `POST /oauth2/token`, `/oauth2/introspect` and `/oauth2/device/approve` inherit the global API key scheme | rejects an API key in `Authorization` on them (`invalid_client_authentication_scheme`); `/oauth2/device_authorize` ignores it | Test: `OAuthTest.deviceGrant_approveAndExchange` |
 | `POST /oauth2/device/user-code` | declares no `200` body | answers with `DeviceUserCodeResponse` | Test, same |
 | `TwoFactorTrust` | no `expired` | returns `expired` on each trust | Observed |
 | `GET /api/tenant/password-validation-rules` | no `X-FusionAuth-TenantId` header | asks for that header once there is more than one tenant | Observed. The test (`TenantTest.passwordValidationRules_read`) sends the header with a single tenant |

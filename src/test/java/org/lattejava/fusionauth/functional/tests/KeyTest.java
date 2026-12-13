@@ -89,6 +89,20 @@ public class KeyTest extends BaseFunctionalTest {
         .hasFieldError("key.name");
   }
 
+  @Test
+  @SuppressWarnings("deprecation")
+  public void key_searchByDeprecatedName() {
+    // Use case: a search called by an operation name kept as a deprecated alias returns the same result as the name
+    // that replaced it.
+    KeySearchResponse current = client.searchKeysByParametersWithId(null, null, null, 1, null, 0);
+    KeySearchResponse deprecated = client.searchKeys(null, null, null, 1, null, 0);
+
+    expect(deprecated)
+        .hasElement(KeySearchResponse::total)
+        .hasValue(KeySearchResponse::total, current.total())
+        .hasValue(found -> found.keys().getFirst().id(), current.keys().getFirst().id());
+  }
+
   private static Key.Builder hmac() {
     String secret = Base64.getEncoder().encodeToString(unique("functional-secret").getBytes(StandardCharsets.UTF_8));
     return Key.builder().name(unique("key")).algorithm(KeyAlgorithm.HS256).type(KeyType.HMAC).secret(secret);

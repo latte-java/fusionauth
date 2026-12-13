@@ -12,6 +12,58 @@ import static org.testng.Assert.*;
 
 public class OAuthTest extends BaseFunctionalTest {
   @Test
+  public void deviceGrant_approveAndExchange() {
+    // Use case: a caller with its own device approval page drives the whole device grant through the form-encoded
+    // OAuth endpoints, and the device ends up with an access token for the user who approved it.
+    Application application = deviceApplication();
+    User user = fixtures.user();
+    String clientId = application.id().toString();
+    String clientSecret = Fixtures.clientSecret(application.id());
+
+    // The device starts the grant
+    var authorize = CreateDeviceAuthorizeRequest.builder().client_id(clientId).client_secret(clientSecret).scope("openid").build();
+    DeviceResponse device = client.createDevice_authorize(authorize);
+    expect(device)
+        .isNotEmpty(DeviceResponse::device_code)
+        .isNotEmpty(DeviceResponse::user_code);
+
+    // The approval page looks up the code the user typed
+    var lookup = CreateDeviceUserCodeRequest.builder().client_id(clientId).client_secret(clientSecret).user_code(device.user_code()).build();
+    expect(client.createDeviceUserCode(lookup))
+        .hasValue(DeviceUserCodeResponse::user_code, device.user_code())
+        .hasValue(DeviceUserCodeResponse::client_id, clientId);
+
+    // The user signs in and approves the device
+    var signIn = CreateTokenRequest.builder()
+                                   .client_id(clientId)
+                                   .client_secret(clientSecret)
+                                   .grant_type(GrantType.password)
+                                   .username(user.email())
+                                   .password(PASSWORD)
+                                   .build();
+    String userToken = client.createToken(signIn).access_token();
+    var approve = CreateDeviceApproveRequest.builder().client_id(clientId).client_secret(clientSecret).token(userToken).user_code(device.user_code()).build();
+    expect(client.createDeviceApprove(approve))
+        .hasValue(DeviceApprovalResponse::deviceGrantStatus, "Approved")
+        .hasValue(DeviceApprovalResponse::userId, user.id());
+
+    // The device exchanges its code for a token, which the server recognizes
+    var exchange = CreateTokenRequest.builder()
+                                     .client_id(clientId)
+                                     .client_secret(clientSecret)
+                                     .grant_type(GrantType.device_code)
+                                     .device_code(device.device_code())
+                                     .build();
+    AccessToken deviceToken = client.createToken(exchange);
+    expect(deviceToken)
+        .isNotEmpty(AccessToken::access_token)
+        .hasValue(AccessToken::userId, user.id());
+
+    var introspect = CreateIntrospectRequest.builder().client_id(clientId).client_secret(clientSecret).token(deviceToken.access_token()).build();
+    assertNotNull(client.createIntrospect(introspect));
+  }
+
+  @Test
   public void deviceValidate_pendingAndUnknownCode() {
     // Use case: a user code from a pending device grant is valid for its client, and a code that was never issued is
     // refused.
@@ -70,6 +122,22 @@ public class OAuthTest extends BaseFunctionalTest {
   }
 
   @Test
+  public void token_unknownClient() {
+    // Use case: a token request from a client the server does not know is refused, and the failure carries the status
+    // and the OAuth error even though that body is not the standard errors object.
+    var grant = CreateTokenRequest.builder()
+                                  .client_id("not-a-client")
+                                  .grant_type(GrantType.password)
+                                  .username("nobody@functional.test")
+                                  .password(PASSWORD)
+                                  .build();
+
+    expectError(() -> client.createToken(grant))
+        .hasStatus(401)
+        .bodyContains("invalid_client");
+  }
+
+  @Test
   public void userInfo_accessToken() {
     // Use case: user info is read with an access token from the password grant. A token from the Login API is not an
     // OAuth access token and is refused.
@@ -101,15 +169,15 @@ public class OAuthTest extends BaseFunctionalTest {
   }
 
   /**
-   * An application with the device grant enabled, which the fixtures do not offer. Like the fixture, this waits until
-   * the OAuth APIs can see the new application.
+   * An application with the device and password grants enabled, which the fixtures do not offer. Like the fixture,
+   * this waits until the OAuth APIs can see the new application.
    */
   private Application deviceApplication() {
     UUID id = UUID.randomUUID();
     var oauth = OAuth2Configuration.builder()
                                    .clientSecret(Fixtures.clientSecret(id))
                                    .deviceVerificationURL("https://functional.test/device")
-                                   .enabledGrants(Set.of(GrantType.device_code))
+                                   .enabledGrants(Set.of(GrantType.device_code, GrantType.password))
                                    .build();
     var application = Application.builder().name(unique("application")).oauthConfiguration(oauth).build();
     Application created = client.createApplicationWithId(id, ApplicationRequest.builder().application(application).build()).application();

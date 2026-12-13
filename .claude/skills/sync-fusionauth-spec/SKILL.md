@@ -65,7 +65,7 @@ Change the default in `${FUSIONAUTH_VERSION:-<version>}` in `src/main/fusionauth
 
 ```
 cd src/main/fusionauth && docker compose up -d fusionauth
-curl -s -H "Authorization: <API_KEY from FusionAuthClientTest>" localhost:9014/api/system/version
+curl -s -H "Authorization: <API key from src/main/fusionauth/kickstart>" localhost:9014/api/system/version
 ```
 
 If the stack already exists from an older version, remove it with its volumes first so kickstart runs again.
@@ -81,7 +81,7 @@ latte clean build
 latte test
 ```
 
-The build regenerates everything from the spec. The test run must report zero skips. Skips mean the server was not reachable and nothing was verified.
+The build regenerates everything from the spec. `latte test` covers only what needs no server.
 
 Then change the same default in `src/test/fusionauth/docker-compose.yml` and run the functional suite, which calls every client method against that version:
 

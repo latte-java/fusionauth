@@ -90,11 +90,14 @@ Application parsed = Application.fromJSON(json);
 
 ```
 latte build      # compile + jar
-latte test       # run the test suite
+latte test       # run the tests that need no server
+latte functional # run the tests that need a FusionAuth server (starts and removes its own, needs Docker)
 latte clean      # remove build outputs
 ```
 
-The integration tests in `FusionAuthClientTest` exercise the client against a running FusionAuth. They expect a local instance at `http://localhost:9014` (a Docker Compose + kickstart setup lives in `src/main/fusionauth/`) and are skipped automatically if the server is unreachable.
+`latte release` runs both `test` and `functional`.
+
+A Docker Compose + kickstart setup in `src/main/fusionauth/` runs a FusionAuth on `http://localhost:9014` for trying things by hand. No build target uses it.
 
 ```
 cd src/main/fusionauth && docker compose up -d fusionauth                            # the version the spec describes
@@ -105,7 +108,7 @@ Both compose files (this one and the functional suite's in `src/test/fusionauth/
 
 ### Functional tests
 
-An opt-in suite calls every client method against a real FusionAuth. It needs Docker and is not part of `latte test`.
+The functional suite calls every client method against a real FusionAuth. It needs Docker, so it is not part of `latte test`, but a release runs it.
 
 ```
 latte functional                                # start a throwaway FusionAuth, run the suite, remove it
