@@ -27,7 +27,7 @@ modules="$modules:$(ls "$root"/build/jars/fusionauth-[0-9]*.jar | grep -v -- '-s
 tests="$root/src/test/java/org/lattejava/fusionauth"
 javac -g -proc:none --module-path "$modules" -d "$out/classes" \
   "$root/src/test/java/module-info.java" \
-  "$tests"/tests/*.java "$tests"/domain/tests/*.java \
+  "$tests"/domain/tests/*.java \
   "$tests"/functional/tests/{BaseFunctionalTest,Fixtures,RecordAsserter,ErrorAsserter}.java \
   "$tests/functional/tests/$class.java"
 

@@ -11,22 +11,25 @@ A FusionAuth API client library for Java 25, **generated clean-room from `src/ma
 Built with **Latte** (`project.latte`), not Maven/Gradle. Requires **Java 25** on the PATH. Targets run via the `latte` CLI from the repo root:
 
 - `latte build` — compile + JAR (runs the annotation processor; no tests)
-- `latte test` — TestNG suite (depends on `build`)
-- `latte test --test=FusionAuthClientTest` — run a single test class (the flag matches by class name)
+- `latte test` — the tests that need no server (depends on `build`)
+- `latte test --test=ModelRoundTripTest` — run a single test class (the flag matches by class name)
+- `latte functional` — every test that needs a FusionAuth server, on a throwaway one it starts and removes (see below)
 - `latte clean` — remove `build/`
 - `latte int` — local integration publish (depends on `test`)
-- `latte release` — full release (depends on `clean` + `test`)
+- `latte release` — full release (depends on `clean` + `test` + `functional`, so it needs Docker)
 - `latte idea` — regenerate the IntelliJ `.iml`
 
 The library's only dependency is the compile-time `org.lattejava:json` annotation processor. Consumers depend solely on `org.lattejava:fusionauth` — there is no runtime JSON dependency (see below).
 
-### Integration tests need a live server
+### No test depends on a server you start by hand
 
-`FusionAuthClientTest` runs against a real FusionAuth at `http://localhost:9014`. A Docker Compose + kickstart setup lives in `src/main/fusionauth/`. The tests **self-skip** (TestNG `SkipException`) if the server is unreachable, so a green `latte test` with skips means the server wasn't running — start it to actually exercise the client (`cd src/main/fusionauth && docker compose up -d fusionauth`). (Note: the TestNG plugin only discovers test classes whose names end in `Test`.)
+`latte test` runs only tests that need no server (the model round-trip tests). Everything that talks to FusionAuth is in the functional suite, which starts its own server. There is nothing to skip silently, so a green run means the tests ran. (Note: the TestNG plugin only discovers test classes whose names end in `Test`.)
+
+`src/main/fusionauth/` holds a separate Docker Compose + kickstart stack on port 9014 for poking at FusionAuth by hand (`cd src/main/fusionauth && docker compose up -d fusionauth`). No build target starts, stops or uses it.
 
 Both compose files (`src/main/fusionauth/` and `src/test/fusionauth/`) default the FusionAuth image to the spec's API version and set `pull_policy: always`, so starting either needs Docker Hub. `FUSIONAUTH_VERSION=<tag>` (e.g. `latest`) overrides the version. The 9014 stack keeps its database volume and FusionAuth migrates it forward on a newer version; run `docker compose down --volumes` before switching back to an older one.
 
-### Functional suite (opt-in)
+### Functional suite
 
 `latte functional` starts a throwaway FusionAuth from `src/test/fusionauth/` (port 9015, seeded by `kickstart/kickstart.json`), runs the TestNG group `functional`, prints method coverage from `coverage.rb`, and removes the stack. `FUSIONAUTH_VERSION=latest` (or any tag) runs it against another release instead of the spec version. `FUSIONAUTH_FUNCTIONAL_KEEP=1` leaves it up; `src/test/fusionauth/run-one.sh <Class>` then runs one class without rebuilding. `latte test` excludes the group. The aim is one real call per client method: is the route right and is the answer reasonable.
 

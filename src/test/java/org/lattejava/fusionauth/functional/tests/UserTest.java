@@ -248,8 +248,8 @@ public class UserTest extends BaseFunctionalTest {
 
   @Test
   public void user_lifecycle() {
-    // Use case: a user created without an Id gets one from the server, is read by Id, by email, and by login Id, and
-    // is then replaced and patched.
+    // Use case: a user created without an Id gets one from the server, is read by Id, by email, and by login Id, is
+    // replaced and patched, and is then deactivated and hard deleted, after which it can no longer be read.
     String email = unique("user") + "@functional.test";
     var created = client.createUser(request(User.builder().email(email).password(PASSWORD).firstName("Ada").build()));
     expect(created)
@@ -277,6 +277,14 @@ public class UserTest extends BaseFunctionalTest {
     expect(client.patchUserWithId(id, request(User.builder().lastName("Hopper").build())).user())
         .hasValue(User::firstName, "Grace")
         .hasValue(User::lastName, "Hopper");
+
+    // A plain delete deactivates, and a hard delete removes the user
+    assertEquals(client.deleteUserWithId(id, null, null), 200);
+    expect(client.retrieveUserWithId(id).user())
+        .hasValue(User::active, false);
+
+    assertEquals(client.deleteUserWithId(id, true, null), 200);
+    assertNull(client.retrieveUserWithId(id));
   }
 
   @Test
@@ -305,6 +313,19 @@ public class UserTest extends BaseFunctionalTest {
     expect(found)
         .hasValue(SearchResponse::total, 1L)
         .hasValue(response -> response.users().getFirst().id(), user.id());
+  }
+
+  @Test
+  public void user_searchByIds() {
+    // Use case: several users are fetched in one search by their Ids, which travel as a repeated query parameter.
+    User first = fixtures.user();
+    User second = fixtures.user();
+
+    SearchResponse found = client.searchUsersByIdsWithId(List.of(first.id(), second.id()), null, null, null, null, null);
+
+    expect(found)
+        .hasValue(SearchResponse::total, 2L)
+        .hasValue(response -> response.users().stream().map(User::id).collect(Collectors.toSet()), Set.of(first.id(), second.id()));
   }
 
   /**
