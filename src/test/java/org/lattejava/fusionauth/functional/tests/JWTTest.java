@@ -95,7 +95,8 @@ public class JWTTest extends BaseFunctionalTest {
   @Test
   public void validateJWT_accessToken() {
     // Use case: the access token from a login is validated. The decoded token carries the registered claims with its
-    // times as real instants, FusionAuth's own claims as typed values, and the audience among the remaining claims.
+    // times as real instants, FusionAuth's own claims as typed values with no grant type for a login, and the audience
+    // among the remaining claims.
     Application application = fixtures.application();
     User user = fixtures.user();
     fixtures.registration(user, application);
@@ -120,12 +121,13 @@ public class JWTTest extends BaseFunctionalTest {
         .hasValue(JWT::tid, DEFAULT_TENANT_ID)
         .hasValue(JWT::authenticationType, "PASSWORD")
         .hasElement(JWT::sid)
-        .isEmpty(JWT::roles);
+        .isEmpty(JWT::roles)
+        .hasValue(JWT::tty, "at")
+        .hasNoElement(JWT::gty);
 
     // Everything else, the audience included
     expect(jwt)
-        .hasValue(token -> token.otherClaims().get("aud"), application.id().toString())
-        .hasValue(token -> token.otherClaims().get("tty"), "at");
+        .hasValue(token -> token.otherClaims().get("aud"), application.id().toString());
   }
 
   @Test

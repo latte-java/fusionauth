@@ -4519,6 +4519,11 @@ components:
           type: integer
           format: int64
           x-epoch-seconds: true
+        gty:
+          description: The grant types used to obtain the token.
+          type: array
+          items:
+            type: string
         iat:
           description: When the token was issued, in seconds since the epoch.
           type: integer
@@ -4536,8 +4541,6 @@ components:
         otherClaims:
           description: Every claim that has no property of its own. These are written and read at the top level of the token, not under this name.
           type: object
-          additionalProperties:
-            type: object
           x-catch-all: true
         preferred_username:
           type: string
@@ -4555,6 +4558,9 @@ components:
         tid:
           type: string
           format: uuid
+        tty:
+          description: The token type, such as at for an access token.
+          type: string
     IssueResponse:
       description: ''
       type: object
@@ -4671,6 +4677,11 @@ components:
           type: integer
           format: int64
           x-epoch-seconds: true
+        gty:
+          description: The grant types used to obtain the token.
+          type: array
+          items:
+            type: string
         iat:
           description: When the token was issued, in seconds since the epoch.
           type: integer
@@ -4688,8 +4699,6 @@ components:
         otherClaims:
           description: Every claim that has no property of its own. These are written and read at the top level of the token, not under this name.
           type: object
-          additionalProperties:
-            type: object
           x-catch-all: true
         preferred_username:
           type: string
@@ -4707,6 +4716,9 @@ components:
         tid:
           type: string
           format: uuid
+        tty:
+          description: The token type, such as at for an access token.
+          type: string
     JWTConfiguration:
       description: JWT Configuration. A JWT Configuration for an Application may not
         be active if it is using the global configuration, the configuration  may

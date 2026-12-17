@@ -64,6 +64,8 @@ public class OAuthTest extends BaseFunctionalTest {
         .hasValue(IntrospectResponse::active, true)
         .hasValue(IntrospectResponse::sub, user.id().toString())
         .hasValue(IntrospectResponse::tid, DEFAULT_TENANT_ID)
+        .hasValue(IntrospectResponse::gty, List.of(GrantType.device_code))
+        .hasValue(IntrospectResponse::tty, "at")
         .hasElement(IntrospectResponse::exp);
   }
 
