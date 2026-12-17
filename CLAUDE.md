@@ -61,7 +61,7 @@ The `@JSON` annotation (and `@JSONField`, `@JSONTypeInfo`, `@JSONSubtype`, `@JSO
 Generation tooling lives under `build/gen/` (gitignored) and is described in `docs/design/` and `docs/implementation/` (dated specs + plans — read these before regenerating):
 
 - **Enums**: produced deterministically from the spec's `enum:` lists.
-- **Records**: produced by parsing each schema and applying a fixed type-mapping rulebook (documented in the domain-models design doc). Key mappings: `$ref ZonedDateTime` → `Instant` + `@JSONField(instant = InstantFormat.EPOCH_MILLIS)` (FusionAuth sends epoch-millis); `LocalDate` → `LocalDate`; `Locale`/`ZoneId` → `String`; `uuid` → `UUID`; `int64` → `Long`; free-form `additionalProperties` objects → `Map<String, Object>`; component types are always boxed.
+- **Records**: produced by parsing each schema and applying a fixed type-mapping rulebook (documented in the domain-models design doc). Key mappings: `$ref ZonedDateTime` → `Instant` + `@JSONField(instant = InstantFormat.EPOCH_MILLIS)` (FusionAuth sends epoch-millis); `LocalDate` → `LocalDate`; `Locale`/`ZoneId` → `String`; `uuid` → `UUID`; `int64` → `Long`; free-form `additionalProperties` objects → `Map<String, Object>`; `oneOf` and untyped properties → `Object`; component types are always boxed.
 - **Client methods**: `build/gen/extract-ops.awk` turns the spec's `paths:` into a TSV manifest; `build/gen/gen-methods.awk` turns the manifest into the client methods, injected between the `// ===== GENERATED METHODS START/END =====` markers in `FusionAuthClient.java` (the constructors and private `execute`/`executeVoid`/`send`/`query`/`encode`/`error` helpers around those markers are hand-written and are the contract the generator targets).
 
 ### Spec-vs-reality divergences

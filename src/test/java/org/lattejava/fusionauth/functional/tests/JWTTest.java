@@ -123,11 +123,8 @@ public class JWTTest extends BaseFunctionalTest {
         .hasElement(JWT::sid)
         .isEmpty(JWT::roles)
         .hasValue(JWT::tty, "at")
-        .hasNoElement(JWT::gty);
-
-    // Everything else, the audience included
-    expect(jwt)
-        .hasValue(token -> token.otherClaims().get("aud"), application.id().toString());
+        .hasNoElement(JWT::gty)
+        .hasValue(JWT::aud, application.id().toString());
   }
 
   @Test

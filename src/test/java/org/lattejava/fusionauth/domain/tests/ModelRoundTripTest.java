@@ -45,7 +45,7 @@ public class ModelRoundTripTest {
   @Test
   public void jwtTimesAreSecondsAndUnknownClaimsStayAtTheTopLevel() {
     // Use case: a token's times are written and read as seconds since the epoch, a claim with no component of its own
-    // is written and read at the top level, and the audience is kept whether it is one value or a list.
+    // is written and read at the top level, and the audience reads whether it is one value or a list.
     String json = """
         {
           "aud": ["first", "second"],
@@ -61,16 +61,36 @@ public class ModelRoundTripTest {
     Assert.assertEquals(parsed.exp(), Instant.ofEpochSecond(1_700_003_600L));
     Assert.assertEquals(parsed.iat(), Instant.ofEpochSecond(1_700_000_000L));
     Assert.assertEquals(parsed.tid(), UUID.fromString("00000000-0000-0000-0000-0000000000aa"));
-    Assert.assertEquals(parsed.otherClaims(), Map.of("aud", List.of("first", "second"), "plan", "gold"));
+    Assert.assertEquals(parsed.aud(), List.of("first", "second"));
+    Assert.assertEquals(parsed.otherClaims(), Map.of("plan", "gold"));
     Assert.assertEquals(JWT.fromJSON("""
         {"aud": "only"}
-        """).otherClaims().get("aud"), "only");
+        """).aud(), "only");
 
     String written = parsed.toJSON();
     Assert.assertTrue(written.contains("\"exp\":1700003600"), written);
     Assert.assertTrue(written.contains("\"plan\":\"gold\""), written);
     Assert.assertFalse(written.contains("otherClaims"), written);
     Assert.assertEquals(JWT.fromJSON(written), parsed);
+  }
+
+  @Test
+  public void auditLogValuesTakeAnyJSONValue() {
+    // Use case: an audit log's old and new values read and write back whether each is an object, a string or a number.
+    String json = """
+        {
+          "newValue": {"setting": "after", "count": 2},
+          "oldValue": "before"
+        }
+        """;
+
+    AuditLog parsed = AuditLog.fromJSON(json);
+    Assert.assertEquals(parsed.newValue(), Map.of("setting", "after", "count", 2L));
+    Assert.assertEquals(parsed.oldValue(), "before");
+    Assert.assertEquals(AuditLog.fromJSON(parsed.toJSON()), parsed);
+    Assert.assertEquals(AuditLog.fromJSON("""
+        {"newValue": 42}
+        """).newValue(), 42L);
   }
 
   @Test

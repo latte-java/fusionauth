@@ -677,9 +677,9 @@ components:
         message:
           type: string
         newValue:
-          type: object
+          description: Any JSON value.
         oldValue:
-          type: object
+          description: Any JSON value.
         reason:
           type: string
         tenantId:
@@ -4496,8 +4496,7 @@ components:
           type: string
           format: uuid
         aud:
-          description: The audience, a single value or a list of them. The client has no typed member for a value of
-            two shapes, so it is read from otherClaims under the key aud.
+          description: The audience, a single value or a list of them.
           oneOf:
           - type: string
           - type: array
@@ -4654,8 +4653,7 @@ components:
           type: string
           format: uuid
         aud:
-          description: The audience, a single value or a list of them. The client has no typed member for a value of
-            two shapes, so it is read from otherClaims under the key aud.
+          description: The audience, a single value or a list of them.
           oneOf:
           - type: string
           - type: array

@@ -12,6 +12,7 @@ import org.lattejava.fusionauth.domain.internal.JWTJSON;
 @JSON
 public record JWT(
     UUID applicationId,
+    Object aud,
     @JSONField(instant = InstantFormat.EPOCH_SECONDS) Instant auth_time,
     String authenticationType,
     String email,
@@ -50,6 +51,7 @@ public record JWT(
 
   public static final class Builder {
     private UUID applicationId;
+    private Object aud;
     private Instant auth_time;
     private String authenticationType;
     private String email;
@@ -69,6 +71,7 @@ public record JWT(
     private UUID tid;
     private String tty;
     public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
+    public Builder aud(Object aud) { this.aud = aud; return this; }
     public Builder auth_time(Instant auth_time) { this.auth_time = auth_time; return this; }
     public Builder authenticationType(String authenticationType) { this.authenticationType = authenticationType; return this; }
     public Builder email(String email) { this.email = email; return this; }
@@ -87,6 +90,6 @@ public record JWT(
     public Builder sub(String sub) { this.sub = sub; return this; }
     public Builder tid(UUID tid) { this.tid = tid; return this; }
     public Builder tty(String tty) { this.tty = tty; return this; }
-    public JWT build() { return new JWT(applicationId, auth_time, authenticationType, email, email_verified, exp, gty, iat, iss, jti, nbf, otherClaims, preferred_username, roles, scope, sid, sub, tid, tty); }
+    public JWT build() { return new JWT(applicationId, aud, auth_time, authenticationType, email, email_verified, exp, gty, iat, iss, jti, nbf, otherClaims, preferred_username, roles, scope, sid, sub, tid, tty); }
   }
 }

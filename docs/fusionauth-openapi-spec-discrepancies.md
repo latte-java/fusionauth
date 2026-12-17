@@ -34,6 +34,7 @@ Every item below carries one of three labels. Only the first two are statements 
 | `SMSMessage` | no `type` | returns `type` in a message template preview | Test: `MessageTest.messageTemplate_preview` |
 | `CoseAlgorithmIdentifier` | an enum of names (`ES256`) | wants the COSE number (`-7`); the name is refused as invalid JSON. Now an integer enum, with the names in `x-enum-varnames` | Observed on import. The server writes the number too: its enum carries `@JsonValue` on `long registryId`. `WebAuthnTest.credential_importAndDelete` asserts it, but skips without a license |
 | `data` on every object that has one | values are objects | stores and returns any JSON value, including a string | Observed by the response check on applications, forms, groups, tenants and others |
+| `AuditLog.newValue`, `oldValue` | objects | stores and returns any JSON value, including a string | Test: `SystemTest.auditLog_createReadSearch` |
 | `IdentityType` | an object with a `name` property, referenced by `UserIdentity.type`, `DisplayableRawLogin.loginIdType` and `VerificationId.type` | sends a string such as `email` | Test for `UserIdentity.type`: `UserTest.identity_verifyAdministratively`. Inferred for the other two |
 | `LocalizedStrings` | object with no properties | a map of locale to string | Test for email subjects (`EmailTest.emailTemplate_localized`) and message templates (`MessageTest`). Inferred for `Theme.localizedMessages` |
 | `HTTPHeaders` | object with no properties | a map of header name to value | Test: `WebhookTest.webhook_headers`, and the generic messenger in `MessageTest` |
@@ -54,7 +55,6 @@ The bearer endpoints are a case where the spec is right and this client was wron
 | Item | Spec says | Server does | Checked |
 |---|---|---|---|
 | `DELETE /api/identity-provider/link` | an `IdentityProviderLinkResponse` body | answers `200` with no body | Observed |
-| `AuditLog.newValue`, `oldValue` | objects | stores and returns any JSON value, including a string | Observed. The client cannot read a string here until json accepts a member typed `Object` |
 | Consent create, update, patch, delete | declare the tenant header | refuses a request that carries it (`[TenantScopeException]`) | Observed |
 | `verifyIdentity`, `importWebAuthnCredential` | no tenant header | asks for it (`[TenantIdRequired]`) | Observed. The same gap on `startVerifyIdentity` and the change-password, forgot-password, user import and user search operations is inferred |
 | `ThemeSearchCriteria.type` | a search criterion | has no effect; every theme is returned | Observed |

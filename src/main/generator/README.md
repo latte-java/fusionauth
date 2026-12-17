@@ -41,7 +41,9 @@ ruby src/main/generator/generate.rb all
 
 **Epoch seconds.** An integer property marked `x-epoch-seconds: true` is an `Instant` read and written as seconds (`InstantFormat.EPOCH_SECONDS`). A `ZonedDateTime` reference stays epoch milliseconds.
 
-**Catch-all.** A `Map<String, Object>` property marked `x-catch-all: true` gets `@JSONCatchAll`: it holds every JSON key no other component claims and writes its entries back at the same level. A property declared with `oneOf` (a value of more than one JSON shape, such as a JWT's `aud`) gets no component, because the JSON processor has no member type for an arbitrary value; its value lands in the catch-all under its own key. A schema with such a property and no catch-all aborts the build.
+**Catch-all.** A `Map<String, Object>` property marked `x-catch-all: true` gets `@JSONCatchAll`: it holds every JSON key no other component claims and writes its entries back at the same level.
+
+**Any value.** A property declared with `oneOf` (a value of more than one JSON shape, such as a JWT's `aud`), or with no `type`, `$ref` or `additionalProperties` (`AuditLog.newValue`), is typed `Object`. json reads it at the same shapes a `Map<String, Object>` value takes.
 
 **Bearer operations.** An operation whose `security` is `BearerAuth` takes a leading `String encodedJWT` and calls `executeBearer`, which sends `Authorization: Bearer <jwt>`, or the API key when the JWT is null.
 

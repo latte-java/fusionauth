@@ -16,8 +16,8 @@ public record AuditLog(
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant insertInstant,
     String insertUser,
     String message,
-    Map<String, Object> newValue,
-    Map<String, Object> oldValue,
+    Object newValue,
+    Object oldValue,
     String reason,
     UUID tenantId) {
   public static Builder builder() { return new Builder(); }
@@ -44,8 +44,8 @@ public record AuditLog(
     private Instant insertInstant;
     private String insertUser;
     private String message;
-    private Map<String, Object> newValue;
-    private Map<String, Object> oldValue;
+    private Object newValue;
+    private Object oldValue;
     private String reason;
     private UUID tenantId;
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
@@ -53,8 +53,8 @@ public record AuditLog(
     public Builder insertInstant(Instant insertInstant) { this.insertInstant = insertInstant; return this; }
     public Builder insertUser(String insertUser) { this.insertUser = insertUser; return this; }
     public Builder message(String message) { this.message = message; return this; }
-    public Builder newValue(Map<String, Object> newValue) { this.newValue = newValue; return this; }
-    public Builder oldValue(Map<String, Object> oldValue) { this.oldValue = oldValue; return this; }
+    public Builder newValue(Object newValue) { this.newValue = newValue; return this; }
+    public Builder oldValue(Object oldValue) { this.oldValue = oldValue; return this; }
     public Builder reason(String reason) { this.reason = reason; return this; }
     public Builder tenantId(UUID tenantId) { this.tenantId = tenantId; return this; }
     public AuditLog build() { return new AuditLog(data, id, insertInstant, insertUser, message, newValue, oldValue, reason, tenantId); }

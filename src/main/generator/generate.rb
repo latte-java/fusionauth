@@ -133,6 +133,9 @@ def map_type(node)
     return [name, false] # enum, record, or union — all by simple name
   end
 
+  # A value of more than one JSON shape (a JWT's aud is a string or an array of strings), or of any shape
+  return ['Object', false] if node['oneOf'] || (node['type'].nil? && !node.key?('additionalProperties'))
+
   case node['type']
   when 'string'
     fmt = node['format'].to_s.downcase
@@ -151,7 +154,6 @@ def map_type(node)
   when 'object'
     [object_type(node), false]
   else
-    # bare {} or unknown -> free-form
     ['Map<String, Object>', false]
   end
 end
@@ -266,15 +268,6 @@ def record_components(name)
   props = SCHEMAS[name]['properties'] || {}
   union, = UNION_OF[name]
   props = props.reject { |k, _| k == UNIONS[union]['discriminator']['propertyName'] } if union
-
-  # A property that may take more than one JSON shape (a JWT's aud is a string or an array of strings) cannot be a typed
-  # component, because the JSON processor has no member type for "any value". It is left out, so its value lands in the
-  # record's catch-all map under its own key.
-  mixed = props.select { |_, node| node['oneOf'] }.keys
-  unless mixed.empty? || props.any? { |_, node| node['x-catch-all'] }
-    abort "schema [#{name}] has multi-shape properties #{mixed} and no x-catch-all property to hold them"
-  end
-  props = props.reject { |key, _| mixed.include?(key) }
 
   props.map do |key, node|
     type, instant = map_type(node)

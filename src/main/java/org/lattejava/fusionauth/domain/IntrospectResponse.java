@@ -13,6 +13,7 @@ import org.lattejava.fusionauth.domain.internal.IntrospectResponseJSON;
 public record IntrospectResponse(
     Boolean active,
     UUID applicationId,
+    Object aud,
     @JSONField(instant = InstantFormat.EPOCH_SECONDS) Instant auth_time,
     String authenticationType,
     String email,
@@ -52,6 +53,7 @@ public record IntrospectResponse(
   public static final class Builder {
     private Boolean active;
     private UUID applicationId;
+    private Object aud;
     private Instant auth_time;
     private String authenticationType;
     private String email;
@@ -72,6 +74,7 @@ public record IntrospectResponse(
     private String tty;
     public Builder active(Boolean active) { this.active = active; return this; }
     public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
+    public Builder aud(Object aud) { this.aud = aud; return this; }
     public Builder auth_time(Instant auth_time) { this.auth_time = auth_time; return this; }
     public Builder authenticationType(String authenticationType) { this.authenticationType = authenticationType; return this; }
     public Builder email(String email) { this.email = email; return this; }
@@ -90,6 +93,6 @@ public record IntrospectResponse(
     public Builder sub(String sub) { this.sub = sub; return this; }
     public Builder tid(UUID tid) { this.tid = tid; return this; }
     public Builder tty(String tty) { this.tty = tty; return this; }
-    public IntrospectResponse build() { return new IntrospectResponse(active, applicationId, auth_time, authenticationType, email, email_verified, exp, gty, iat, iss, jti, nbf, otherClaims, preferred_username, roles, scope, sid, sub, tid, tty); }
+    public IntrospectResponse build() { return new IntrospectResponse(active, applicationId, aud, auth_time, authenticationType, email, email_verified, exp, gty, iat, iss, jti, nbf, otherClaims, preferred_username, roles, scope, sid, sub, tid, tty); }
   }
 }
