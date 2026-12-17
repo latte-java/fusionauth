@@ -4,7 +4,7 @@ A zero-dependency Java client for the [FusionAuth](https://fusionauth.io) API, g
 
 The library has two layers:
 
-- **Domain models** (`org.lattejava.fusionauth.domain`) — a Java `record` for every schema in the spec (~650 records plus enums and four sealed type hierarchies: identity providers, messengers, connectors and message templates). Each record has a fluent `Builder` and `toJSON()` / `fromJSON(...)` methods. JSON is handled at compile time by the [Latte JSON](https://github.com/lattejava/json) annotation processor — there is no runtime JSON dependency and no reflection.
+- **Domain models** (`org.lattejava.fusionauth.domain`) — a Java `record` for every schema in the spec (~650 records plus enums and four sealed type hierarchies: identity providers, messengers, connectors and message templates). Each record has a fluent `Builder` and `toJSON()` / `fromJSON(...)` methods. JSON is handled at compile time by the [Latte JSON](https://github.com/latte-java/json) annotation processor — there is no runtime JSON dependency and no reflection.
 - **HTTP client** (`org.lattejava.fusionauth.FusionAuthClient`) — one synchronous method per API operation (366 in total), built on the JDK's `java.net.http.HttpClient`.
 
 ## Requirements
@@ -19,7 +19,7 @@ Add the dependency in `project.latte`:
 ```groovy
 dependencies {
   group(name: "compile") {
-    dependency(id: "org.lattejava:fusionauth:0.1.0")
+    dependency(id: "org.lattejava:fusionauth:0.5.1")
   }
 }
 ```
@@ -36,7 +36,7 @@ module your.app {
 
 ## Usage
 
-Construct a client with an [API key](https://fusionauth.io/docs/v1/tech/apis/authentication) and your FusionAuth base URL, then call one method per API operation. Methods are named after the spec's `operationId` (e.g. `retrieveApplicationWithId`, `createApplicationWithId`). Operations that take a resource id, optional query parameters, or the tenant header expose them as leading `String` parameters — pass `null` for any you don't need.
+Construct a client with an [API key](https://fusionauth.io/docs/v1/tech/apis/authentication) and your FusionAuth base URL, then call one method per API operation. Methods are named after the spec's `operationId` (e.g. `retrieveApplicationWithId`, `createApplicationWithId`). Parameters are typed (`UUID` for FusionAuth ids) and come in this order: path parameters, query parameters, then the request body. Pass `null` for any optional query parameter you don't need. Operations that accept the `X-FusionAuth-TenantId` header have a second overload that takes it as a trailing `UUID`.
 
 ```java
 import module java.base;
@@ -44,8 +44,8 @@ import module org.lattejava.fusionauth;
 
 FusionAuthClient client = new FusionAuthClient("your-api-key", "http://localhost:9011");
 
-// Retrieve an application by id (the second arg is the optional X-FusionAuth-TenantId header).
-ApplicationResponse response = client.retrieveApplicationWithId("3c219e58-ed0e-4b18-ad48-f4f92793ae32", null);
+// Retrieve an application by id.
+ApplicationResponse response = client.retrieveApplicationWithId(UUID.fromString("3c219e58-ed0e-4b18-ad48-f4f92793ae32"));
 System.out.println(response.application().name());
 
 // Create an application. Request/response bodies are domain records built with their Builder.
@@ -54,22 +54,27 @@ Application application = Application.builder()
     .build();
 
 ApplicationResponse created = client.createApplicationWithId(
-    UUID.randomUUID().toString(),
-    null,
+    UUID.randomUUID(),
     ApplicationRequest.builder().application(application).build());
 
 System.out.println("Created: " + created.application().id());
+
+// The same call scoped to a tenant through the X-FusionAuth-TenantId header.
+UUID tenantId = UUID.fromString("30663132-6464-6665-3032-326466613934");
+client.createApplicationWithId(UUID.randomUUID(), ApplicationRequest.builder().application(application).build(), tenantId);
 ```
 
 ### Return values and errors
 
-A method returns its `200` response record directly, or `void` for operations with an empty response body. Any non-2xx response (or a transport failure) throws `FusionAuthException`:
+A method with a response body returns its response record, or `null` when FusionAuth answers `404`. A method without one returns the HTTP status as an `int`, which is `404` when the resource doesn't exist. Any other non-2xx response, or a transport failure, throws `FusionAuthException`:
 
 ```java
+ApplicationResponse missing = client.retrieveApplicationWithId(UUID.randomUUID());   // null
+
 try {
-  client.retrieveApplicationWithId("00000000-0000-0000-0000-000000000000", null);
+  client.createApplicationWithId(UUID.randomUUID(), ApplicationRequest.builder().build());
 } catch (FusionAuthException e) {
-  System.out.println("HTTP status: " + e.status);   // e.g. 404
+  System.out.println("HTTP status: " + e.status);   // 400, or 0 for a transport failure
   System.out.println("Errors: " + e.errors);         // parsed Errors body (may be null)
   System.out.println("Raw body: " + e.rawBody);
 }
