@@ -31,11 +31,14 @@ public record PublicKeyCredentialParameters(
     return PublicKeyCredentialParametersJSON.fromJSON(json);
   }
 
+  public CoseAlgorithmIdentifier coseAlgorithmIdentifier() { return CoseAlgorithmIdentifier.of(alg); }
+
   public static final class Builder {
     private Integer alg;
     private PublicKeyCredentialType type;
     public Builder alg(Integer alg) { this.alg = alg; return this; }
     public Builder type(PublicKeyCredentialType type) { this.type = type; return this; }
+    public Builder coseAlgorithmIdentifier(CoseAlgorithmIdentifier coseAlgorithmIdentifier) { this.alg = coseAlgorithmIdentifier == null ? null : coseAlgorithmIdentifier.value(); return this; }
     public PublicKeyCredentialParameters build() { return new PublicKeyCredentialParameters(alg, type); }
   }
 }

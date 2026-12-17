@@ -47,6 +47,8 @@ public record WebAuthnCredential(
     return WebAuthnCredentialJSON.fromJSON(json);
   }
 
+  public CoseAlgorithmIdentifier coseAlgorithmIdentifier() { return CoseAlgorithmIdentifier.of(algorithm); }
+
   public static final class Builder {
     private Integer algorithm;
     private AttestationType attestationType;
@@ -84,6 +86,7 @@ public record WebAuthnCredential(
     public Builder transports(List<String> transports) { this.transports = transports; return this; }
     public Builder userAgent(String userAgent) { this.userAgent = userAgent; return this; }
     public Builder userId(UUID userId) { this.userId = userId; return this; }
+    public Builder coseAlgorithmIdentifier(CoseAlgorithmIdentifier coseAlgorithmIdentifier) { this.algorithm = coseAlgorithmIdentifier == null ? null : coseAlgorithmIdentifier.value(); return this; }
     public WebAuthnCredential build() { return new WebAuthnCredential(algorithm, attestationType, authenticatorSupportsUserVerification, credentialId, data, discoverable, displayName, id, insertInstant, lastUseInstant, name, publicKey, relyingPartyId, signCount, tenantId, transports, userAgent, userId); }
   }
 }

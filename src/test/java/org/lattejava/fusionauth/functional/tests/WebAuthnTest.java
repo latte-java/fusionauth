@@ -65,7 +65,7 @@ public class WebAuthnTest extends BaseFunctionalTest {
     expect(client.retrieveWebAuthnCredentialWithId(first).credential())
         .hasValue(WebAuthnCredential::userId, user.id())
         .hasValue(WebAuthnCredential::relyingPartyId, "localhost")
-        .hasValue(WebAuthnCredential::algorithm, CoseAlgorithmIdentifier.ES256);
+        .hasValue(WebAuthnCredential::coseAlgorithmIdentifier, CoseAlgorithmIdentifier.ES256);
     expect(client.retrieveWebAuthnCredentialsForUserWithId(user.id()))
         .hasValue(response -> response.credentials().size(), 2);
 
@@ -100,7 +100,7 @@ public class WebAuthnTest extends BaseFunctionalTest {
                              .name("laptop")
                              .publicKey(encoded("public-key-" + id))
                              .relyingPartyId("localhost")
-                             .algorithm(CoseAlgorithmIdentifier.ES256)
+                             .coseAlgorithmIdentifier(CoseAlgorithmIdentifier.ES256)
                              .signCount(0)
                              .build();
   }

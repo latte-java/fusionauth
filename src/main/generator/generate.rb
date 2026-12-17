@@ -67,8 +67,9 @@ end
 # enums by constant name. One with any other value (GrantType's urn:ietf:params:oauth:grant-type:device_code) becomes a
 # class of String constants instead, and everything that refers to it is typed String.
 #
-# An integer enum schema (CoseAlgorithmIdentifier) names its values in `x-enum-varnames`. It becomes a class of int
-# constants, and everything that refers to it is typed Integer, so a value the spec does not list still reads.
+# An integer enum schema (CoseAlgorithmIdentifier) names its values in `x-enum-varnames`. It becomes a value record with
+# one constant per name. Everything that refers to it stays typed Integer, so a value the spec does not list still reads,
+# and a record with such a member also gets an accessor and a builder method that use the named type.
 ALL_ENUMS = SCHEMAS.select { |_, v| v.is_a?(Hash) && v['enum'] }
 INT_ENUM_NAMES = ALL_ENUMS.select { |_, v| v['type'] == 'integer' }.keys.to_set
 STRING_ENUM_NAMES = ALL_ENUMS.reject { |n, v|
@@ -237,15 +238,26 @@ def emit_int_enum(name)
   names = schema['x-enum-varnames'] or abort "integer enum [#{name}] has no x-enum-varnames"
   abort "integer enum [#{name}] has #{values.size} values and #{names.size} names" unless names.size == values.size
 
+  pairs = values.zip(names).sort_by { |_, constant| constant }
   body = +HEADER
   body << "package org.lattejava.fusionauth.domain;\n\n"
-  body << "/**\n * Wire values for members that the API types as {@code #{name}}. Those members are {@code Integer}s.\n */\n"
-  body << "public final class #{name} {\n"
-  values.zip(names).sort_by { |_, constant| constant }.each do |value, constant|
-    body << "  public static final int #{constant} = #{value};\n\n"
-  end
-  body << "  private #{name}() {\n  }\n}\n"
+  body << "/**\n * A value of {@code #{name}}. The members that hold one are {@code Integer}s, so a value the spec\n"
+  body << " * does not list still reads. Each record with such a member has an accessor and a builder method named\n"
+  body << " * {@code #{named_accessor(name)}} that use this type.\n */\n"
+  body << "public record #{name}(int value) {\n"
+  pairs.each { |value, constant| body << "  public static final #{name} #{constant} = new #{name}(#{value});\n\n" }
+  body << "  /**\n   * The constant for a listed value, a new instance for any other, or {@code null} for {@code null}.\n   */\n"
+  body << "  public static #{name} of(Integer value) {\n"
+  body << "    if (value == null) {\n      return null;\n    }\n"
+  body << "    return switch (value) {\n"
+  pairs.each { |value, constant| body << "      case #{value} -> #{constant};\n" }
+  body << "      default -> new #{name}(value);\n    };\n  }\n}\n"
   File.write(File.join(DOMAIN, "#{name}.java"), body)
+end
+
+# The accessor and builder method name for a member typed by an integer enum: the type name with a lowercase first letter.
+def named_accessor(type)
+  type[0].downcase + type[1..]
 end
 
 # ---- emit: records (incl. union subtypes) ------------------------------------
@@ -267,7 +279,9 @@ def record_components(name)
   props.map do |key, node|
     type, instant = map_type(node)
     field = key.gsub(/[^A-Za-z0-9_]/, '') # JSON key -> valid Java identifier
-    { field: field, key: key, type: type, instant: instant, catch_all: node['x-catch-all'] }
+    named = node['$ref']&.split('/')&.last
+    named = nil unless INT_ENUM_NAMES.include?(named)
+    { field: field, key: key, type: type, instant: instant, catch_all: node['x-catch-all'], named: named }
   end
 end
 
@@ -298,9 +312,23 @@ def emit_record(name)
   b << "  public static Builder builder() { return new Builder(); }\n\n"
   b << json_methods(name)
   b << "\n"
+  named_components(name, comps).each do |c|
+    b << "  public #{c[:named]} #{named_accessor(c[:named])}() { return #{c[:named]}.of(#{c[:field]}); }\n\n"
+  end
   b << builder_class(name, comps)
   b << "}\n"
   File.write(File.join(DOMAIN, "#{name}.java"), b)
+end
+
+# The components typed by an integer enum. Each gets an accessor named for its type, so two of the same type, or one whose
+# name a component already has, cannot both be given one.
+def named_components(name, comps)
+  named = comps.select { |c| c[:named] }
+  accessors = named.map { |c| named_accessor(c[:named]) }
+  if accessors.uniq.size != accessors.size || accessors.any? { |a| comps.any? { |c| c[:field] == a } }
+    abort "schema [#{name}] has integer enum members whose accessors #{accessors} collide"
+  end
+  named
 end
 
 def field_annotation(c)
@@ -337,6 +365,10 @@ def builder_class(name, comps)
   comps.each { |c| b << "    private #{c[:type]} #{c[:field]};\n" }
   comps.each do |c|
     b << "    public Builder #{c[:field]}(#{c[:type]} #{c[:field]}) { this.#{c[:field]} = #{c[:field]}; return this; }\n"
+  end
+  named_components(name, comps).each do |c|
+    param = named_accessor(c[:named])
+    b << "    public Builder #{param}(#{c[:named]} #{param}) { this.#{c[:field]} = #{param} == null ? null : #{param}.value(); return this; }\n"
   end
   args = comps.map { |c| c[:field] }.join(', ')
   b << "    public #{name} build() { return new #{name}(#{args}); }\n"

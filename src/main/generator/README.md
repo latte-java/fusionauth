@@ -28,7 +28,7 @@ ruby src/main/generator/generate.rb all
 
 ## Type mapping (beyond CLAUDE.md defaults)
 - An enum schema with a value that is not a Java identifier (`GrantType`) is emitted as a final class of `String` constants, named by the value's last colon-separated segment, and every reference to it is typed `String`.
-- An integer enum schema (`CoseAlgorithmIdentifier`) names its values in `x-enum-varnames`. It is emitted as a final class of `int` constants, and every reference to it is typed `Integer`, so a value the spec does not list still reads.
+- An integer enum schema (`CoseAlgorithmIdentifier`) names its values in `x-enum-varnames`. It is emitted as a value record with one constant per name and an `of(Integer)` factory that returns the constant for a listed value. Every reference to it is typed `Integer`, so a value the spec does not list still reads. A record with such a member also gets an accessor and a builder method named after the type (`coseAlgorithmIdentifier()`) that convert through it. The JSON processor binds only record components, so it never sees them.
 - `format: uuid` → `UUID`; everything else per the rulebook in `docs/implementation/2026-06-10-fusionauth-domain-models.md`, with json `0.4.0` allowing `Map<String, List/Set<X>>` for `additionalProperties: {type: array}`.
 - `additionalProperties: {type: integer}` → `Map<String, Integer>` (`LocalizedIntegers`).
 - Non-identifier JSON keys (e.g. `x5t#S256`) → sanitized Java field + `@JSONField(name = "<key>")`.

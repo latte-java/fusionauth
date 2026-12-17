@@ -74,6 +74,33 @@ public class ModelRoundTripTest {
   }
 
   @Test
+  public void coseAlgorithmIsANumberOnTheWireAndANamedTypeInJava() {
+    // Use case: a COSE algorithm is read and written as its number, a listed one reads as its shared constant, one the
+    // spec does not list still reads, and the builder takes the named type.
+    PublicKeyCredentialParameters listed = PublicKeyCredentialParameters.fromJSON("""
+        {"alg": -7}
+        """);
+    Assert.assertSame(listed.coseAlgorithmIdentifier(), CoseAlgorithmIdentifier.ES256);
+
+    // Not listed in the spec
+    PublicKeyCredentialParameters unlisted = PublicKeyCredentialParameters.fromJSON("""
+        {"alg": -8}
+        """);
+    Assert.assertEquals(unlisted.alg(), Integer.valueOf(-8));
+    Assert.assertEquals(unlisted.coseAlgorithmIdentifier(), new CoseAlgorithmIdentifier(-8));
+
+    // Absent
+    Assert.assertNull(PublicKeyCredentialParameters.fromJSON("{}").coseAlgorithmIdentifier());
+
+    // Written from the named type
+    WebAuthnCredential credential = WebAuthnCredential.builder()
+        .coseAlgorithmIdentifier(CoseAlgorithmIdentifier.RS256)
+        .build();
+    Assert.assertEquals(credential.toJSON(), """
+        {"algorithm":-257}""");
+  }
+
+  @Test
   public void userRegistrationWithSetAndListAndData() {
     UserRegistration reg = UserRegistration.builder()
         .id(UUID.fromString("00000000-0000-0000-0000-0000000000bb"))
