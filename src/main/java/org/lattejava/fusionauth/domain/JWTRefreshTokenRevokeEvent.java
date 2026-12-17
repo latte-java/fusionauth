@@ -13,7 +13,7 @@ import org.lattejava.fusionauth.domain.internal.JWTRefreshTokenRevokeEventJSON;
 public record JWTRefreshTokenRevokeEvent(
     User user,
     UUID applicationId,
-    Map<String, Object> applicationTimeToLiveInSeconds,
+    Map<String, Integer> applicationTimeToLiveInSeconds,
     UUID cimdDomainId,
     RefreshToken refreshToken,
     List<String> resources,
@@ -44,7 +44,7 @@ public record JWTRefreshTokenRevokeEvent(
   public static final class Builder {
     private User user;
     private UUID applicationId;
-    private Map<String, Object> applicationTimeToLiveInSeconds;
+    private Map<String, Integer> applicationTimeToLiveInSeconds;
     private UUID cimdDomainId;
     private RefreshToken refreshToken;
     private List<String> resources;
@@ -56,7 +56,7 @@ public record JWTRefreshTokenRevokeEvent(
     private EventType type;
     public Builder user(User user) { this.user = user; return this; }
     public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
-    public Builder applicationTimeToLiveInSeconds(Map<String, Object> applicationTimeToLiveInSeconds) { this.applicationTimeToLiveInSeconds = applicationTimeToLiveInSeconds; return this; }
+    public Builder applicationTimeToLiveInSeconds(Map<String, Integer> applicationTimeToLiveInSeconds) { this.applicationTimeToLiveInSeconds = applicationTimeToLiveInSeconds; return this; }
     public Builder cimdDomainId(UUID cimdDomainId) { this.cimdDomainId = cimdDomainId; return this; }
     public Builder refreshToken(RefreshToken refreshToken) { this.refreshToken = refreshToken; return this; }
     public Builder resources(List<String> resources) { this.resources = resources; return this; }

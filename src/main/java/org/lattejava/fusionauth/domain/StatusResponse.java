@@ -10,7 +10,11 @@ import module org.lattejava.json;
 import org.lattejava.fusionauth.domain.internal.StatusResponseJSON;
 
 @JSON
-public record StatusResponse() {
+public record StatusResponse(
+    Map<String, StatusHealthCheck> healthChecks,
+    Map<String, Object> metrics,
+    String status,
+    String version) {
   public static Builder builder() { return new Builder(); }
 
   public String toJSON() {
@@ -30,6 +34,14 @@ public record StatusResponse() {
   }
 
   public static final class Builder {
-    public StatusResponse build() { return new StatusResponse(); }
+    private Map<String, StatusHealthCheck> healthChecks;
+    private Map<String, Object> metrics;
+    private String status;
+    private String version;
+    public Builder healthChecks(Map<String, StatusHealthCheck> healthChecks) { this.healthChecks = healthChecks; return this; }
+    public Builder metrics(Map<String, Object> metrics) { this.metrics = metrics; return this; }
+    public Builder status(String status) { this.status = status; return this; }
+    public Builder version(String version) { this.version = version; return this; }
+    public StatusResponse build() { return new StatusResponse(healthChecks, metrics, status, version); }
   }
 }

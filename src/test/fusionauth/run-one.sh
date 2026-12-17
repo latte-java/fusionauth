@@ -28,7 +28,7 @@ tests="$root/src/test/java/org/lattejava/fusionauth"
 javac -g -proc:none --module-path "$modules" -d "$out/classes" \
   "$root/src/test/java/module-info.java" \
   "$tests"/domain/tests/*.java \
-  "$tests"/functional/tests/{BaseFunctionalTest,Fixtures,RecordAsserter,ErrorAsserter}.java \
+  "$tests"/functional/tests/{BaseFunctionalTest,Fixtures,RecordAsserter,ErrorAsserter,ResponseRecorder}.java \
   "$tests/functional/tests/$class.java"
 
 java --module-path "$modules:$out/classes" --add-modules ALL-MODULE-PATH,org.lattejava.fusionauth.tests \

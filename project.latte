@@ -8,7 +8,7 @@ project(group: "org.lattejava", name: "fusionauth", version: "0.5.1", licenses: 
 
   dependencies {
     group(name: "compile-processors") {
-      dependency(id: "org.lattejava:json:0.5.1")
+      dependency(id: "org.lattejava:json:0.5.2")
     }
     group(name: "test-compile", export: false) {
       dependency(id: "org.testng:testng:7.12.0")
@@ -51,6 +51,7 @@ target(name: "functional", description: "Starts a throwaway FusionAuth in Docker
   try {
     file.execute(cmd: "src/test/fusionauth/up.sh")
     javaTestNG.test(groups: ["functional"])
+    file.execute(cmd: "ruby src/test/fusionauth/responses.rb")
   } finally {
     file.execute(cmd: "ruby src/test/fusionauth/coverage.rb")
     if (System.getenv("FUSIONAUTH_FUNCTIONAL_KEEP") == null) {

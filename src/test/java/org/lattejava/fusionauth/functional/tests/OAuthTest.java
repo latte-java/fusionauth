@@ -60,7 +60,13 @@ public class OAuthTest extends BaseFunctionalTest {
         .hasValue(AccessToken::userId, user.id());
 
     var introspect = CreateIntrospectRequest.builder().client_id(clientId).client_secret(clientSecret).token(deviceToken.access_token()).build();
-    assertNotNull(client.createIntrospect(introspect));
+    expect(client.createIntrospect(introspect))
+        .hasValue(IntrospectResponse::active, true)
+        .hasValue(IntrospectResponse::sub, user.id().toString())
+        .hasValue(IntrospectResponse::tid, DEFAULT_TENANT_ID)
+        .hasValue(IntrospectResponse::gty, List.of(GrantType.device_code))
+        .hasValue(IntrospectResponse::tty, "at")
+        .hasElement(IntrospectResponse::exp);
   }
 
   @Test

@@ -12,6 +12,8 @@ Every item below carries one of three labels. Only the first two are statements 
 - **Observed**: seen in a raw request or response against the server, with no test dedicated to it.
 - **Inferred**: not observed. Corrected by analogy with a neighbouring item that was. Treat these as likely, not established.
 
+`latte functional` also checks every response the tests receive against the spec (`src/test/fusionauth/responses.rb`), so any member the server sends in those responses is at least Observed.
+
 ## Wrong in upstream 1.72.0, corrected here
 
 | Item | Spec says | Server does | Checked |
@@ -25,6 +27,14 @@ Every item below carries one of three labels. Only the first two are statements 
 | `JWT.exp`, `iat`, `nbf` | reference `ZonedDateTime`, which is epoch milliseconds elsewhere in the API | sends seconds since the epoch | Test: `JWTTest.validateJWT_accessToken` |
 | `JWT.otherClaims` | a property named `otherClaims` holding the remaining claims | puts every claim at the top level of the token; nothing is ever under `otherClaims` | Test, same. `applicationId`, `tid`, `sid`, `authenticationType` and `auth_time` are asserted. `roles` was only seen empty and `scope` only observed. `email`, `email_verified` and `preferred_username` are inferred |
 | `JWT.aud` | `type: object` | sends a string | Test, same. An array was not observed from the server |
+| `JWT.gty`, `tty`, and the same on `IntrospectResponse` | not declared, and `otherClaims` values typed as objects | sends `gty`, the grant types as an array of strings, and `tty`, the token type as a string (`at`) | Test: `JWTTest.validateJWT_accessToken` asserts `tty` and that a login token has no `gty`. `OAuthTest.deviceGrant_approveAndExchange` asserts both on an introspected device grant token |
+| `IntrospectResponse` | object with no properties | returns `active` and the token's claims | Test for `active`, `sub`, `tid`, `exp`, `gty` and `tty`: `OAuthTest.deviceGrant_approveAndExchange`. The other claims are typed as on `JWT` and checked against the response |
+| `StatusResponse` | object with no properties | `GET /api/status` returns `healthChecks`, `metrics`, `status` and `version` | Test: `SystemTest.status_ok` |
+| `LocalizedIntegers` | object with no properties | a map of country to minimum age on `Consent.countryMinimumAgeForSelfConsent` | Test: `ConsentTest.consent_lifecycle` |
+| `SMSMessage` | no `type` | returns `type` in a message template preview | Test: `MessageTest.messageTemplate_preview` |
+| `CoseAlgorithmIdentifier` | an enum of names (`ES256`) | wants the COSE number (`-7`); the name is refused as invalid JSON. Now an integer enum, with the names in `x-enum-varnames` | Observed on import. The server writes the number too: its enum carries `@JsonValue` on `long registryId`. `WebAuthnTest.credential_importAndDelete` asserts it, but skips without a license |
+| `data` on every object that has one | values are objects | stores and returns any JSON value, including a string | Observed by the response check on applications, forms, groups, tenants and others |
+| `AuditLog.newValue`, `oldValue` | objects | stores and returns any JSON value, including a string | Test: `SystemTest.auditLog_createReadSearch` |
 | `IdentityType` | an object with a `name` property, referenced by `UserIdentity.type`, `DisplayableRawLogin.loginIdType` and `VerificationId.type` | sends a string such as `email` | Test for `UserIdentity.type`: `UserTest.identity_verifyAdministratively`. Inferred for the other two |
 | `LocalizedStrings` | object with no properties | a map of locale to string | Test for email subjects (`EmailTest.emailTemplate_localized`) and message templates (`MessageTest`). Inferred for `Theme.localizedMessages` |
 | `HTTPHeaders` | object with no properties | a map of header name to value | Test: `WebhookTest.webhook_headers`, and the generic messenger in `MessageTest` |
@@ -44,11 +54,7 @@ The bearer endpoints are a case where the spec is right and this client was wron
 
 | Item | Spec says | Server does | Checked |
 |---|---|---|---|
-| `StatusResponse` | object with no properties | `GET /api/status` returns `healthChecks`, `metrics` and more | Observed |
-| `SMSMessage` | no `type` | returns `type` in a message template preview | Observed |
 | `DELETE /api/identity-provider/link` | an `IdentityProviderLinkResponse` body | answers `200` with no body | Observed |
-| `CoseAlgorithmIdentifier` | an enum of names (`ES256`) | wants the COSE number (`-7`); the name is refused as invalid JSON | Observed on import. Not observed on read; WebAuthn needs a license |
-| `AuditLog.newValue`, `oldValue` | objects | stores and returns any JSON value, including a string | Observed |
 | Consent create, update, patch, delete | declare the tenant header | refuses a request that carries it (`[TenantScopeException]`) | Observed |
 | `verifyIdentity`, `importWebAuthnCredential` | no tenant header | asks for it (`[TenantIdRequired]`) | Observed. The same gap on `startVerifyIdentity` and the change-password, forgot-password, user import and user search operations is inferred |
 | `ThemeSearchCriteria.type` | a search criterion | has no effect; every theme is returned | Observed |

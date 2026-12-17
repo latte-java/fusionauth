@@ -15,14 +15,14 @@ public class SystemTest extends BaseFunctionalTest {
 
   @Test
   public void auditLog_createReadSearch() {
-    // Use case: an audit log entry is written, read back by the Id the server gave it, and found by a search on the
-    // user who made the change.
+    // Use case: an audit log entry is written, read back by the Id the server gave it with its old value a string and
+    // its new value an object, and found by a search on the user who made the change.
     String user = unique("auditor") + "@functional.test";
     var auditLog = AuditLog.builder()
                            .insertUser(user)
                            .message("Changed a setting")
                            .reason("Functional test")
-                           .oldValue(Map.of("setting", "before"))
+                           .oldValue("before")
                            .newValue(Map.of("setting", "after"))
                            .build();
 
@@ -34,6 +34,7 @@ public class SystemTest extends BaseFunctionalTest {
         .hasValue(AuditLog::message, "Changed a setting");
     expect(client.retrieveAuditLogWithId(created.id()).auditLog())
         .hasValue(AuditLog::reason, "Functional test")
+        .hasValue(AuditLog::oldValue, "before")
         .hasValue(AuditLog::newValue, Map.of("setting", "after"));
 
     var search = AuditLogSearchRequest.builder().search(AuditLogSearchCriteria.builder().user(user).build()).build();
@@ -80,8 +81,14 @@ public class SystemTest extends BaseFunctionalTest {
 
   @Test
   public void status_ok() {
-    // Use case: the status of a healthy server is returned.
-    expect(client.retrieveSystemStatusWithId());
+    // Use case: the status of a healthy server is returned with its version, its passing health checks and its
+    // metrics.
+    expect(client.retrieveSystemStatusWithId())
+        .hasValue(StatusResponse::status, "Ok")
+        .isNotEmpty(StatusResponse::version)
+        .isNotEmpty(StatusResponse::healthChecks)
+        .hasValue(status -> status.healthChecks().values().stream().allMatch(StatusHealthCheck::healthy), true)
+        .isNotEmpty(StatusResponse::metrics);
   }
 
   @Test

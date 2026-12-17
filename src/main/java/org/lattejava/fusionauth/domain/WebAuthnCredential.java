@@ -11,7 +11,7 @@ import org.lattejava.fusionauth.domain.internal.WebAuthnCredentialJSON;
 
 @JSON
 public record WebAuthnCredential(
-    CoseAlgorithmIdentifier algorithm,
+    Integer algorithm,
     AttestationType attestationType,
     Boolean authenticatorSupportsUserVerification,
     String credentialId,
@@ -47,8 +47,10 @@ public record WebAuthnCredential(
     return WebAuthnCredentialJSON.fromJSON(json);
   }
 
+  public CoseAlgorithmIdentifier coseAlgorithmIdentifier() { return CoseAlgorithmIdentifier.of(algorithm); }
+
   public static final class Builder {
-    private CoseAlgorithmIdentifier algorithm;
+    private Integer algorithm;
     private AttestationType attestationType;
     private Boolean authenticatorSupportsUserVerification;
     private String credentialId;
@@ -66,7 +68,7 @@ public record WebAuthnCredential(
     private List<String> transports;
     private String userAgent;
     private UUID userId;
-    public Builder algorithm(CoseAlgorithmIdentifier algorithm) { this.algorithm = algorithm; return this; }
+    public Builder algorithm(Integer algorithm) { this.algorithm = algorithm; return this; }
     public Builder attestationType(AttestationType attestationType) { this.attestationType = attestationType; return this; }
     public Builder authenticatorSupportsUserVerification(Boolean authenticatorSupportsUserVerification) { this.authenticatorSupportsUserVerification = authenticatorSupportsUserVerification; return this; }
     public Builder credentialId(String credentialId) { this.credentialId = credentialId; return this; }
@@ -84,6 +86,7 @@ public record WebAuthnCredential(
     public Builder transports(List<String> transports) { this.transports = transports; return this; }
     public Builder userAgent(String userAgent) { this.userAgent = userAgent; return this; }
     public Builder userId(UUID userId) { this.userId = userId; return this; }
+    public Builder coseAlgorithmIdentifier(CoseAlgorithmIdentifier coseAlgorithmIdentifier) { this.algorithm = coseAlgorithmIdentifier == null ? null : coseAlgorithmIdentifier.value(); return this; }
     public WebAuthnCredential build() { return new WebAuthnCredential(algorithm, attestationType, authenticatorSupportsUserVerification, credentialId, data, discoverable, displayName, id, insertInstant, lastUseInstant, name, publicKey, relyingPartyId, signCount, tenantId, transports, userAgent, userId); }
   }
 }

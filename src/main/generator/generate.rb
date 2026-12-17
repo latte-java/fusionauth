@@ -66,9 +66,16 @@ end
 # An enum schema becomes a Java enum only when every value is a legal constant name, because the JSON processor maps
 # enums by constant name. One with any other value (GrantType's urn:ietf:params:oauth:grant-type:device_code) becomes a
 # class of String constants instead, and everything that refers to it is typed String.
+#
+# An integer enum schema (CoseAlgorithmIdentifier) names its values in `x-enum-varnames`. It becomes a value record with
+# one constant per name. Everything that refers to it stays typed Integer, so a value the spec does not list still reads,
+# and a record with such a member also gets an accessor and a builder method that use the named type.
 ALL_ENUMS = SCHEMAS.select { |_, v| v.is_a?(Hash) && v['enum'] }
-STRING_ENUM_NAMES = ALL_ENUMS.reject { |_, v| v['enum'].all? { |c| c.to_s =~ /\A[A-Za-z_][A-Za-z0-9_]*\z/ } }.keys.to_set
-ENUM_NAMES = ALL_ENUMS.keys.to_set - STRING_ENUM_NAMES
+INT_ENUM_NAMES = ALL_ENUMS.select { |_, v| v['type'] == 'integer' }.keys.to_set
+STRING_ENUM_NAMES = ALL_ENUMS.reject { |n, v|
+  INT_ENUM_NAMES.include?(n) || v['enum'].all? { |c| c.to_s =~ /\A[A-Za-z_][A-Za-z0-9_]*\z/ }
+}.keys.to_set
+ENUM_NAMES = ALL_ENUMS.keys.to_set - STRING_ENUM_NAMES - INT_ENUM_NAMES
 
 # The constant for a wire value: the value itself when it is an identifier, else its last colon-separated segment with
 # every other character turned into an underscore.
@@ -104,6 +111,7 @@ def record_name?(name)
   return false if MAP_SCHEMAS.include?(name)
   return false if ENUM_NAMES.include?(name)
   return false if STRING_ENUM_NAMES.include?(name)
+  return false if INT_ENUM_NAMES.include?(name)
   return false if ALIASES.include?(name)
   return false if UNIONS.key?(name)
   true
@@ -120,9 +128,13 @@ def map_type(node)
     return ['LocalDate', false] if name == 'LocalDate'
     return ['String', false] if name == 'Locale' || name == 'ZoneId'
     return ['String', false] if STRING_ENUM_NAMES.include?(name)
+    return ['Integer', false] if INT_ENUM_NAMES.include?(name)
     return [object_type(SCHEMAS[name]), false] if MAP_SCHEMAS.include?(name)
     return [name, false] # enum, record, or union — all by simple name
   end
+
+  # A value of more than one JSON shape (a JWT's aud is a string or an array of strings), or of any shape
+  return ['Object', false] if node['oneOf'] || (node['type'].nil? && !node.key?('additionalProperties'))
 
   case node['type']
   when 'string'
@@ -142,7 +154,6 @@ def map_type(node)
   when 'object'
     [object_type(node), false]
   else
-    # bare {} or unknown -> free-form
     ['Map<String, Object>', false]
   end
 end
@@ -156,6 +167,7 @@ def array_element_type(items)
     return 'LocalDate' if name == 'LocalDate'
     return 'String' if name == 'Locale' || name == 'ZoneId'
     return 'String' if STRING_ENUM_NAMES.include?(name)
+    return 'Integer' if INT_ENUM_NAMES.include?(name)
     return name
   end
   case items['type']
@@ -173,10 +185,13 @@ def object_type(node)
   return 'Map<String, Object>' if ap.nil? || ap == true || (ap.is_a?(Hash) && ap.empty?)
   if ap.key?('$ref')
     name = ap['$ref'].split('/').last
-    return "Map<String, #{STRING_ENUM_NAMES.include?(name) ? 'String' : name}>"
+    return 'Map<String, String>' if STRING_ENUM_NAMES.include?(name)
+    return 'Map<String, Integer>' if INT_ENUM_NAMES.include?(name)
+    return "Map<String, #{name}>"
   end
   case ap['type']
   when 'string' then 'Map<String, String>'
+  when 'integer' then 'Map<String, Integer>'
   when 'array'
     items = ap['items']
     if items.nil? || items.empty?
@@ -218,6 +233,35 @@ def emit_string_enum(name)
   File.write(File.join(DOMAIN, "#{name}.java"), body)
 end
 
+# ---- emit: int constants (integer enum schemas, named by x-enum-varnames) ----
+def emit_int_enum(name)
+  schema = SCHEMAS[name]
+  values = schema['enum']
+  names = schema['x-enum-varnames'] or abort "integer enum [#{name}] has no x-enum-varnames"
+  abort "integer enum [#{name}] has #{values.size} values and #{names.size} names" unless names.size == values.size
+
+  pairs = values.zip(names).sort_by { |_, constant| constant }
+  body = +HEADER
+  body << "package org.lattejava.fusionauth.domain;\n\n"
+  body << "/**\n * A value of {@code #{name}}. The members that hold one are {@code Integer}s, so a value the spec\n"
+  body << " * does not list still reads. Each record with such a member has an accessor and a builder method named\n"
+  body << " * {@code #{named_accessor(name)}} that use this type.\n */\n"
+  body << "public record #{name}(int value) {\n"
+  pairs.each { |value, constant| body << "  public static final #{name} #{constant} = new #{name}(#{value});\n\n" }
+  body << "  /**\n   * The constant for a listed value, a new instance for any other, or {@code null} for {@code null}.\n   */\n"
+  body << "  public static #{name} of(Integer value) {\n"
+  body << "    if (value == null) {\n      return null;\n    }\n"
+  body << "    return switch (value) {\n"
+  pairs.each { |value, constant| body << "      case #{value} -> #{constant};\n" }
+  body << "      default -> new #{name}(value);\n    };\n  }\n}\n"
+  File.write(File.join(DOMAIN, "#{name}.java"), body)
+end
+
+# The accessor and builder method name for a member typed by an integer enum: the type name with a lowercase first letter.
+def named_accessor(type)
+  type[0].downcase + type[1..]
+end
+
 # ---- emit: records (incl. union subtypes) ------------------------------------
 # The components of a record: one per schema property, less the discriminator when the record is a union subtype.
 def record_components(name)
@@ -225,19 +269,12 @@ def record_components(name)
   union, = UNION_OF[name]
   props = props.reject { |k, _| k == UNIONS[union]['discriminator']['propertyName'] } if union
 
-  # A property that may take more than one JSON shape (a JWT's aud is a string or an array of strings) cannot be a typed
-  # component, because the JSON processor has no member type for "any value". It is left out, so its value lands in the
-  # record's catch-all map under its own key.
-  mixed = props.select { |_, node| node['oneOf'] }.keys
-  unless mixed.empty? || props.any? { |_, node| node['x-catch-all'] }
-    abort "schema [#{name}] has multi-shape properties #{mixed} and no x-catch-all property to hold them"
-  end
-  props = props.reject { |key, _| mixed.include?(key) }
-
   props.map do |key, node|
     type, instant = map_type(node)
     field = key.gsub(/[^A-Za-z0-9_]/, '') # JSON key -> valid Java identifier
-    { field: field, key: key, type: type, instant: instant, catch_all: node['x-catch-all'] }
+    named = node['$ref']&.split('/')&.last
+    named = nil unless INT_ENUM_NAMES.include?(named)
+    { field: field, key: key, type: type, instant: instant, catch_all: node['x-catch-all'], named: named }
   end
 end
 
@@ -268,9 +305,23 @@ def emit_record(name)
   b << "  public static Builder builder() { return new Builder(); }\n\n"
   b << json_methods(name)
   b << "\n"
+  named_components(name, comps).each do |c|
+    b << "  public #{c[:named]} #{named_accessor(c[:named])}() { return #{c[:named]}.of(#{c[:field]}); }\n\n"
+  end
   b << builder_class(name, comps)
   b << "}\n"
   File.write(File.join(DOMAIN, "#{name}.java"), b)
+end
+
+# The components typed by an integer enum. Each gets an accessor named for its type, so two of the same type, or one whose
+# name a component already has, cannot both be given one.
+def named_components(name, comps)
+  named = comps.select { |c| c[:named] }
+  accessors = named.map { |c| named_accessor(c[:named]) }
+  if accessors.uniq.size != accessors.size || accessors.any? { |a| comps.any? { |c| c[:field] == a } }
+    abort "schema [#{name}] has integer enum members whose accessors #{accessors} collide"
+  end
+  named
 end
 
 def field_annotation(c)
@@ -307,6 +358,10 @@ def builder_class(name, comps)
   comps.each { |c| b << "    private #{c[:type]} #{c[:field]};\n" }
   comps.each do |c|
     b << "    public Builder #{c[:field]}(#{c[:type]} #{c[:field]}) { this.#{c[:field]} = #{c[:field]}; return this; }\n"
+  end
+  named_components(name, comps).each do |c|
+    param = named_accessor(c[:named])
+    b << "    public Builder #{param}(#{c[:named]} #{param}) { this.#{c[:field]} = #{param} == null ? null : #{param}.value(); return this; }\n"
   end
   args = comps.map { |c| c[:field] }.join(', ')
   b << "    public #{name} build() { return new #{name}(#{args}); }\n"
@@ -519,6 +574,7 @@ case cmd
 when 'enums'
   ENUM_NAMES.each { |n| emit_enum(n) }
   STRING_ENUM_NAMES.each { |n| emit_string_enum(n) }
+  INT_ENUM_NAMES.each { |n| emit_int_enum(n) }
   puts "enums: #{ENUM_NAMES.size}"
 when 'records'
   recs = SCHEMAS.keys.select { |n| record_name?(n) }
@@ -530,6 +586,7 @@ when 'client'
 when 'all'
   ENUM_NAMES.each { |n| emit_enum(n) }
   STRING_ENUM_NAMES.each { |n| emit_string_enum(n) }
+  INT_ENUM_NAMES.each { |n| emit_int_enum(n) }
   recs = SCHEMAS.keys.select { |n| record_name?(n) }
   recs.each { |n| emit_record(n) }
   UNIONS.each_key { |n| emit_union(n) }

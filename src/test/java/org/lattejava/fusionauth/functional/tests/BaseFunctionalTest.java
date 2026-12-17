@@ -38,7 +38,7 @@ public abstract class BaseFunctionalTest {
 
   public static final String PASSWORD = "functional-password";
 
-  protected final FusionAuthClient client = new FusionAuthClient(API_KEY, BASE_URL);
+  protected final FusionAuthClient client = new FusionAuthClient(API_KEY, BASE_URL, new ResponseRecorder(), Duration.ofSeconds(30));
 
   protected final Fixtures fixtures = new Fixtures(client);
 

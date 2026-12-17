@@ -28,7 +28,9 @@ ruby src/main/generator/generate.rb all
 
 ## Type mapping (beyond CLAUDE.md defaults)
 - An enum schema with a value that is not a Java identifier (`GrantType`) is emitted as a final class of `String` constants, named by the value's last colon-separated segment, and every reference to it is typed `String`.
+- An integer enum schema (`CoseAlgorithmIdentifier`) names its values in `x-enum-varnames`. It is emitted as a value record with one constant per name and an `of(Integer)` factory that returns the constant for a listed value. Every reference to it is typed `Integer`, so a value the spec does not list still reads. A record with such a member also gets an accessor and a builder method named after the type (`coseAlgorithmIdentifier()`) that convert through it. The JSON processor binds only record components, so it never sees them.
 - `format: uuid` → `UUID`; everything else per the rulebook in `docs/implementation/2026-06-10-fusionauth-domain-models.md`, with json `0.4.0` allowing `Map<String, List/Set<X>>` for `additionalProperties: {type: array}`.
+- `additionalProperties: {type: integer}` → `Map<String, Integer>` (`LocalizedIntegers`).
 - Non-identifier JSON keys (e.g. `x5t#S256`) → sanitized Java field + `@JSONField(name = "<key>")`.
 - Path/query id params stay `String` (only `xFusionAuthTenantId` is `UUID`) — matches the current client.
 
@@ -39,7 +41,9 @@ ruby src/main/generator/generate.rb all
 
 **Epoch seconds.** An integer property marked `x-epoch-seconds: true` is an `Instant` read and written as seconds (`InstantFormat.EPOCH_SECONDS`). A `ZonedDateTime` reference stays epoch milliseconds.
 
-**Catch-all.** A `Map<String, Object>` property marked `x-catch-all: true` gets `@JSONCatchAll`: it holds every JSON key no other component claims and writes its entries back at the same level. A property declared with `oneOf` (a value of more than one JSON shape, such as a JWT's `aud`) gets no component, because the JSON processor has no member type for an arbitrary value; its value lands in the catch-all under its own key. A schema with such a property and no catch-all aborts the build.
+**Catch-all.** A `Map<String, Object>` property marked `x-catch-all: true` gets `@JSONCatchAll`: it holds every JSON key no other component claims and writes its entries back at the same level.
+
+**Any value.** A property declared with `oneOf` (a value of more than one JSON shape, such as a JWT's `aud`), or with no `type`, `$ref` or `additionalProperties` (`AuditLog.newValue`), is typed `Object`. json reads it at the same shapes a `Map<String, Object>` value takes.
 
 **Bearer operations.** An operation whose `security` is `BearerAuth` takes a leading `String encodedJWT` and calls `executeBearer`, which sends `Authorization: Bearer <jwt>`, or the API key when the JWT is null.
 

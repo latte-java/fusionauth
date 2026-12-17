@@ -31,7 +31,9 @@ Both compose files (`src/main/fusionauth/` and `src/test/fusionauth/`) default t
 
 ### Functional suite
 
-`latte functional` starts a throwaway FusionAuth from `src/test/fusionauth/` (port 9015, seeded by `kickstart/kickstart.json`), runs the TestNG group `functional`, prints method coverage from `coverage.rb`, and removes the stack. `FUSIONAUTH_VERSION=latest` (or any tag) runs it against another release instead of the spec version. `FUSIONAUTH_FUNCTIONAL_KEEP=1` leaves it up; `src/test/fusionauth/run-one.sh <Class>` then runs one class without rebuilding. `latte test` excludes the group. The aim is one real call per client method: is the route right and is the answer reasonable.
+`latte functional` starts a throwaway FusionAuth from `src/test/fusionauth/` (port 9015, seeded by `kickstart/kickstart.json`), runs the TestNG group `functional`, checks every response against the spec with `responses.rb`, prints method coverage from `coverage.rb`, and removes the stack. `FUSIONAUTH_VERSION=latest` (or any tag) runs it against another release instead of the spec version. `FUSIONAUTH_FUNCTIONAL_KEEP=1` leaves it up; `src/test/fusionauth/run-one.sh <Class>` then runs one class without rebuilding. `latte test` excludes the group. The aim is one real call per client method: is the route right and is the answer reasonable.
+
+The client in `BaseFunctionalTest` sends through `ResponseRecorder`, which writes every successful response to `build/functional-responses.tsv`. After the tests pass, `responses.rb` matches each one to its operation in the spec and fails the build on a value of the wrong JSON type, a key the spec does not declare, an enum value the spec does not list, or a body on an operation that declares none. It catches what a test does not assert on, since the client drops undeclared keys without an error. The report is in `build/functional-responses.txt`. Fix what it finds in the spec, the same as any other discrepancy.
 
 The tests live in `src/test/java/org/lattejava/fusionauth/functional/tests/`. Rules for writing one:
 
@@ -59,7 +61,7 @@ The `@JSON` annotation (and `@JSONField`, `@JSONTypeInfo`, `@JSONSubtype`, `@JSO
 Generation tooling lives under `build/gen/` (gitignored) and is described in `docs/design/` and `docs/implementation/` (dated specs + plans — read these before regenerating):
 
 - **Enums**: produced deterministically from the spec's `enum:` lists.
-- **Records**: produced by parsing each schema and applying a fixed type-mapping rulebook (documented in the domain-models design doc). Key mappings: `$ref ZonedDateTime` → `Instant` + `@JSONField(instant = InstantFormat.EPOCH_MILLIS)` (FusionAuth sends epoch-millis); `LocalDate` → `LocalDate`; `Locale`/`ZoneId` → `String`; `uuid` → `UUID`; `int64` → `Long`; free-form `additionalProperties` objects → `Map<String, Object>`; component types are always boxed.
+- **Records**: produced by parsing each schema and applying a fixed type-mapping rulebook (documented in the domain-models design doc). Key mappings: `$ref ZonedDateTime` → `Instant` + `@JSONField(instant = InstantFormat.EPOCH_MILLIS)` (FusionAuth sends epoch-millis); `LocalDate` → `LocalDate`; `Locale`/`ZoneId` → `String`; `uuid` → `UUID`; `int64` → `Long`; free-form `additionalProperties` objects → `Map<String, Object>`; `oneOf` and untyped properties → `Object`; component types are always boxed.
 - **Client methods**: `build/gen/extract-ops.awk` turns the spec's `paths:` into a TSV manifest; `build/gen/gen-methods.awk` turns the manifest into the client methods, injected between the `// ===== GENERATED METHODS START/END =====` markers in `FusionAuthClient.java` (the constructors and private `execute`/`executeVoid`/`send`/`query`/`encode`/`error` helpers around those markers are hand-written and are the contract the generator targets).
 
 ### Spec-vs-reality divergences

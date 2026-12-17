@@ -64,7 +64,8 @@ public class WebAuthnTest extends BaseFunctionalTest {
 
     expect(client.retrieveWebAuthnCredentialWithId(first).credential())
         .hasValue(WebAuthnCredential::userId, user.id())
-        .hasValue(WebAuthnCredential::relyingPartyId, "localhost");
+        .hasValue(WebAuthnCredential::relyingPartyId, "localhost")
+        .hasValue(WebAuthnCredential::coseAlgorithmIdentifier, CoseAlgorithmIdentifier.ES256);
     expect(client.retrieveWebAuthnCredentialsForUserWithId(user.id()))
         .hasValue(response -> response.credentials().size(), 2);
 
@@ -88,7 +89,7 @@ public class WebAuthnTest extends BaseFunctionalTest {
   }
 
   /**
-   * A passkey to import. It has no algorithm because the client's algorithm names are not what the server accepts.
+   * A passkey to import, with ES256 as its algorithm.
    */
   private static WebAuthnCredential credential(UUID id, User user) {
     return WebAuthnCredential.builder()
@@ -99,6 +100,7 @@ public class WebAuthnTest extends BaseFunctionalTest {
                              .name("laptop")
                              .publicKey(encoded("public-key-" + id))
                              .relyingPartyId("localhost")
+                             .coseAlgorithmIdentifier(CoseAlgorithmIdentifier.ES256)
                              .signCount(0)
                              .build();
   }

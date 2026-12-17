@@ -23,6 +23,11 @@ public class LoginTest extends BaseFunctionalTest {
     client.loginPingWithId(user.id(), application.id(), null);
     client.loginPingWithRequestWithId(LoginPingRequest.builder().userId(user.id()).applicationId(application.id()).build());
 
+    // The server writes login records from a queue, so wait until both have arrived
+    long deadline = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+    while (loginRecords(user).total() < before + 2 && System.nanoTime() < deadline) {
+      LockSupport.parkNanos(Duration.ofMillis(250).toNanos());
+    }
     expect(loginRecords(user))
         .hasValue(LoginRecordSearchResponse::total, before + 2)
         .hasValue(records -> records.logins().getFirst().applicationId(), application.id());
