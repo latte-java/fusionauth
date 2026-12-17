@@ -1,4 +1,4 @@
-# FusionAuth Java Client
+# FusionAuth Java Client [![test](https://github.com/latte-java/fusionauth/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/latte-java/fusionauth/actions/workflows/test.yml)
 
 A zero-dependency Java client for the [FusionAuth](https://fusionauth.io) API, generated clean-room from the FusionAuth OpenAPI specification (API version 1.72.0).
 
