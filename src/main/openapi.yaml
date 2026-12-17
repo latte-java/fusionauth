@@ -1781,6 +1781,30 @@ components:
           "$ref": "#/components/schemas/Trust"
         policies:
           "$ref": "#/components/schemas/Policies"
+    CoseAlgorithmIdentifier:
+      description: A COSE algorithm identifier from the IANA COSE Algorithms registry. FusionAuth sends the number;
+        x-enum-varnames names each one.
+      type: integer
+      enum:
+      - -7
+      - -35
+      - -36
+      - -257
+      - -258
+      - -259
+      - -37
+      - -38
+      - -39
+      x-enum-varnames:
+      - ES256
+      - ES384
+      - ES512
+      - RS256
+      - RS384
+      - RS512
+      - PS256
+      - PS384
+      - PS512
     CoseEllipticCurve:
       description: COSE Elliptic Curve identifier to determine which elliptic curve
         to use with a given key
@@ -6688,8 +6712,7 @@ components:
       type: object
       properties:
         alg:
-          description: The COSE algorithm identifier from the IANA registry, such as -7 for ES256 or -257 for RS256.
-          type: integer
+          "$ref": "#/components/schemas/CoseAlgorithmIdentifier"
         type:
           "$ref": "#/components/schemas/PublicKeyCredentialType"
     PublicKeyCredentialRelyingPartyEntity:
@@ -10890,8 +10913,7 @@ components:
       type: object
       properties:
         algorithm:
-          description: The COSE algorithm identifier from the IANA registry, such as -7 for ES256 or -257 for RS256.
-          type: integer
+          "$ref": "#/components/schemas/CoseAlgorithmIdentifier"
         attestationType:
           "$ref": "#/components/schemas/AttestationType"
         authenticatorSupportsUserVerification:

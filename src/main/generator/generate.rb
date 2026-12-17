@@ -66,9 +66,15 @@ end
 # An enum schema becomes a Java enum only when every value is a legal constant name, because the JSON processor maps
 # enums by constant name. One with any other value (GrantType's urn:ietf:params:oauth:grant-type:device_code) becomes a
 # class of String constants instead, and everything that refers to it is typed String.
+#
+# An integer enum schema (CoseAlgorithmIdentifier) names its values in `x-enum-varnames`. It becomes a class of int
+# constants, and everything that refers to it is typed Integer, so a value the spec does not list still reads.
 ALL_ENUMS = SCHEMAS.select { |_, v| v.is_a?(Hash) && v['enum'] }
-STRING_ENUM_NAMES = ALL_ENUMS.reject { |_, v| v['enum'].all? { |c| c.to_s =~ /\A[A-Za-z_][A-Za-z0-9_]*\z/ } }.keys.to_set
-ENUM_NAMES = ALL_ENUMS.keys.to_set - STRING_ENUM_NAMES
+INT_ENUM_NAMES = ALL_ENUMS.select { |_, v| v['type'] == 'integer' }.keys.to_set
+STRING_ENUM_NAMES = ALL_ENUMS.reject { |n, v|
+  INT_ENUM_NAMES.include?(n) || v['enum'].all? { |c| c.to_s =~ /\A[A-Za-z_][A-Za-z0-9_]*\z/ }
+}.keys.to_set
+ENUM_NAMES = ALL_ENUMS.keys.to_set - STRING_ENUM_NAMES - INT_ENUM_NAMES
 
 # The constant for a wire value: the value itself when it is an identifier, else its last colon-separated segment with
 # every other character turned into an underscore.
@@ -104,6 +110,7 @@ def record_name?(name)
   return false if MAP_SCHEMAS.include?(name)
   return false if ENUM_NAMES.include?(name)
   return false if STRING_ENUM_NAMES.include?(name)
+  return false if INT_ENUM_NAMES.include?(name)
   return false if ALIASES.include?(name)
   return false if UNIONS.key?(name)
   true
@@ -120,6 +127,7 @@ def map_type(node)
     return ['LocalDate', false] if name == 'LocalDate'
     return ['String', false] if name == 'Locale' || name == 'ZoneId'
     return ['String', false] if STRING_ENUM_NAMES.include?(name)
+    return ['Integer', false] if INT_ENUM_NAMES.include?(name)
     return [object_type(SCHEMAS[name]), false] if MAP_SCHEMAS.include?(name)
     return [name, false] # enum, record, or union — all by simple name
   end
@@ -156,6 +164,7 @@ def array_element_type(items)
     return 'LocalDate' if name == 'LocalDate'
     return 'String' if name == 'Locale' || name == 'ZoneId'
     return 'String' if STRING_ENUM_NAMES.include?(name)
+    return 'Integer' if INT_ENUM_NAMES.include?(name)
     return name
   end
   case items['type']
@@ -173,7 +182,9 @@ def object_type(node)
   return 'Map<String, Object>' if ap.nil? || ap == true || (ap.is_a?(Hash) && ap.empty?)
   if ap.key?('$ref')
     name = ap['$ref'].split('/').last
-    return "Map<String, #{STRING_ENUM_NAMES.include?(name) ? 'String' : name}>"
+    return 'Map<String, String>' if STRING_ENUM_NAMES.include?(name)
+    return 'Map<String, Integer>' if INT_ENUM_NAMES.include?(name)
+    return "Map<String, #{name}>"
   end
   case ap['type']
   when 'string' then 'Map<String, String>'
@@ -214,6 +225,24 @@ def emit_string_enum(name)
   body << "public final class #{name} {\n"
   values.zip(names).sort_by { |_, constant| constant }.each do |value, constant|
     body << "  public static final String #{constant} = \"#{value}\";\n\n"
+  end
+  body << "  private #{name}() {\n  }\n}\n"
+  File.write(File.join(DOMAIN, "#{name}.java"), body)
+end
+
+# ---- emit: int constants (integer enum schemas, named by x-enum-varnames) ----
+def emit_int_enum(name)
+  schema = SCHEMAS[name]
+  values = schema['enum']
+  names = schema['x-enum-varnames'] or abort "integer enum [#{name}] has no x-enum-varnames"
+  abort "integer enum [#{name}] has #{values.size} values and #{names.size} names" unless names.size == values.size
+
+  body = +HEADER
+  body << "package org.lattejava.fusionauth.domain;\n\n"
+  body << "/**\n * Wire values for members that the API types as {@code #{name}}. Those members are {@code Integer}s.\n */\n"
+  body << "public final class #{name} {\n"
+  values.zip(names).sort_by { |_, constant| constant }.each do |value, constant|
+    body << "  public static final int #{constant} = #{value};\n\n"
   end
   body << "  private #{name}() {\n  }\n}\n"
   File.write(File.join(DOMAIN, "#{name}.java"), body)
@@ -520,6 +549,7 @@ case cmd
 when 'enums'
   ENUM_NAMES.each { |n| emit_enum(n) }
   STRING_ENUM_NAMES.each { |n| emit_string_enum(n) }
+  INT_ENUM_NAMES.each { |n| emit_int_enum(n) }
   puts "enums: #{ENUM_NAMES.size}"
 when 'records'
   recs = SCHEMAS.keys.select { |n| record_name?(n) }
@@ -531,6 +561,7 @@ when 'client'
 when 'all'
   ENUM_NAMES.each { |n| emit_enum(n) }
   STRING_ENUM_NAMES.each { |n| emit_string_enum(n) }
+  INT_ENUM_NAMES.each { |n| emit_int_enum(n) }
   recs = SCHEMAS.keys.select { |n| record_name?(n) }
   recs.each { |n| emit_record(n) }
   UNIONS.each_key { |n| emit_union(n) }
