@@ -64,6 +64,7 @@ public class UserTest extends BaseFunctionalTest {
     assertEquals(client.verifyIdentityWithId(VerifyRequest.builder().loginId(user.email()).loginIdType("email").build()), 200);
 
     expect(client.retrieveUserWithId(user.id()).user())
+        .hasValue(found -> found.identities().getFirst().type(), "email")
         .hasValue(found -> found.identities().getFirst().verified(), true);
   }
 

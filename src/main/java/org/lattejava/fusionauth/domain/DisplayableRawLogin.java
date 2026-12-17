@@ -14,7 +14,7 @@ public record DisplayableRawLogin(
     String applicationName,
     Location location,
     String loginId,
-    IdentityType loginIdType,
+    String loginIdType,
     UUID applicationId,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant instant,
     String ipAddress,
@@ -41,7 +41,7 @@ public record DisplayableRawLogin(
     private String applicationName;
     private Location location;
     private String loginId;
-    private IdentityType loginIdType;
+    private String loginIdType;
     private UUID applicationId;
     private Instant instant;
     private String ipAddress;
@@ -49,7 +49,7 @@ public record DisplayableRawLogin(
     public Builder applicationName(String applicationName) { this.applicationName = applicationName; return this; }
     public Builder location(Location location) { this.location = location; return this; }
     public Builder loginId(String loginId) { this.loginId = loginId; return this; }
-    public Builder loginIdType(IdentityType loginIdType) { this.loginIdType = loginIdType; return this; }
+    public Builder loginIdType(String loginIdType) { this.loginIdType = loginIdType; return this; }
     public Builder applicationId(UUID applicationId) { this.applicationId = applicationId; return this; }
     public Builder instant(Instant instant) { this.instant = instant; return this; }
     public Builder ipAddress(String ipAddress) { this.ipAddress = ipAddress; return this; }
