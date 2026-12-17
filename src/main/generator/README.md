@@ -29,6 +29,7 @@ ruby src/main/generator/generate.rb all
 ## Type mapping (beyond CLAUDE.md defaults)
 - An enum schema with a value that is not a Java identifier (`GrantType`) is emitted as a final class of `String` constants, named by the value's last colon-separated segment, and every reference to it is typed `String`.
 - `format: uuid` → `UUID`; everything else per the rulebook in `docs/implementation/2026-06-10-fusionauth-domain-models.md`, with json `0.4.0` allowing `Map<String, List/Set<X>>` for `additionalProperties: {type: array}`.
+- `additionalProperties: {type: integer}` → `Map<String, Integer>` (`LocalizedIntegers`).
 - Non-identifier JSON keys (e.g. `x5t#S256`) → sanitized Java field + `@JSONField(name = "<key>")`.
 - Path/query id params stay `String` (only `xFusionAuthTenantId` is `UUID`) — matches the current client.
 

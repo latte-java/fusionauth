@@ -81,6 +81,7 @@ public class MessageTest extends BaseFunctionalTest {
     var english = client.retrieveMessageTemplatePreviewWithId(preview("en", template));
     expect(english)
         .isNotEmpty(response -> response.message().code())
+        .hasValue(response -> response.message().type(), "SMS")
         .hasValue(response -> response.message().textMessage(), "Your code is " + english.message().code())
         .isEmpty(response -> response.errors().fieldErrors())
         .isEmpty(response -> response.errors().generalErrors());

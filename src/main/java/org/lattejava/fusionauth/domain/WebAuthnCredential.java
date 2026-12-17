@@ -11,7 +11,7 @@ import org.lattejava.fusionauth.domain.internal.WebAuthnCredentialJSON;
 
 @JSON
 public record WebAuthnCredential(
-    CoseAlgorithmIdentifier algorithm,
+    Integer algorithm,
     AttestationType attestationType,
     Boolean authenticatorSupportsUserVerification,
     String credentialId,
@@ -48,7 +48,7 @@ public record WebAuthnCredential(
   }
 
   public static final class Builder {
-    private CoseAlgorithmIdentifier algorithm;
+    private Integer algorithm;
     private AttestationType attestationType;
     private Boolean authenticatorSupportsUserVerification;
     private String credentialId;
@@ -66,7 +66,7 @@ public record WebAuthnCredential(
     private List<String> transports;
     private String userAgent;
     private UUID userId;
-    public Builder algorithm(CoseAlgorithmIdentifier algorithm) { this.algorithm = algorithm; return this; }
+    public Builder algorithm(Integer algorithm) { this.algorithm = algorithm; return this; }
     public Builder attestationType(AttestationType attestationType) { this.attestationType = attestationType; return this; }
     public Builder authenticatorSupportsUserVerification(Boolean authenticatorSupportsUserVerification) { this.authenticatorSupportsUserVerification = authenticatorSupportsUserVerification; return this; }
     public Builder credentialId(String credentialId) { this.credentialId = credentialId; return this; }

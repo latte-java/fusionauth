@@ -13,7 +13,7 @@ import org.lattejava.fusionauth.domain.internal.ConsentJSON;
 public record Consent(
     Map<String, Object> data,
     UUID consentEmailTemplateId,
-    LocalizedIntegers countryMinimumAgeForSelfConsent,
+    Map<String, Integer> countryMinimumAgeForSelfConsent,
     Integer defaultMinimumAgeForSelfConsent,
     EmailPlus emailPlus,
     UUID id,
@@ -43,7 +43,7 @@ public record Consent(
   public static final class Builder {
     private Map<String, Object> data;
     private UUID consentEmailTemplateId;
-    private LocalizedIntegers countryMinimumAgeForSelfConsent;
+    private Map<String, Integer> countryMinimumAgeForSelfConsent;
     private Integer defaultMinimumAgeForSelfConsent;
     private EmailPlus emailPlus;
     private UUID id;
@@ -54,7 +54,7 @@ public record Consent(
     private List<String> values;
     public Builder data(Map<String, Object> data) { this.data = data; return this; }
     public Builder consentEmailTemplateId(UUID consentEmailTemplateId) { this.consentEmailTemplateId = consentEmailTemplateId; return this; }
-    public Builder countryMinimumAgeForSelfConsent(LocalizedIntegers countryMinimumAgeForSelfConsent) { this.countryMinimumAgeForSelfConsent = countryMinimumAgeForSelfConsent; return this; }
+    public Builder countryMinimumAgeForSelfConsent(Map<String, Integer> countryMinimumAgeForSelfConsent) { this.countryMinimumAgeForSelfConsent = countryMinimumAgeForSelfConsent; return this; }
     public Builder defaultMinimumAgeForSelfConsent(Integer defaultMinimumAgeForSelfConsent) { this.defaultMinimumAgeForSelfConsent = defaultMinimumAgeForSelfConsent; return this; }
     public Builder emailPlus(EmailPlus emailPlus) { this.emailPlus = emailPlus; return this; }
     public Builder id(UUID id) { this.id = id; return this; }

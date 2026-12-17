@@ -13,15 +13,16 @@ import static org.testng.Assert.*;
 public class ConsentTest extends BaseFunctionalTest {
   @Test
   public void consent_lifecycle() {
-    // Use case: a consent is created with a chosen Id, read, replaced, patched, found in the full listing, and
-    // deleted, after which it can no longer be read.
+    // Use case: a consent is created with a chosen Id and a minimum age for one country, read, replaced, patched,
+    // found in the full listing, and deleted, after which it can no longer be read.
     UUID id = UUID.randomUUID();
     String name = unique("consent");
 
-    expect(client.createConsentWithId(id, request(consent(name).build())).consent())
+    expect(client.createConsentWithId(id, request(consent(name).countryMinimumAgeForSelfConsent(Map.of("de", 16)).build())).consent())
         .hasValue(Consent::id, id)
         .hasValue(Consent::name, name)
         .hasValue(Consent::defaultMinimumAgeForSelfConsent, 13)
+        .hasValue(Consent::countryMinimumAgeForSelfConsent, Map.of("de", 16))
         .hasElement(Consent::insertInstant)
         .isEmpty(Consent::values);
     expect(client.retrieveConsentWithId(id).consent())

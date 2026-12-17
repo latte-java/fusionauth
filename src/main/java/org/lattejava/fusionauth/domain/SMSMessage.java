@@ -14,6 +14,7 @@ public record SMSMessage(
     String code,
     String phoneNumber,
     String textMessage,
+    String type,
     UUID userId) {
   public static Builder builder() { return new Builder(); }
 
@@ -37,11 +38,13 @@ public record SMSMessage(
     private String code;
     private String phoneNumber;
     private String textMessage;
+    private String type;
     private UUID userId;
     public Builder code(String code) { this.code = code; return this; }
     public Builder phoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; return this; }
     public Builder textMessage(String textMessage) { this.textMessage = textMessage; return this; }
+    public Builder type(String type) { this.type = type; return this; }
     public Builder userId(UUID userId) { this.userId = userId; return this; }
-    public SMSMessage build() { return new SMSMessage(code, phoneNumber, textMessage, userId); }
+    public SMSMessage build() { return new SMSMessage(code, phoneNumber, textMessage, type, userId); }
   }
 }

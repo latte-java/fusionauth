@@ -80,8 +80,14 @@ public class SystemTest extends BaseFunctionalTest {
 
   @Test
   public void status_ok() {
-    // Use case: the status of a healthy server is returned.
-    expect(client.retrieveSystemStatusWithId());
+    // Use case: the status of a healthy server is returned with its version, its passing health checks and its
+    // metrics.
+    expect(client.retrieveSystemStatusWithId())
+        .hasValue(StatusResponse::status, "Ok")
+        .isNotEmpty(StatusResponse::version)
+        .isNotEmpty(StatusResponse::healthChecks)
+        .hasValue(status -> status.healthChecks().values().stream().allMatch(StatusHealthCheck::healthy), true)
+        .isNotEmpty(StatusResponse::metrics);
   }
 
   @Test

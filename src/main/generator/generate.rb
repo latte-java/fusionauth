@@ -177,6 +177,7 @@ def object_type(node)
   end
   case ap['type']
   when 'string' then 'Map<String, String>'
+  when 'integer' then 'Map<String, Integer>'
   when 'array'
     items = ap['items']
     if items.nil? || items.empty?

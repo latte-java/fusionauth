@@ -203,8 +203,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     AppleIdentityProvider:
@@ -228,8 +226,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -281,8 +277,6 @@ components:
           "$ref": "#/components/schemas/CleanSpeakConfiguration"
         data:
           type: object
-          additionalProperties:
-            type: object
         emailConfiguration:
           "$ref": "#/components/schemas/ApplicationEmailConfiguration"
         externalIdentifierConfiguration:
@@ -451,8 +445,6 @@ components:
           format: uuid
         data:
           type: object
-          additionalProperties:
-            type: object
         defaultConsentDetail:
           type: string
         defaultConsentMessage:
@@ -675,8 +667,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         id:
           type: integer
           format: int64
@@ -958,8 +948,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
         enabled:
@@ -1183,8 +1171,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         cacheExpirationInstant:
           "$ref": "#/components/schemas/ZonedDateTime"
         cimdDomainId:
@@ -1297,8 +1283,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         allowLocalhostRedirectUris:
           type: boolean
         authorizedResourceUris:
@@ -1346,8 +1330,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         defaultConsentDetail:
           type: string
         defaultConsentMessage:
@@ -1656,8 +1638,6 @@ components:
           format: uuid
         data:
           type: object
-          additionalProperties:
-            type: object
         domains:
           type: array
           uniqueItems: true
@@ -1694,8 +1674,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         consentEmailTemplateId:
           type: string
           format: uuid
@@ -1803,21 +1781,6 @@ components:
           "$ref": "#/components/schemas/Trust"
         policies:
           "$ref": "#/components/schemas/Policies"
-    CoseAlgorithmIdentifier:
-      description: A number identifying a cryptographic algorithm. Values should be
-        registered with the <a  href="https:www.iana.orgassignmentscosecose.xhtml#algorithms">IANA
-        COSE Algorithms registry<a>
-      type: string
-      enum:
-      - ES256
-      - ES384
-      - ES512
-      - RS256
-      - RS384
-      - RS512
-      - PS256
-      - PS384
-      - PS512
     CoseEllipticCurve:
       description: COSE Elliptic Curve identifier to determine which elliptic curve
         to use with a given key
@@ -2269,8 +2232,6 @@ components:
           type: boolean
         data:
           type: object
-          additionalProperties:
-            type: object
         clientId:
           type: string
         clientSecret:
@@ -2326,8 +2287,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         entity:
           "$ref": "#/components/schemas/Entity"
         id:
@@ -2475,8 +2434,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         id:
           type: string
           format: uuid
@@ -2499,8 +2456,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         description:
           type: string
         id:
@@ -2597,8 +2552,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     EpicGamesIdentityProvider:
@@ -2617,8 +2570,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -2661,8 +2612,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         message:
           type: string
     Errors:
@@ -2702,8 +2651,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         deviceDescription:
           type: string
         deviceName:
@@ -2993,8 +2940,6 @@ components:
           type: boolean
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     ExternalJWTIdentityProvider:
@@ -3027,8 +2972,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -3091,8 +3034,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     FacebookIdentityProvider:
@@ -3115,8 +3056,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -3233,8 +3172,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         insertInstant:
           "$ref": "#/components/schemas/ZonedDateTime"
         lastUpdateInstant:
@@ -3322,8 +3259,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         id:
           type: string
           format: uuid
@@ -3374,8 +3309,6 @@ components:
           "$ref": "#/components/schemas/FormControl"
         data:
           type: object
-          additionalProperties:
-            type: object
         description:
           type: string
         id:
@@ -3482,8 +3415,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         debug:
           type: boolean
         id:
@@ -3519,8 +3450,6 @@ components:
           format: uuid
         data:
           type: object
-          additionalProperties:
-            type: object
         debug:
           type: boolean
         id:
@@ -3555,8 +3484,6 @@ components:
           format: URI
         data:
           type: object
-          additionalProperties:
-            type: object
         debug:
           type: boolean
         id:
@@ -3596,8 +3523,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     GoogleIdentityProvider:
@@ -3620,8 +3545,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -3698,8 +3621,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         id:
           type: string
           format: uuid
@@ -3748,8 +3669,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         groupId:
           type: string
           format: uuid
@@ -3955,8 +3874,6 @@ components:
           format: URI
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     HYPRIdentityProvider:
@@ -3972,8 +3889,6 @@ components:
           format: URI
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -4042,8 +3957,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         entries:
           type: array
           items:
@@ -4223,8 +4136,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         displayName:
           type: string
         identityProviderId:
@@ -4474,8 +4385,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         limitUserLinkCount:
           "$ref": "#/components/schemas/IdentityProviderLimitUserLinkingPolicy"
     IdentityProviderType:
@@ -4554,9 +4463,74 @@ components:
         kafka:
           "$ref": "#/components/schemas/KafkaConfiguration"
     IntrospectResponse:
-      description: ''
+      description: The answer to a token introspection. An active token's claims are at the top level.
       type: object
-      properties: {}
+      properties:
+        active:
+          type: boolean
+        applicationId:
+          type: string
+          format: uuid
+        aud:
+          description: The audience, a single value or a list of them. The client has no typed member for a value of
+            two shapes, so it is read from otherClaims under the key aud.
+          oneOf:
+          - type: string
+          - type: array
+            items:
+              type: string
+        auth_time:
+          description: When the user authenticated, in seconds since the epoch.
+          type: integer
+          format: int64
+          x-epoch-seconds: true
+        authenticationType:
+          type: string
+        email:
+          type: string
+        email_verified:
+          type: boolean
+        exp:
+          description: When the token expires, in seconds since the epoch.
+          type: integer
+          format: int64
+          x-epoch-seconds: true
+        iat:
+          description: When the token was issued, in seconds since the epoch.
+          type: integer
+          format: int64
+          x-epoch-seconds: true
+        iss:
+          type: string
+        jti:
+          type: string
+        nbf:
+          description: The time before which the token is not valid, in seconds since the epoch.
+          type: integer
+          format: int64
+          x-epoch-seconds: true
+        otherClaims:
+          description: Every claim that has no property of its own. These are written and read at the top level of the token, not under this name.
+          type: object
+          additionalProperties:
+            type: object
+          x-catch-all: true
+        preferred_username:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        scope:
+          type: string
+        sid:
+          type: string
+          format: uuid
+        sub:
+          type: string
+        tid:
+          type: string
+          format: uuid
     IssueResponse:
       description: ''
       type: object
@@ -4898,8 +4872,6 @@ components:
             type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         debug:
           type: boolean
         id:
@@ -5086,8 +5058,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         debug:
           type: boolean
         id:
@@ -5255,8 +5225,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     LinkedInIdentityProvider:
@@ -5275,8 +5243,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -5325,7 +5291,8 @@ components:
     LocalizedIntegers:
       description: Models a set of localized Integers that can be stored as JSON.
       type: object
-      properties: {}
+      additionalProperties:
+        type: integer
     LocalizedStrings:
       description: Models a set of localized Strings that can be stored as JSON.
       type: object
@@ -5742,8 +5709,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         device:
           "$ref": "#/components/schemas/DeviceInfo"
         resources:
@@ -5872,8 +5837,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     NintendoIdentityProvider:
@@ -5898,8 +5861,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -6313,8 +6274,6 @@ components:
           "$ref": "#/components/schemas/IdentityProviderOauth2Configuration"
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     OpenIdConnectIdentityProvider:
@@ -6338,8 +6297,6 @@ components:
           type: boolean
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -6731,7 +6688,8 @@ components:
       type: object
       properties:
         alg:
-          "$ref": "#/components/schemas/CoseAlgorithmIdentifier"
+          description: The COSE algorithm identifier from the IANA registry, such as -7 for ES256 or -257 for RS256.
+          type: integer
         type:
           "$ref": "#/components/schemas/PublicKeyCredentialType"
     PublicKeyCredentialRelyingPartyEntity:
@@ -6961,8 +6919,6 @@ components:
           format: uuid
         data:
           type: object
-          additionalProperties:
-            type: object
         id:
           type: string
           format: uuid
@@ -7276,8 +7232,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     SAMLv2AssertionConfiguration:
@@ -7386,8 +7340,6 @@ components:
           type: boolean
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     SAMLv2IdPInitiatedIdentityProvider:
@@ -7533,6 +7485,8 @@ components:
           type: string
         textMessage:
           type: string
+        type:
+          type: string
         userId:
           type: string
           format: uuid
@@ -7546,8 +7500,6 @@ components:
           "$ref": "#/components/schemas/LocalizedStrings"
         data:
           type: object
-          additionalProperties:
-            type: object
         id:
           type: string
           format: uuid
@@ -7817,8 +7769,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     SonyPSNIdentityProvider:
@@ -7837,8 +7787,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -7898,10 +7846,29 @@ components:
             "$ref": "#/components/schemas/ZonedDateTime"
         tenant:
           "$ref": "#/components/schemas/ZonedDateTime"
+    StatusHealthCheck:
+      description: The result of one of the server's health checks.
+      type: object
+      properties:
+        healthy:
+          type: boolean
+        message:
+          type: string
     StatusResponse:
       description: The public Status API response
       type: object
-      properties: {}
+      properties:
+        healthChecks:
+          type: object
+          additionalProperties:
+            "$ref": "#/components/schemas/StatusHealthCheck"
+        metrics:
+          description: The server's counters, gauges, histograms, meters and timers.
+          type: object
+        status:
+          type: string
+        version:
+          type: string
     SteamAPIMode:
       description: Steam API modes.
       type: string
@@ -7926,8 +7893,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     SteamIdentityProvider:
@@ -7948,8 +7913,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -8022,8 +7985,6 @@ components:
           "$ref": "#/components/schemas/CORSConfiguration"
         data:
           type: object
-          additionalProperties:
-            type: object
         eventLogConfiguration:
           "$ref": "#/components/schemas/EventLogConfiguration"
         insertInstant:
@@ -8205,8 +8166,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         accessControlConfiguration:
           "$ref": "#/components/schemas/TenantAccessControlConfiguration"
         baseURL:
@@ -8728,8 +8687,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         defaultMessages:
           type: string
         id:
@@ -9120,8 +9077,6 @@ components:
           format: URI
         data:
           type: object
-          additionalProperties:
-            type: object
         debug:
           type: boolean
         id:
@@ -9157,8 +9112,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     TwitchIdentityProvider:
@@ -9177,8 +9130,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -9227,8 +9178,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     TwitterIdentityProvider:
@@ -9245,8 +9194,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
@@ -9576,8 +9523,6 @@ components:
           format: uuid
         data:
           type: object
-          additionalProperties:
-            type: object
         email:
           type: string
         expiry:
@@ -9977,8 +9922,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         consent:
           "$ref": "#/components/schemas/Consent"
         consentId:
@@ -10383,8 +10326,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         preferredLanguages:
           type: array
           items:
@@ -10904,8 +10845,6 @@ components:
           "$ref": "#/components/schemas/LocalizedStrings"
         data:
           type: object
-          additionalProperties:
-            type: object
         id:
           type: string
           format: uuid
@@ -10951,7 +10890,8 @@ components:
       type: object
       properties:
         algorithm:
-          "$ref": "#/components/schemas/CoseAlgorithmIdentifier"
+          description: The COSE algorithm identifier from the IANA registry, such as -7 for ES256 or -257 for RS256.
+          type: integer
         attestationType:
           "$ref": "#/components/schemas/AttestationType"
         authenticatorSupportsUserVerification:
@@ -10960,8 +10900,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         discoverable:
           type: boolean
         displayName:
@@ -11174,8 +11112,6 @@ components:
           type: integer
         data:
           type: object
-          additionalProperties:
-            type: object
         description:
           type: string
         eventsEnabled:
@@ -11220,8 +11156,6 @@ components:
       properties:
         data:
           type: object
-          additionalProperties:
-            type: object
         endInstant:
           "$ref": "#/components/schemas/ZonedDateTime"
         id:
@@ -11273,8 +11207,6 @@ components:
             "$ref": "#/components/schemas/WebhookAttemptLog"
         data:
           type: object
-          additionalProperties:
-            type: object
         event:
           "$ref": "#/components/schemas/EventRequest"
         eventResult:
@@ -11440,8 +11372,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         createRegistration:
           type: boolean
     XboxIdentityProvider:
@@ -11460,8 +11390,6 @@ components:
           type: string
         data:
           type: object
-          additionalProperties:
-            type: object
         applicationConfiguration:
           type: object
           additionalProperties:
