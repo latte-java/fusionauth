@@ -12,6 +12,8 @@ Every item below carries one of three labels. Only the first two are statements 
 - **Observed**: seen in a raw request or response against the server, with no test dedicated to it.
 - **Inferred**: not observed. Corrected by analogy with a neighbouring item that was. Treat these as likely, not established.
 
+`latte functional` also checks every response the tests receive against the spec (`src/test/fusionauth/responses.rb`), so any member the server sends in those responses is at least Observed.
+
 ## Wrong in upstream 1.72.0, corrected here
 
 | Item | Spec says | Server does | Checked |
