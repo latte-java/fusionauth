@@ -86,7 +86,7 @@ Use the `sync-fusionauth-spec` skill (`.claude/skills/sync-fusionauth-spec/SKILL
 
 ## Conventions
 
-Authoritative code conventions live in `.claude/rules/` (auto-loaded for the files they target) — notably `code-conventions.md` (2-space indent / 4-space continuation, 120-col lines, **acronyms fully uppercase** e.g. `JSONWebKey`/`HTTPHeaders`, member ordering), `error-messages.md` (wrap runtime values in `[brackets]`), and `copyright.md` (every `.java` starts with the exact SPDX header). Don't duplicate or contradict these.
+Authoritative code conventions live in `.claude/rules/` (auto-loaded for the files they target) — notably `java-code-conventions.md` (2-space indent / 4-space continuation, 120-col lines, **acronyms fully uppercase** e.g. `JSONWebKey`/`HTTPHeaders`, member ordering), `java-error-messages.md` (wrap runtime values in `[brackets]`), and `java-copyright.md` (every `.java` starts with the exact SPDX header). Don't duplicate or contradict these.
 
 ## Gotchas
 
