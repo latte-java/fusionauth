@@ -13,7 +13,7 @@ import org.lattejava.fusionauth.domain.internal.VerificationIdJSON;
 public record VerificationId(
     String id,
     String oneTimeCode,
-    IdentityType type,
+    String type,
     String value) {
   public static Builder builder() { return new Builder(); }
 
@@ -36,11 +36,11 @@ public record VerificationId(
   public static final class Builder {
     private String id;
     private String oneTimeCode;
-    private IdentityType type;
+    private String type;
     private String value;
     public Builder id(String id) { this.id = id; return this; }
     public Builder oneTimeCode(String oneTimeCode) { this.oneTimeCode = oneTimeCode; return this; }
-    public Builder type(IdentityType type) { this.type = type; return this; }
+    public Builder type(String type) { this.type = type; return this; }
     public Builder value(String value) { this.value = value; return this; }
     public VerificationId build() { return new VerificationId(id, oneTimeCode, type, value); }
   }

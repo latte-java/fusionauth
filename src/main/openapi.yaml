@@ -1999,7 +1999,7 @@ components:
         loginId:
           type: string
         loginIdType:
-          "$ref": "#/components/schemas/IdentityType"
+          type: string
         applicationId:
           type: string
           format: uuid
@@ -4498,12 +4498,6 @@ components:
       - Twitch
       - Twitter
       - Xbox
-    IdentityType:
-      description: Model identity types provided by FusionAuth.
-      type: object
-      properties:
-        name:
-          type: string
     IdentityVerifiedReason:
       description: Models the reason that {@link UserIdentity#verified} was set to
         true or false.
@@ -10159,7 +10153,7 @@ components:
         primary:
           type: boolean
         type:
-          "$ref": "#/components/schemas/IdentityType"
+          type: string
         value:
           type: string
         verified:
@@ -10770,7 +10764,7 @@ components:
         oneTimeCode:
           type: string
         type:
-          "$ref": "#/components/schemas/IdentityType"
+          type: string
         value:
           type: string
     VerificationStrategy:

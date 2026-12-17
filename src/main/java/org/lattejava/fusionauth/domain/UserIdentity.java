@@ -17,7 +17,7 @@ public record UserIdentity(
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant lastUpdateInstant,
     ContentStatus moderationStatus,
     Boolean primary,
-    IdentityType type,
+    String type,
     String value,
     Boolean verified,
     @JSONField(instant = InstantFormat.EPOCH_MILLIS) Instant verifiedInstant,
@@ -47,7 +47,7 @@ public record UserIdentity(
     private Instant lastUpdateInstant;
     private ContentStatus moderationStatus;
     private Boolean primary;
-    private IdentityType type;
+    private String type;
     private String value;
     private Boolean verified;
     private Instant verifiedInstant;
@@ -58,7 +58,7 @@ public record UserIdentity(
     public Builder lastUpdateInstant(Instant lastUpdateInstant) { this.lastUpdateInstant = lastUpdateInstant; return this; }
     public Builder moderationStatus(ContentStatus moderationStatus) { this.moderationStatus = moderationStatus; return this; }
     public Builder primary(Boolean primary) { this.primary = primary; return this; }
-    public Builder type(IdentityType type) { this.type = type; return this; }
+    public Builder type(String type) { this.type = type; return this; }
     public Builder value(String value) { this.value = value; return this; }
     public Builder verified(Boolean verified) { this.verified = verified; return this; }
     public Builder verifiedInstant(Instant verifiedInstant) { this.verifiedInstant = verifiedInstant; return this; }
